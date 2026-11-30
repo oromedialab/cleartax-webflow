@@ -10,38 +10,117 @@
  * Ids and data attributes are `no-features-` prefixed: embeds share one
  * namespace per page.
  */
+interface Point {
+    label?: string;
+    text: string;
+}
+
 interface Feature {
     title: string;
-    body: string;
-    image: string;
+    intro: string;
+    points: Point[];
+    image?: string;
     span2?: boolean;
 }
 
 const features: Feature[] = [
     {
-        title: "B2B invoice exchange, across both  sides of the transaction",
-        body: "Connect any ERP or POS system in only a few days. You keep your existing stack; ClearTax handles the compliance layer on top.",
-        image: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ae9865ef1894de3a776ffcf_feature-1.png",
+        title: "B2B invoice exchange, across both sides of the transaction",
+        intro: "Manage the movement of invoices between sellers, buyers and OTA through Oman's five-corner model.",
+        points: [
+            {
+                label: "Outbound invoices:",
+                text: "Validate invoice data, generate UUIDs, check buyer Peppol IDs and deliver invoices to the buyer's access point.",
+            },
+            {
+                label: "Inbound invoices:",
+                text: "Receive and validate supplier invoices, with notifications when new invoices arrive.",
+            },
+            {
+                label: "Response handling:",
+                text: "Capture responses from OTA and buyers, including technical failures and business responses.",
+            },
+            {
+                label: "Beyond exchange:",
+                text: "Support invoice archiving, retrieval, reconciliation and VAT filing summary preparation.",
+            },
+        ],
     },
     {
         title: "B2C workflows that fit your POS setup",
-        body: "Catch a malformed invoice before it becomes a rejected one. Every business team - finance, IT, AP, AR - works off the same status view.",
-        image: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ae9866c0a73c6b53bde2d50_feature-2.png",
+        intro: "Whether your business uses online billing or offline POS systems, ClearTax supports different ways to connect with Fawtara.",
+        points: [
+            {
+                label: "Online POS and e-commerce:",
+                text: "Choose asynchronous or synchronous API integration.",
+            },
+            {
+                label: "Asynchronous API:",
+                text: "Generate the invoice QR code and UUID, report the invoice to OTA and retrieve its reporting status.",
+            },
+            {
+                label: "Synchronous API:",
+                text: "Report to OTA within the same API call and return the QR code, signed XML and OTA acknowledgement to the POS.",
+            },
+            {
+                label: "Offline POS:",
+                text: "Use the ClearTax SDK for invoice XML and QR generation, with reporting through API or a central SFTP setup.",
+            },
+        ],
     },
     {
         title: "Work with your existing ERP setup",
-        body: "Know before you send whether your buyer can legally receive an EHF invoice, instead of finding out from a bounced delivery.",
-        image: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ae98675d702368c975e5d65_feature-3.png",
+        intro: "Start with your current systems and understand what needs to change for Oman.",
+        points: [
+            {
+                text: "Review ERP systems, legacy applications, data structures and invoice workflows.",
+            },
+            {
+                text: "Assess existing data against Oman's PINT-OM requirements.",
+            },
+            {
+                text: "Identify gaps in invoice fields, transaction mapping and system readiness.",
+            },
+            {
+                text: "Plan the required integrations, configurations and system changes with your IT team.",
+            },
+        ],
     },
     {
         title: "Catch invoice issues before they become rejections",
-        body: "Stay ahead of government notices with built-in error correction and VAT reconciliation, reducing the manual chase before it starts.",
-        image: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ae9867c0a0b6b2d26791706_feature-4.png",
+        intro: "Getting an invoice through the process matters. So does knowing when something needs fixing.",
+        points: [
+            {
+                text: "Validate invoice data against applicable PINT-OM requirements.",
+            },
+            {
+                text: "Check mandatory fields, invoice structure and relevant business rules.",
+            },
+            {
+                text: "Identify errors and warnings returned during validation and OTA reporting.",
+            },
+            {
+                text: "Support investigation, correction and resubmission through the defined workflow.",
+            },
+        ],
     },
     {
         title: "Stay on top of invoices, responses and reconciliation",
-        body: "As Norway's rules evolve – 2027 issuance, 2030 reception, SAF-T updates; ClearTax absorbs the change. Your integration doesn't need to.",
-        image: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ae9868493d429752b796da0_feature-5.png",
+        intro: "Give your finance and tax teams a clearer view of what is happening across invoice workflows.",
+        points: [
+            {
+                text: "Track inbound and outbound invoice activity.",
+            },
+            {
+                text: "Review validation results, transmission statuses and error details.",
+            },
+            {
+                text: "Retrieve archived invoices and supporting records.",
+            },
+            {
+                text: "Reconcile invoice data and prepare VAT filing summaries.",
+            },
+        ],
         span2: true,
     },
 ];
@@ -120,7 +199,7 @@ const features: Feature[] = [
     style="background-color: rgba(0, 0, 0, 0.7);"
 >
     <div
-        class="relative max-h-[90vh] w-full max-w-[630px] overflow-y-auto rounded-xl border-2 border-[#CCCCCC] bg-generic-00 p-6"
+        class="relative max-h-[90vh] w-full max-w-[630px] overflow-y-auto rounded-xl border-2 border-[#CCCCCC] bg-generic-00 p-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         data-no-features-panel
     >
         <button
@@ -204,7 +283,7 @@ const features: Feature[] = [
                     <div>
                         {features.map((feature, i) => (
                             <div
-                                class="m-0 flex flex-col gap-3 font-body font-normal text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]"
+                                class="m-0 flex flex-col gap-4 font-body font-normal text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]"
                                 style={
                                     i === 0
                                         ? "display: flex;"
@@ -213,7 +292,21 @@ const features: Feature[] = [
                                 hidden={i !== 0}
                                 data-no-features-body
                             >
-                                <p class="m-0">{feature.body}</p>
+                                <p class="m-0 text-neutral-500">{feature.intro}</p>
+                                {feature.points && feature.points.length > 0 && (
+                                    <ul class="m-0 flex flex-col gap-2.5 pl-5 list-disc text-neutral-500">
+                                        {feature.points.map((pt) => (
+                                            <li class="leading-relaxed pl-1 text-[15px]">
+                                                {pt.label && (
+                                                    <strong class="font-medium text-vault-navy">
+                                                        {pt.label}{" "}
+                                                    </strong>
+                                                )}
+                                                <span>{pt.text}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                             </div>
                         ))}
                     </div>
@@ -226,6 +319,13 @@ const features: Feature[] = [
 <style is:global>
     #no-feature-overlay {
         background-color: rgba(0, 0, 0, 0.7);
+    }
+    [data-no-features-panel] {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    [data-no-features-panel]::-webkit-scrollbar {
+        display: none;
     }
     [data-no-features-heading][hidden],
     [data-no-features-body][hidden],
