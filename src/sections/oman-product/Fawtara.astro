@@ -1,0 +1,272 @@
+---
+/**
+ * "A go-live date is only one part of your Fawtara readiness." — Oman Product page.
+ *
+ * Interactive risk evaluation showcase with 3 key readiness pillars:
+ * 1. Invoice Data Readiness
+ * 2. Invoice Exchange and Integration
+ * 3. Record Retrieval and Archival
+ *
+ * Wrapped in an orange border with responsive 2-column view and interactive pagination pills.
+ */
+interface Risk {
+    riskNumber: string;
+    title: string;
+    questions: string[];
+    description: string;
+}
+
+interface Props {
+    title?: string;
+    subtitle?: string;
+    risks?: Risk[];
+}
+
+const {
+    title = "A go-live date is only one part of your Fawtara readiness.",
+    subtitle = "The real work is making sure your invoices move as they should, your teams know who handles exceptions, and your records are easy to retrieve when needed. Here are three areas worth looking at before implementation.",
+    risks = [
+        {
+            riskNumber: "Risk 1",
+            title: "Invoice Data Readiness",
+            questions: [
+                "Are your invoice fields mapped correctly?",
+                "Are customer, supplier and tax details complete?",
+            ],
+            description:
+                "Start with the data your ERP systems actually generate. Identifying gaps early can save your teams time and avoid issues closer to go-live.",
+        },
+        {
+            riskNumber: "Risk 2",
+            title: "Invoice Exchange and Integration",
+            questions: [
+                "How will your billing systems connect with an accredited service provider? How will invoices reach your buyers, and how will the required tax reporting reach OTA?",
+            ],
+            description:
+                "These are important questions to settle early. Your integration and testing plan should reflect the invoice flows your business actually handles.",
+        },
+        {
+            riskNumber: "Risk 3",
+            title: "Exception Handling and Audit Readiness",
+            questions: [
+                "What happens when an invoice fails validation? Who investigates it, and who is responsible for correcting it?",
+            ],
+            description:
+                "Your finance, IT and service provider teams need clear responsibilities before go-live. Review how invoices and supporting records will be retained and retrieved when needed.",
+        },
+    ],
+} = Astro.props;
+---
+
+<section id="om-fawtara-readiness" class="bg-generic-00 py-16 lg:py-20">
+    <div class="max-w-[var(--container-max)] mx-auto px-4 md:px-6 w-full">
+        <!-- Section Header -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-end lg:gap-12 mb-10 lg:mb-14">
+            <h2 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h3)] md:text-[length:var(--fs-h2)] lg:text-[40px] leading-[1.18] tracking-[-0.5px]">
+                {title}
+            </h2>
+            <p class="m-0 font-body text-neutral-500 text-sm md:text-base lg:text-[17px] leading-relaxed">
+                {subtitle}
+            </p>
+        </div>
+
+        <!-- Risk Card Container -->
+        <div class="w-full border-2 border-[#FF8000] rounded-xl p-6 md:p-8 transition-all">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
+                <!-- Primary / Active Risk Card -->
+                <div
+                    id="fawtara-primary-card"
+                    class="flex flex-col text-left transition-opacity duration-300"
+                >
+                    <div class="flex flex-col">
+                        <span
+                            id="fawtara-primary-number"
+                            class="font-heading font-semibold text-vault-navy text-[28px] mb-3"
+                        >
+                            {risks[0].riskNumber}
+                        </span>
+                        <h3
+                            id="fawtara-primary-title"
+                            class="m-0 font-heading font-medium text-vault-navy text-xl mb-4"
+                        >
+                            {risks[0].title}
+                        </h3>
+
+                        <div
+                            id="fawtara-primary-questions"
+                            class="flex flex-col font-body text-vault-navy text-base leading-relaxed mb-2"
+                        >
+                            {risks[0].questions.map((q) => (
+                                <p class="m-0">{q}</p>
+                            ))}
+                        </div>
+
+                        <p
+                            id="fawtara-primary-desc"
+                            class="m-0 font-body text-neutral-400 text-base leading-relaxed"
+                        >
+                            {risks[0].description}
+                        </p>
+                    </div>
+
+                    <!-- Pagination Pill Indicators -->
+                    <div
+                        class="flex items-center gap-2 mt-6"
+                        role="tablist"
+                        aria-label="Risk navigation"
+                    >
+                        {risks.map((_, i) => (
+                            <button
+                                type="button"
+                                class:list={[
+                                    "fawtara-pill h-[7px] w-[29px] rounded-full border-0 p-0 transition-colors duration-200 focus:outline-none cursor-pointer",
+                                    i === 0
+                                        ? "bg-[#05022A]"
+                                        : "bg-[#D9D9D9] hover:bg-neutral-400",
+                                ]}
+                                data-index={i}
+                                aria-label={`View Risk ${i + 1}`}
+                                aria-selected={i === 0 ? "true" : "false"}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                <!-- Secondary / Preview Risk Card (Dimmed, clickable on desktop) -->
+                <div
+                    id="fawtara-secondary-card"
+                    class="hidden md:flex flex-col text-left border-l border-neutral-200 pl-8 lg:pl-12 opacity-50 hover:opacity-75 transition-opacity duration-300 cursor-pointer"
+                    title="Click to view next risk"
+                >
+                    <div class="flex flex-col">
+                        <span
+                            id="fawtara-secondary-number"
+                            class="font-heading font-semibold text-vault-navy text-2xl lg:text-[28px] mb-3"
+                        >
+                            {risks[1].riskNumber}
+                        </span>
+                        <h3
+                            id="fawtara-secondary-title"
+                            class="m-0 font-heading font-medium text-vault-navy text-lg lg:text-xl mb-4"
+                        >
+                            {risks[1].title}
+                        </h3>
+
+                        <div
+                            id="fawtara-secondary-questions"
+                            class="flex flex-col font-body text-vault-navy text-sm md:text-base leading-relaxed mb-2"
+                        >
+                            {risks[1].questions.map((q) => (
+                                <p class="m-0">{q}</p>
+                            ))}
+                        </div>
+
+                        <p
+                            id="fawtara-secondary-desc"
+                            class="m-0 font-body text-neutral-400 text-sm md:text-base leading-relaxed"
+                        >
+                            {risks[1].description}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Client-side Risk Carousel Interactivity -->
+<script is:inline define:vars={{ risks }}>
+    (function () {
+        var currentIndex = 0;
+        var primaryCard = document.getElementById("fawtara-primary-card");
+        var secondaryCard = document.getElementById("fawtara-secondary-card");
+
+        var pNum = document.getElementById("fawtara-primary-number");
+        var pTitle = document.getElementById("fawtara-primary-title");
+        var pQuestions = document.getElementById("fawtara-primary-questions");
+        var pDesc = document.getElementById("fawtara-primary-desc");
+
+        var sNum = document.getElementById("fawtara-secondary-number");
+        var sTitle = document.getElementById("fawtara-secondary-title");
+        var sQuestions = document.getElementById("fawtara-secondary-questions");
+        var sDesc = document.getElementById("fawtara-secondary-desc");
+
+        var pills = document.querySelectorAll(".fawtara-pill");
+
+        function updateSlide(index) {
+            currentIndex = index;
+            var nextIndex = (index + 1) % risks.length;
+
+            // Fade out slightly
+            if (primaryCard) primaryCard.style.opacity = "0.2";
+            if (secondaryCard) secondaryCard.style.opacity = "0.2";
+
+            setTimeout(function () {
+                var current = risks[currentIndex];
+                var next = risks[nextIndex];
+
+                // Update primary
+                if (pNum) pNum.textContent = current.riskNumber;
+                if (pTitle) pTitle.textContent = current.title;
+                if (pQuestions) {
+                    pQuestions.innerHTML = current.questions
+                        .map(function (q) {
+                            return '<p class="m-0">' + q + "</p>";
+                        })
+                        .join("");
+                }
+                if (pDesc) pDesc.textContent = current.description;
+
+                // Update secondary
+                if (sNum) sNum.textContent = next.riskNumber;
+                if (sTitle) sTitle.textContent = next.title;
+                if (sQuestions) {
+                    sQuestions.innerHTML = next.questions
+                        .map(function (q) {
+                            return '<p class="m-0">' + q + "</p>";
+                        })
+                        .join("");
+                }
+                if (sDesc) sDesc.textContent = next.description;
+
+                // Update pills
+                pills.forEach(function (pill, i) {
+                    var isActive = i === currentIndex;
+                    pill.setAttribute(
+                        "aria-selected",
+                        isActive ? "true" : "false",
+                    );
+                    if (isActive) {
+                        pill.classList.remove("bg-[#D9D9D9]");
+                        pill.classList.add("bg-[#05022A]");
+                    } else {
+                        pill.classList.remove("bg-[#05022A]");
+                        pill.classList.add("bg-[#D9D9D9]");
+                    }
+                });
+
+                // Fade back in
+                if (primaryCard) primaryCard.style.opacity = "1";
+                if (secondaryCard) secondaryCard.style.opacity = "0.5";
+            }, 150);
+        }
+
+        // Pill clicks
+        pills.forEach(function (pill) {
+            pill.addEventListener("click", function () {
+                var idx = parseInt(pill.getAttribute("data-index"), 10);
+                if (!isNaN(idx) && idx !== currentIndex) {
+                    updateSlide(idx);
+                }
+            });
+        });
+
+        // Click secondary card to advance
+        if (secondaryCard) {
+            secondaryCard.addEventListener("click", function () {
+                var nextIndex = (currentIndex + 1) % risks.length;
+                updateSlide(nextIndex);
+            });
+        }
+    })();
+</script>

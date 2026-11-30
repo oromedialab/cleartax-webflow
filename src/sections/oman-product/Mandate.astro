@@ -1,61 +1,66 @@
 ---
 /**
- * "Oman product Mandate at a Glance" — Figma node 15121:20929 ("Fold 3 alt").
+ * "What Oman's Fawtara mandate requires, and what ClearTax covers" — Oman Product page.
  *
- * Six-row compliance checklist: an icon placeholder + label on the left, a
- * one-line description on the right, a divider between rows.
- *
- * TODO CONTENT NEEDS LEGAL/SME REVIEW BEFORE STAGING. The Figma source copy for
- * this section is broken — it's leftover/misaligned text from another
- * country's mandate page (the "Transmission model" row referenced the
- * Philippines' BIR clearance process, and the "Archival"/"Penalties" rows had
- * their descriptions swapped). The six descriptions below are neutral
- * placeholder copy consistent with facts already established elsewhere in this
- * repo (Fawtara, OTA accreditation, Peppol, PINT OM validation — see
- * `sections/v1-oman-product/Mandate.astro`), NOT verified Omani tax law. Get
- * these confirmed by legal/compliance before this page ships.
+ * Six-row compliance checklist with icon placeholder, heading, subheading, and detailed requirements copy.
+ * Features a viewport-centering scroll focus opacity effect.
  */
 interface Row {
-    icon: string;
     heading: string;
-    body: string;
+    subheading?: string;
+    body: string | string[];
 }
 
 interface Props {
+    title?: string;
+    subtitle?: string;
     rows?: Row[];
 }
 
 const {
+    title = "What Oman's Fawtara mandate requires, and what ClearTax covers",
+    subtitle = "Oman follows a Peppol-based 5-corner model for invoice exchange and tax reporting. Your ERP integration arrangements will be defined with your accredited service provider. Here's what your invoice workflow needs to account for.",
     rows = [
         {
-            icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6af3599b30e7b8a2526dc883_om-icon-1.png",
-            heading: "Transmission model",
-            body: "Post-audit. Invoices delivered directly to buyers — no BIR clearance required.",
+            heading: "Format",
+            subheading: "XML (UBL 2.1) · PINT-OM Billing",
+            body: [
+                "Invoices must use the prescribed structured XML format. PINT-OM Billing specifies UBL 2.1 invoices and credit notes.",
+                "A PDF alone won't meet the structured e-invoicing requirement. A human-readable B2C copy is separate from the structured original.",
+            ],
         },
         {
-            icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6af3599e5b8a62b83f8184e4_om-icon-2.png",
-            heading: "Applicability",
-            body: "Large Taxpayers, e-commerce businesses, and any enterprise using ERP or accounting software. In scope regardless of sales volume.",
+            heading: "Transmission",
+            subheading:
+                "Real-time B2B submissions · 24-hour B2C submission window",
+            body: [
+                "Oman Tax Authority (OTA) specified real-time submission for B2B transactions and a 24-hour window for B2C submission.",
+                "One distinction worth keeping in mind: the B2C window is not a separate invoice-issuance rule or a guaranteed OTA-receipt deadline.",
+            ],
         },
         {
-            icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6af359a73758424cf3121740_om-icon-3.png",
-            heading: "Acceptable formats",
-            body: "JSONs only. PDFs and scanned invoices do not qualify. Digital signature required on every invoice.",
+            heading: "Scope",
+            subheading: "B2B · B2G · B2C",
+            body: "B2C implementation takes place alongside B2B and B2G, as stated by OTA. Your implementation plan should account for the applicable requirements across these transaction types, based on your rollout date and any OTA-approved exception.",
         },
         {
-            icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6af359aaaec93305b9ab1c17_om-icon-4.png",
-            heading: "Transmission methods",
-            body: "Sales invoices, official receipts, service billings, credit and debit notes. If any branch is in scope, all locations must comply.",
-        },
-        {
-            icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6af359ae50d8c0d81510ee1f_om-icon-5.png",
             heading: "Archival",
-            body: "50-100% tax deduction on implementation costs for early adopters. Non-compliance: invoices invalidated, input tax deductions lost.",
+            subheading:
+                "10-year general retention period · 15-year retention for real-estate-related records",
+            body: "Under Article 70 of the VAT Law, records generally need to be retained for 10 years following the end of the Tax Year in which the VAT return is filed. Real-estate-related records require 15 years.",
         },
         {
-            icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6af359b25b8a62b83f818c11_om-icon-6.png",
-            heading: "Penalties",
-            body: "Penalties will be applied according to regulations for non-compliance, with a grace period before enforcement.",
+            heading: "Validation",
+            subheading:
+                "Oman Schematron and PINT-OM rules · Validation before invoice exchange",
+            body: [
+                "Accredited service providers validate invoices against the applicable Oman Schematron and PINT-OM rules.",
+                "This helps identify issues before invoices move through the network. However, responsibility for invoice compliance remains with the taxpayer. Validation does not guarantee commercial correctness or every tax decision.",
+            ],
+        },
+        {
+            heading: "Security",
+            body: "GDPR · ISO 27001:2022 · SOC 2 Enterprise-grade encryption at rest (AES-256), SSL in transit, role-based access, and data residency controls aligned to Oman's data sovereignty requirements.",
         },
     ],
 } = Astro.props;
@@ -63,36 +68,46 @@ const {
 
 <section id="om-glance" class="bg-generic-00 py-12 lg:py-20">
     <div class="max-w-[var(--container-max)] mx-auto px-6 w-full">
-        <div class="flex flex-col gap-12">
-            <h2 class="m-0 text-center font-heading font-medium text-vault-navy text-[length:var(--fs-h1)] leading-[length:var(--lh-h1)] tracking-[-0.5px]">
-                Oman E-Invoicing Mandate at a Glance
+        <div class="flex flex-col items-center mb-12">
+            <h2 class="m-0 mb-4 max-w-154 text-center font-heading font-medium text-vault-navy text-[length:var(--fs-h1)] leading-[length:var(--lh-h1)] tracking-[-0.5px]">
+                {title}
             </h2>
-
-            <div class="flex flex-col">
-                {rows.map((row, i) => (
-                    <div
-                        class:list={[
-                            "om-glance-row grid grid-cols-1 gap-4 py-8 lg:grid-cols-[1fr_547px] lg:items-center lg:gap-8",
-                            i < rows.length - 1 &&
-                                "border-b border-[var(--border-divider,#f2f1f0)]",
-                        ]}
-                    >
-                        <div class="flex items-center gap-6">
-                            <img
-                                src={row.icon}
-                                alt=""
-                                class="size-12 shrink-0"
-                            />
-                            <p class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h5)] leading-[length:var(--lh-h5)]">
-                                {row.heading}
-                            </p>
-                        </div>
-                        <p class="m-0 font-body text-neutral-500/80 text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)]">
-                            {row.body}
+            <p class="m-0 max-w-164.25 text-center font-body text-[length:var(--fs-body)] leading-[length:var(--lh-body)] text-neutral-500">
+                {subtitle}
+            </p>
+        </div>
+        <div class="flex flex-col">
+            {rows.map((row, i) => (
+                <div
+                    class:list={[
+                        "om-glance-row grid grid-cols-1 gap-4 py-8 lg:grid-cols-[1fr_720px] lg:items-center lg:gap-8",
+                        i < rows.length - 1 &&
+                            "border-b border-[var(--border-divider,#f2f1f0)]",
+                    ]}
+                >
+                    <div class="flex items-center gap-6">
+                        <div class="size-12 bg-visual-placeholder rounded-lg shrink-0"></div>
+                        <p class="m-0 font-heading font-medium text-vault-navy text-xl lg:text-2xl leading-snug">
+                            {row.heading}
                         </p>
                     </div>
-                ))}
-            </div>
+
+                    <div class="flex flex-col gap-2 w-full lg:max-w-[720px]">
+                        {row.subheading && (
+                            <h4 class="m-0 font-heading font-medium text-vault-navy text-sm md:text-base leading-snug">
+                                {row.subheading}
+                            </h4>
+                        )}
+                        <div class="flex flex-col gap-2 font-body text-neutral-500 text-sm leading-relaxed">
+                            {Array.isArray(row.body) ? (
+                                row.body.map((p) => <p class="m-0">{p}</p>)
+                            ) : (
+                                <p class="m-0">{row.body}</p>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            ))}
         </div>
     </div>
 </section>
