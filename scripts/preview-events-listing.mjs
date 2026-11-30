@@ -71,7 +71,7 @@ writeFileSync(join(ROOT, 'dist/preview/events-cms.html'), html, 'utf8');
 console.log('[preview-events-listing] wrote dist/preview/events-cms.html');
 
 /* ---- PASTE KIT — numbered in the order they go on the Webflow Events page. */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 const KIT = join(ROOT, 'dist/paste/events-listing');
 mkdirSync(KIT, { recursive: true });
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -82,9 +82,16 @@ const kit = {
   '3-embed-hero.html': rd('dist/_embeds/events/hero.html'),
   '4-embed-upcoming.html': rd('dist/_embeds/events/upcoming.html'),
   '5-embed-filters.html': rd('dist/_embeds/events/filters.html'),
-  '6-embed-events-grid.html': rd('dist/_embeds/events/events.html'),
   '7-embed-footer.html': rd('dist/_embeds/events/footer.html'),
 };
+// A grid too big for one Embed is split inside its own elements, which Webflow
+// mis-nests, so no paste file is offered for it.
+const GRID = 'dist/_embeds/events/events.html';
+if (existsSync(join(ROOT, GRID))) kit['6-embed-events-grid.html'] = rd(GRID);
+else {
+  rmSync(join(KIT, '6-embed-events-grid.html'), { force: true });
+  console.warn('[preview-events-listing] WARNING: the events grid is over the Embed limit; 6-embed-events-grid.html NOT written.');
+}
 for (const [name, body] of Object.entries(kit)) {
   writeFileSync(join(KIT, name), body, 'utf8');
   console.log(`[preview-events-listing] paste kit: dist/paste/events-listing/${name} (${(Buffer.byteLength(body) / 1024).toFixed(1)} KB)`);

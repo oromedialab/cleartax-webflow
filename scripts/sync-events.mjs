@@ -10,6 +10,10 @@
  * Feed URL: KNOWLEDGE_HUB_FEED_URL in the environment or .env.local (same as
  * sync-knowledge-hub.mjs).
  *
+ * In-person events come from a second sheet (apps-script/events-sheet.gs), set
+ * as EVENTS_SHEET_FEED_URL and mapped by scripts/in-person-events.mjs. Use
+ * --events-file=feed.json for a saved copy.
+ *
  * Writes:
  *   src/data/events.ts          everything from `export const speakerDirectory`
  *                               down to the `allEvents` comment is regenerated;
@@ -17,17 +21,23 @@
  *   webflow-import/events.csv   one row per event, columns named after the
  *                               Webflow Events collection fields, for
  *                               CMS > Events > Import. Detail pages come from it.
+ *   webflow-import/events-in-person.csv
+ *                               the in-person rows only, to import them without
+ *                               touching events already in the collection.
  *
  * Do not hand-edit the generated arrays — edit the sheet.
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { inPersonEvents } from './in-person-events.mjs';
 
 const OUT = new URL('../src/data/events.ts', import.meta.url);
 const CSV_OUT = new URL('../webflow-import/events.csv', import.meta.url);
+const IN_PERSON_CSV_OUT = new URL('../webflow-import/events-in-person.csv', import.meta.url);
 const FILTERS = new URL('../src/sections/events/Filters.astro', import.meta.url);
 const TAB = 'Webinar';
 const dry = process.argv.includes('--dry');
 const fileArg = process.argv.find((a) => a.startsWith('--file='));
+const eventsFileArg = process.argv.find((a) => a.startsWith('--events-file='));
 
 // ---- Sheet -> EventItem mapping. Edit these constants, not the sheet. ------
 // The Date column has no year ("Dec 8"). Events are assumed to fall in this year
@@ -65,6 +75,7 @@ const SPEAKER_PHOTOS = {
 // cell is empty or still a Google Drive link. A Webflow URL typed in the sheet wins.
 const BW = 'https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/';
 const EVENT_THUMBNAILS = {
+  'idc-ai-x-finance-digital-transformation': BW + '6afed94aa62d1a6e06e57670_creative-1.png',
   'the-bigger-picture-e-invoicing-peppol-vida-and-ai': BW + '6afc2df1f59a9755384d544b_GERMANY%20Thumbnail.png',
   'beyond-compliance-navigating-the-next-wave-of-tax-transformation-in-the-gcc': BW + '6b0010bde174bcea7fdee068_beyond-compliance-navigating-the-next-wave-of-tax-transformation-in-the-gcc.png',
   'readinss-illusion-a-live-cfo-benchmarking-workshop': BW + '6b0010bd015a3e2d605decd9_readinss-illusion-a-live-cfo-benchmarking-workshop.png',
@@ -214,19 +225,19 @@ const RECORDINGS = {
 const EXCLUDE_SLUGS = new Set(['global-e-invoicing-dhl-tax-head']);
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-async function feedUrl() {
-  if (process.env.KNOWLEDGE_HUB_FEED_URL) return process.env.KNOWLEDGE_HUB_FEED_URL;
+async function feedUrl(key) {
+  if (process.env[key]) return process.env[key];
   try {
     const env = await readFile(new URL('../.env.local', import.meta.url), 'utf8');
-    const m = env.match(/^KNOWLEDGE_HUB_FEED_URL=(.+)$/m);
+    const m = env.match(new RegExp(`^${key}=(.+)$`, 'm'));
     if (m) return m[1].trim().replace(/^["']|["']$/g, '');
   } catch {}
-  throw new Error('Set KNOWLEDGE_HUB_FEED_URL (env or .env.local) to the Apps Script /exec URL.');
+  throw new Error(`Set ${key} (env or .env.local) to the Apps Script /exec URL.`);
 }
 
-async function loadFeed() {
-  if (fileArg) return JSON.parse(await readFile(fileArg.slice(7), 'utf8'));
-  const url = await feedUrl();
+async function loadFeed(key, file) {
+  if (file) return JSON.parse(await readFile(file.slice(file.indexOf('=') + 1), 'utf8'));
+  const url = await feedUrl(key);
   const ATTEMPTS = 3, TIMEOUT_MS = 90000;
   let res, lastErr;
   for (let a = 1; a <= ATTEMPTS && !res; a++) {
@@ -243,8 +254,10 @@ async function loadFeed() {
   return res.json().catch(() => { throw new Error('Feed did not return JSON — check the Web app access is "Anyone".'); });
 }
 
-const feed = await loadFeed();
+const feed = await loadFeed('KNOWLEDGE_HUB_FEED_URL', fileArg);
 if (feed.error || !feed.tabs) throw new Error(`Feed error: ${feed.error ?? 'no "tabs" key'}`);
+const eventsFeed = await loadFeed('EVENTS_SHEET_FEED_URL', eventsFileArg);
+if (!Array.isArray(eventsFeed.tabs?.[TAB])) throw new Error(`Events sheet feed error: ${eventsFeed.error ?? `no "${TAB}" rows`}`);
 if (!Array.isArray(feed.tabs[TAB])) {
   throw new Error(`Tab "${TAB}" is missing from the feed. Add 'Webinar' to TABS in apps-script/knowledge-hub.gs, paste it into Apps Script and deploy a NEW version.`);
 }
@@ -386,6 +399,17 @@ feed.tabs[TAB].forEach((r, i) => {
   });
 });
 
+// Today in IST: an in-person event is upcoming until its last day has passed.
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+const inPerson = inPersonEvents(eventsFeed.tabs[TAB], { today, slugify });
+warnings.push(...inPerson.warnings);
+for (const e of inPerson.events) {
+  if (!filtersSrc.includes(`"${e.country}"`)) warnings.push(`In-person "${e.title}": country "${e.country}" has no option in events/Filters.astro`);
+  const n = (seen.get(e.slug) ?? 0) + 1; seen.set(e.slug, n);
+  if (n > 1) e.slug = `${e.slug}-${n}`;
+  events.push(e);
+}
+
 warnings.forEach((w) => console.warn('warn:', w));
 if (errors.length) {
   errors.forEach((e) => console.error('error:', e));
@@ -397,7 +421,7 @@ if (errors.length) {
 const upcomingList = events.filter((e) => e.upcoming).sort((a, b) => (a.datetime < b.datetime ? -1 : a.datetime > b.datetime ? 1 : 0));
 const pastList = events.filter((e) => !e.upcoming).sort((a, b) => (a.datetime < b.datetime ? 1 : a.datetime > b.datetime ? -1 : 0));
 
-let nextImage = 0;
+let nextImage = 1;
 for (const e of [...upcomingList, ...pastList]) {
   const fallback = CREATIVES[nextImage++ % CREATIVES.length];
   if (!e.image) e.image = fallback;
@@ -466,17 +490,20 @@ const csvRow = (e) => {
   });
   return COLS.map((c) => csvCell(v[c])).join(',');
 };
-const csv = [COLS.map(csvCell).join(','), ...[...upcomingList, ...pastList].map(csvRow)].join('\r\n') + '\r\n';
+const toCsv = (list) => [COLS.map(csvCell).join(','), ...list.map(csvRow)].join('\r\n') + '\r\n';
+const csv = toCsv([...upcomingList, ...pastList]);
+const inPersonCsv = toCsv([...upcomingList, ...pastList].filter((e) => e.inPerson));
 const tooMany = events.filter((e) => e.speakers.length > 3);
 tooMany.forEach((e) => console.warn(`warn: "${e.title}" has ${e.speakers.length} speakers; the Webflow template has 3 slots, extras are left out of the CSV`));
 
 if (skippedOld) console.log(`Skipped ${skippedOld} row(s) dated before ${EVENTS_FROM}.`);
 if (skippedExcluded) console.log(`Excluded ${skippedExcluded} row(s) via EXCLUDE_SLUGS.`);
-console.log(`${upcomingList.length} upcoming + ${pastList.length} past events from the "${TAB}" tab.`);
+console.log(`${upcomingList.length} upcoming + ${pastList.length} past events (${inPerson.events.length} from the in-person sheet).`);
 if (dry) console.log('--dry: nothing written.');
 else {
   await writeFile(OUT, next);
   await mkdir(new URL('../webflow-import/', import.meta.url), { recursive: true });
   await writeFile(CSV_OUT, csv);
-  console.log('Wrote src/data/events.ts and webflow-import/events.csv');
+  await writeFile(IN_PERSON_CSV_OUT, inPersonCsv);
+  console.log('Wrote src/data/events.ts, webflow-import/events.csv and events-in-person.csv');
 }
