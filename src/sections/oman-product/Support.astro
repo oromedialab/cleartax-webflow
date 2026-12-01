@@ -199,33 +199,25 @@ const features: Feature[] = [
     style="background-color: rgba(0, 0, 0, 0.7);"
 >
     <div
-        class="relative max-h-[90vh] w-full max-w-[630px] overflow-y-auto rounded-xl border-2 border-[#CCCCCC] bg-generic-00 p-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+        class="relative max-h-[90vh] w-full max-w-[1280px] overflow-y-auto rounded-xl border border-neutral-200 bg-generic-00 p-6 lg:p-8 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         data-no-features-panel
     >
         <button
             type="button"
             aria-label="Close"
-            class="absolute right-6 top-6 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-vault-navy transition-opacity duration-150 hover:opacity-70 lg:right-5 lg:top-5"
+            class="absolute right-5 top-5 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-vault-navy transition-opacity duration-150 hover:opacity-70 lg:right-11 lg:top-11"
             data-no-features-close
         >
             <svg
-                width="40"
-                height="40"
-                viewBox="0 0 40 40"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
                 fill="none"
-                class="rotate-45"
                 aria-hidden="true"
                 focusable="false"
             >
                 <path
-                    d="M20 10V30"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                ></path>
-                <path
-                    d="M30 20L10 20"
+                    d="M15 5L5 15M5 5L15 15"
                     stroke="currentColor"
                     stroke-width="1.5"
                     stroke-linecap="round"
@@ -234,90 +226,127 @@ const features: Feature[] = [
             </svg>
         </button>
 
-        <div class="flex flex-col items-start gap-6">
-            <div class="flex w-full flex-col justify-between gap-6">
-                <div class="flex flex-col gap-6">
-                    <div
-                        id="no-features-overlay-title"
-                        class="flex items-center gap-6 pr-12 lg:pr-0"
-                    >
-                        <div class="size-12 shrink-0 rounded-lg bg-visual-placeholder"></div>
-                        <div class="min-w-0 flex-1">
-                            {features.map((feature, i) => (
-                                <h3
-                                    class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h5)] leading-[length:var(--lh-h5)] tracking-[-0.5px] text-balance"
-                                    style={
-                                        i === 0
-                                            ? "display: block;"
-                                            : "display: none;"
-                                    }
-                                    hidden={i !== 0}
-                                    data-no-features-heading
-                                >
-                                    {feature.title}
-                                </h3>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="aspect-[574/323] w-full max-w-[574px] overflow-hidden mx-auto bg-visual-placeholder rounded-xl">
-                    <!-- {features.map((feature, i) => (
-                        <img
-                            src={feature.image}
-                            alt={feature.title}
-                            width="574"
-                            height="323"
-                            class="h-full w-full object-contain"
+        <div class="flex flex-col items-stretch gap-6 lg:flex-row lg:gap-10">
+            <!-- Left column: heading + intro at top, expandable cards/points at bottom -->
+            <div class="flex w-full flex-col justify-between gap-8 lg:w-[417px] lg:shrink-0">
+                <div id="no-features-overlay-title" class="flex flex-col">
+                    {features.map((feature, i) => (
+                        <div
+                            class="flex flex-col gap-3 pr-10 lg:pr-0"
                             style={
-                                i === 0 ? "display: block;" : "display: none;"
+                                i === 0 ? "display: flex;" : "display: none;"
                             }
                             hidden={i !== 0}
-                            data-no-features-image
-                            loading="lazy"
-                        />
-                    ))} -->
+                            data-no-features-heading
+                        >
+                            <h3 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h5)] leading-[length:var(--lh-h5)] tracking-[-0.5px] text-balance">
+                                {feature.title}
+                            </h3>
+                            <p class="m-0 font-body font-normal text-neutral-500 text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)]">
+                                {feature.intro}
+                            </p>
+                        </div>
+                    ))}
                 </div>
 
-                <div class="flex flex-col gap-6">
-                    <div>
-                        {features.map((feature, i) => (
-                            <div
-                                class="m-0 flex flex-col gap-4 font-body font-normal text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]"
-                                style={
-                                    i === 0
-                                        ? "display: flex;"
-                                        : "display: none;"
-                                }
-                                hidden={i !== 0}
-                                data-no-features-body
-                            >
-                                <p class="m-0 text-neutral-500">{feature.intro}</p>
-                                {feature.points && feature.points.length > 0 && (
-                                    <ul class="m-0 flex flex-col gap-2.5 pl-5 list-disc text-neutral-500">
-                                        {feature.points.map((pt) => (
-                                            <li class="leading-relaxed pl-1 text-[15px]">
-                                                {pt.label && (
-                                                    <strong class="font-medium text-vault-navy">
-                                                        {pt.label}{" "}
-                                                    </strong>
-                                                )}
-                                                <span>{pt.text}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
-                        ))}
-                    </div>
+                <div class="w-full">
+                    {features.map((feature, i) => (
+                        <div
+                            class="flex flex-col"
+                            style={
+                                i === 0 ? "display: flex;" : "display: none;"
+                            }
+                            hidden={i !== 0}
+                            data-no-features-body
+                        >
+                            {feature.points && feature.points.length > 0 && (
+                                <div class="flex flex-col">
+                                    {feature.points.map((pt, j) =>
+                                        pt.label ? (
+                                            <div
+                                                class="support-acc-item border-b border-neutral-200 last:border-b-0"
+                                                data-support-acc-item
+                                            >
+                                                <button
+                                                    type="button"
+                                                    class="flex w-full cursor-pointer items-center justify-between gap-6 border-0 bg-transparent p-3 text-left text-vault-navy transition-colors duration-150 hover:text-nova-blue"
+                                                    aria-expanded="false"
+                                                    aria-controls={`support-acc-panel-${i}-${j}`}
+                                                    data-support-acc-trigger
+                                                >
+                                                    <span class="min-w-0 flex-1 font-body text-[15px] leading-[22px] font-medium">
+                                                        {pt.label.replace(
+                                                            /:$/,
+                                                            "",
+                                                        )}
+                                                    </span>
+                                                    <svg
+                                                        width="32"
+                                                        height="32"
+                                                        viewBox="0 0 32 32"
+                                                        fill="none"
+                                                        class="support-acc-chevron shrink-0 text-neutral-500 transition-transform duration-200"
+                                                        xmlns="http://www.w3.org/2000/svg"
+                                                    >
+                                                        <path
+                                                            d="M16 10.5457C16.241 10.5458 16.4722 10.6416 16.6427 10.8121L25.7336 19.903C26.0888 20.2582 26.0888 20.8334 25.7336 21.1884C25.3784 21.5434 24.8031 21.5436 24.4481 21.1884L16 12.7402L7.55179 21.1884C7.19656 21.5436 6.62134 21.5436 6.26634 21.1884C5.91134 20.8332 5.91111 20.258 6.26634 19.903L15.3572 10.8121C15.5277 10.6416 15.7589 10.5458 16 10.5457Z"
+                                                            fill="#6B7280"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                                <div
+                                                    id={`support-acc-panel-${i}-${j}`}
+                                                    class="support-acc-panel grid grid-rows-[0fr] transition-[grid-template-rows] duration-250 ease-out"
+                                                    data-support-acc-panel
+                                                >
+                                                    <div class="overflow-hidden">
+                                                        <p class="m-0 px-1 pb-3.5 font-body text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-normal text-neutral-500">
+                                                            {pt.text}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div class="border-b border-neutral-200 px-1 py-3 last:border-b-0">
+                                                <p class="m-0 font-body text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-normal text-neutral-600">
+                                                    {pt.text}
+                                                </p>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    ))}
                 </div>
+            </div>
+
+            <!-- Right column: visual placeholder / feature image -->
+            <div class="w-full max-w-[750px] min-h-[240px] aspect-[16/10] lg:ml-auto lg:aspect-auto lg:min-h-[420px] lg:flex-1 overflow-hidden rounded-lg bg-visual-placeholder">
+                {features.map((feature, i) => (
+                    <div
+                        class="h-full w-full items-center justify-center"
+                        style={i === 0 ? "display: flex;" : "display: none;"}
+                        hidden={i !== 0}
+                        data-no-features-image
+                    >
+                        {feature.image && (
+                            <img
+                                src={feature.image}
+                                alt={feature.title}
+                                class="h-full w-full object-contain"
+                                loading="lazy"
+                            />
+                        )}
+                    </div>
+                ))}
             </div>
         </div>
     </div>
 </div>
 
 <style is:global>
-    #no-feature-overlay {
+    #no-features-overlay {
         background-color: rgba(0, 0, 0, 0.7);
     }
     [data-no-features-panel] {
@@ -331,6 +360,12 @@ const features: Feature[] = [
     [data-no-features-body][hidden],
     [data-no-features-image][hidden] {
         display: none !important;
+    }
+    .support-acc-item.is-open .support-acc-panel {
+        grid-template-rows: 1fr;
+    }
+    .support-acc-item.is-open .support-acc-chevron {
+        transform: rotate(180deg);
     }
 </style>
 
@@ -347,6 +382,7 @@ const features: Feature[] = [
         var headings = overlay.querySelectorAll("[data-no-features-heading]");
         var bodies = overlay.querySelectorAll("[data-no-features-body]");
         var images = overlay.querySelectorAll("[data-no-features-image]");
+        var accItems = overlay.querySelectorAll("[data-support-acc-item]");
         if (!panel || !headings.length || headings.length !== bodies.length)
             return;
 
@@ -354,16 +390,25 @@ const features: Feature[] = [
         var current = 0;
         var lastFocused = null;
 
+        function resetAccordions() {
+            for (var j = 0; j < accItems.length; j++) {
+                accItems[j].classList.remove("is-open");
+                var t = accItems[j].querySelector("[data-support-acc-trigger]");
+                if (t) t.setAttribute("aria-expanded", "false");
+            }
+        }
+
         function show(index) {
             current = ((index % count) + count) % count;
+            resetAccordions();
             for (var i = 0; i < count; i++) {
                 headings[i].hidden = i !== current;
-                headings[i].style.display = i === current ? "block" : "none";
+                headings[i].style.display = i === current ? "flex" : "none";
                 bodies[i].hidden = i !== current;
                 bodies[i].style.display = i === current ? "flex" : "none";
                 if (images[i]) {
                     images[i].hidden = i !== current;
-                    images[i].style.display = i === current ? "block" : "none";
+                    images[i].style.display = i === current ? "flex" : "none";
                 }
             }
             panel.scrollTop = 0;
@@ -389,6 +434,36 @@ const features: Feature[] = [
             return overlay.style.display === "flex";
         }
 
+        overlay.addEventListener("click", function (e) {
+            if (e.target === overlay) {
+                close();
+                return;
+            }
+            if (!e.target.closest) return;
+            var trigger = e.target.closest("[data-support-acc-trigger]");
+            if (!trigger) return;
+            var item = trigger.closest("[data-support-acc-item]");
+            if (!item) return;
+            var wasOpen = item.classList.contains("is-open");
+            var bodyScope = item.closest("[data-no-features-body]");
+            if (bodyScope) {
+                var siblings = bodyScope.querySelectorAll(
+                    "[data-support-acc-item]",
+                );
+                for (var k = 0; k < siblings.length; k++) {
+                    siblings[k].classList.remove("is-open");
+                    var st = siblings[k].querySelector(
+                        "[data-support-acc-trigger]",
+                    );
+                    if (st) st.setAttribute("aria-expanded", "false");
+                }
+            }
+            if (!wasOpen) {
+                item.classList.add("is-open");
+                trigger.setAttribute("aria-expanded", "true");
+            }
+        });
+
         document.addEventListener("click", function (e) {
             if (!e.target.closest) return;
             var opener = e.target.closest("[data-no-features-open]");
@@ -409,10 +484,6 @@ const features: Feature[] = [
             nextBtn.addEventListener("click", function () {
                 show(current + 1);
             });
-
-        overlay.addEventListener("click", function (e) {
-            if (e.target === overlay) close();
-        });
 
         document.addEventListener("keydown", function (e) {
             if (!isOpen()) return;
