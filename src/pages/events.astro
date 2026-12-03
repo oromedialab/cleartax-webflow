@@ -29,6 +29,14 @@ import Upcoming from "../sections/events/Upcoming.astro";
 import Filters from "../sections/events/Filters.astro";
 import Events from "../sections/events/Events.astro";
 import Footer from "../sections/events/Footer.astro";
+import { allEvents } from "../data/events";
+
+/* LOCAL STAND-IN FOR THE WEBFLOW COLLECTION LIST. The Upcoming and Events
+   embeds read a hidden Collection List (`ct-ev-source`) that only exists in
+   Webflow, so without this the page is empty in dev. It sits in the page body,
+   which is never pasted, so it cannot leak into an embed. Same shape Webflow
+   renders: one `.ct-ev-data` Div per event, fields in data- attributes. */
+const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0].trim());
 ---
 
 <!doctype html>
@@ -84,5 +92,32 @@ import Footer from "../sections/events/Footer.astro";
     <Filters />
     <Events />
     <Footer />
+
+    <div class="ct-ev-source w-dyn-list">
+      <div role="list" class="w-dyn-items">
+        {
+          allEvents.map((e) => (
+            <div role="listitem" class="w-dyn-item">
+              <div
+                class="ct-ev-data"
+                data-name={e.title}
+                data-slug={e.slug}
+                data-type={e.type === "Online" ? "Webinar" : "Event"}
+                data-country={e.country}
+                data-date={e.datetime}
+                data-display-time={e.time}
+                data-location={e.location}
+                data-speaker-1-name={speakerNames(e.speakers)[0] ?? ""}
+                data-speaker-2-name={speakerNames(e.speakers)[1] ?? ""}
+                data-speaker-3-name={speakerNames(e.speakers)[2] ?? ""}
+              >
+                <img class="ct-f-thumbnail" src={e.image} alt="" />
+              </div>
+              <div class:list={["ct-ev-popular", !e.popular && "w-condition-invisible"]} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
   </body>
 </html>

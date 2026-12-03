@@ -14,12 +14,14 @@
  *   .ct-event-description  a Rich Text element bound to Description. "+ Add
  *                          Field" cannot insert Rich Text into an Embed, so
  *                          the script below moves its children into <article>.
- *   .ct-event-upcoming     an empty Div with conditional visibility
- *                          "Is Upcoming is On". Webflow keeps a hidden
- *                          conditional element in the DOM with
- *                          `w-condition-invisible`, which is what the script
- *                          reads — a Switch field cannot be inserted either.
- *   .ct-event-related-source  a Collection List of Events (Is Upcoming = On)
+ *   (no Is Upcoming switch)  Upcoming vs Past is worked out from the Date field
+ *                          against today's date in the visitor's browser, so
+ *                          an event turns Past by itself the day after it
+ *                          happens. Only if the Date cannot be read does the
+ *                          script fall back to an optional `.ct-event-upcoming`
+ *                          Div (conditional visibility "Is Upcoming is On").
+ *   .ct-event-related-source  a Collection List of Events (no filter; the script
+ *                          keeps only the ones dated today or later)
  *                          whose item holds the RelatedCard embed. The script
  *                          moves its cards into the rail below.
  *
@@ -258,7 +260,7 @@
 
 <!-- ============================================================
      4. STYLES
-     Hides the three helper elements Webflow needs (Description, Is Upcoming flag,
+     Hides the helper elements Webflow needs (Description, optional Is Upcoming flag,
      Collection List). The page design CSS lives in the page <head>, not here.
      ============================================================ -->
 <style is:global>
@@ -299,6 +301,14 @@
     //  2. a bound child element carrying the class ct-f-<field>, e.g. an Image
     //     with class ct-f-thumbnail or ct-f-speaker-1-photo
     //  3. one bound child per field in key order (the original layout)
+    // An image field left empty in the CMS is not src="" on Webflow: it gets Webflow's
+    // own grey placeholder (`.../plugins/Basic/assets/placeholder.*.svg`) plus the
+    // class `w-dyn-bind-empty`. Treat both as "no image", or the initials avatar and
+    // the placeholder tint below would never appear.
+    function blankImage(el) {
+      return el.classList.contains('w-dyn-bind-empty') || /\/placeholder\.[^/]*\.svg/.test(el.getAttribute('src') || '');
+    }
+
     function readData(holder, keys) {
       if (!holder) return null;
       var data = {};
@@ -309,7 +319,7 @@
           var el = holder.querySelector('.ct-f-' + slug) || (value === null ? holder.children[i] : null);
           if (el) {
             var tag = el.tagName;
-            value = tag === 'IMG' ? el.getAttribute('src') : tag === 'A' ? el.getAttribute('href') : el.textContent;
+            value = tag === 'IMG' ? (blankImage(el) ? '' : el.getAttribute('src')) : tag === 'A' ? el.getAttribute('href') : el.textContent;
           }
         }
         data[key] = (value || '').trim();
@@ -336,6 +346,20 @@
       });
     }
 
+    function startOfToday() {
+      var n = new Date();
+      return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+
+    // "2026-11-03", "November 3, 2026" or "Nov 3, 2026" -> a local date, or null.
+    function parseDay(text) {
+      var t = (text || '').trim();
+      if (!t) return null;
+      var m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(t);
+      return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
     function fill() {
       var root = document.querySelector('.ct-event');
       if (!root || root.dataset.ready) return;
@@ -343,7 +367,8 @@
 
       // No Add Field in the embed? Bind native elements inside .ct-event-data
       // instead, and copy their values into the markers here.
-      applyData(root, readData(document.querySelector('.ct-event-data'), EVENT_KEYS));
+      var evData = readData(document.querySelector('.ct-event-data'), EVENT_KEYS);
+      applyData(root, evData);
 
       var header = root.querySelector(':scope > header');
       var aside = root.querySelector(':scope > aside');
@@ -360,6 +385,10 @@
       var upcoming = flagAttr
         ? /^(true|yes|1|on)$/i.test(flagAttr)
         : !!flag && !flag.classList.contains('w-condition-invisible');
+      // The date wins over the switch: upcoming = today or later. Read from the
+      // data-date attribute, else from the <time> the marker just filled.
+      var when = parseDay((evData && evData.Date) || (header.querySelector('time') || {}).textContent);
+      if (when) upcoming = when >= startOfToday();
 
       // Status badge + type icon. The icon <use> is the badge row's only one.
       var badges = header.querySelector(':scope > p');
@@ -503,7 +532,12 @@
 
       Array.prototype.forEach.call(cards, function (card) {
         var item = card.closest('.w-dyn-item') || card.parentNode;
-        applyData(card, readData(item.querySelector('.ct-event-card-data'), CARD_KEYS));
+        var cardData = readData(item.querySelector('.ct-event-card-data'), CARD_KEYS);
+        applyData(card, cardData);
+
+        // Only sessions still to come belong in this rail.
+        var cardDay = parseDay((cardData && cardData.Date) || (card.querySelector('time') || {}).textContent);
+        if (cardDay && cardDay < startOfToday()) return;
 
         var slug = card.dataset.slug;
         if (!slug || slug === current || list.children.length >= 6) return;
