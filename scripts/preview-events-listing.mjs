@@ -5,7 +5,7 @@
  * `dist/preview/events.html` is the Webflow-paste simulation, and since the
  * listing reads its events from Collection Lists, that file alone shows an
  * empty page. This writes `dist/preview/events-cms.html`: the same page with
- * hidden Collection Lists added at the end of <body>, carrying sample events in
+ * ONE hidden Collection List (class `ct-ev-source`) added at the end of <body>, carrying the events in
  * exactly the shape Webflow renders them (one `.ct-ev-data` Div per item, fields
  * in data- attributes, thumbnail in an Image with class `ct-f-thumbnail`).
  */
@@ -22,42 +22,33 @@ if (!existsSync(src)) {
 
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
-// name, slug, type, country, date (as Webflow may print it), time, location, speakers, popular
-const UPCOMING = [
-  ['GST 3.0: The Next CFO Agenda for India Enterprises', 'gst-3-0', 'Online', 'India', '2026-10-28', '3:00 PM - IST', 'Online', ['Rohit Jain'], false],
-  ['Tax Tech and E-Invoicing Summit Qatar', 'summit-qatar', 'In person', 'Qatar', '2026-10-28', '', 'Doha', [], false],
-  ["Spain's Crea Y Crece E-Invoicing: What Applies, What Doesn't", 'crea-y-crece', 'Online', 'Spain', '2026-11-03', '4:00 PM - CET', 'Online', ['Francesco'], true],
-  ['The Invoicing Hub: A Conversation with Michael Walther', 'invoicing-hub', 'Online', 'Germany', '2026-11-12', '', 'Online', ['Michael Walther', 'Raoul', 'Aditya'], false],
-  ['DFCG', 'dfcg', 'In person', 'France', '2026-11-16', '', 'Paris', [], false],
-  ['Peppol Conference APAC 2026', 'peppol-apac', 'In person', 'Singapore', '2026-11-17', '', 'Singapore', [], false],
-  ['WFF Paris', 'wff-paris', 'In person', 'France', '2026-11-26', '', 'Paris', ['Jean Pierre'], true],
-];
-const PAST = [
-  ['UAE E-Invoicing: Your ASP Is Not Your Go-Live Plan', 'asp-go-live', 'Online', 'UAE', '2026-10-21', '', 'Online', ['Taha']],
-  ['Taxcom Summit & Awards, Oman', 'taxcom-oman', 'In person', 'Oman', '2026-10-07', '', 'Muscat', []],
-  ['WFF Madrid', 'wff-madrid', 'In person', 'Spain', '2026-10-08', '', 'Madrid', []],
-  ['The warning signs your e-Invoicing project won\'t make it', 'warning-signs', 'Online', 'France', '2026-10-07', '', 'Online', []],
-  ['GT Bahrain event', 'gt-bahrain', 'In person', 'Bahrain', '2026-10-15', '', 'Bahrain', []],
-  ['Finance Summit', 'finance-summit', 'In person', 'Germany', '2026-09-16', '', 'Dusseldorf', ['Aditya']],
-  ['Beyond Malaysia', 'beyond-malaysia', 'In person', 'Malaysia', '2026-09-23', '', 'KL', []],
-  ['WFF London', 'wff-london', 'In person', 'UK', '2026-09-03', '', 'London', ['Ayush']],
-  ['Why Cleared E-Invoices in UAE Are Not Enough', 'why-cleared', 'Online', 'UAE', '2026-04-30', '', 'Online', ['Abreza Heyra']],
-  ['Future of Tax Compliance with AI', 'future-ai', 'Online', 'India', '2026-05-26', '', 'Online', ['Shrenik Shah']],
-  ['Your e-Invoicing Go-Live Has 51 New Fields. Are You Covered?', 'fifty-one', 'Online', 'UAE', 'Apr 15, 2026', '', 'Online', ['Ritwika']],
-  ['ViDA Explained: What Every Finance Leader Needs to Know', 'vida', 'Online', 'Germany', '2026-04-28', '', 'Online', ['Toby Kington']],
-  ['5 France E-Invoicing Realities That Hit After Go-Live', 'five-france', 'Online', 'France', '2026-04-29', '', 'Online', ['Jean Pierre']],
-  ['PwC Global Tax Symposium', 'pwc-hk', 'In person', 'Hong Kong', '2026-05-20', '', 'Hong Kong', ['Eeshan', 'Farhan']],
-  ['Event with ICAI Oman & MMJS', 'icai-oman', 'In person', 'Oman', '2026-05-18', '', 'Muscat', ['Shemeem']],
-];
+// ONE Collection List with every event, exactly as Webflow renders it: the
+// Upcoming and Events embeds each keep the dates they want, in the browser.
+// Data is the real events (src/data/events.ts, which the sync regenerates), with
+// two extra sample sessions dated relative to today so the preview always shows
+// an upcoming block AND a past grid, whatever day it is built.
+import { pathToFileURL } from 'node:url';
+const { allEvents } = await import(pathToFileURL(join(ROOT, 'src/data/events.ts')).href);
 
-function item([name, slug, type, country, date, time, location, speakers, popular]) {
+const day = (offset) => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10); };
+const SAMPLES = [
+  { title: 'Sample: tomorrow (upcoming)', slug: 'sample-tomorrow', type: 'Online', country: 'India', datetime: day(1), time: '3:00 PM - IST', location: 'Online', speakers: ['Sample Speaker, Role'], image: '', popular: true },
+  { title: 'Sample: yesterday (past)', slug: 'sample-yesterday', type: 'Online', country: 'UAE', datetime: day(-1), time: '', location: 'Online', speakers: [], image: '' },
+];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+// Webflow prints a Date field as "Month D, YYYY" by default; alternate with ISO so both parse paths are exercised.
+const printDate = (iso, i) => { const [y, m, d] = iso.split('-').map(Number); return i % 2 ? `${MONTHS[m - 1]} ${d}, ${y}` : iso; };
+
+function item(e, i) {
+  const sp = (e.speakers || []).map((x) => x.split(',')[0].trim());
   const a = {
-    name, slug, type, country, date, 'display-time': time, location,
-    'speaker-1-name': speakers[0] || '', 'speaker-2-name': speakers[1] || '', 'speaker-3-name': speakers[2] || '',
+    name: e.title, slug: e.slug, type: e.type === 'Online' ? 'Webinar' : 'Event', country: e.country,
+    date: printDate(e.datetime, i), 'display-time': e.time || '', location: e.location || '',
+    'speaker-1-name': sp[0] || '', 'speaker-2-name': sp[1] || '', 'speaker-3-name': sp[2] || '',
   };
-  if (popular !== undefined) a.popular = popular ? 'yes' : '';
   const attrs = Object.entries(a).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
-  return `<div role="listitem" class="w-dyn-item"><div class="ct-ev-data" ${attrs}><img class="ct-f-thumbnail w-dyn-bind-empty" alt=""></div></div>`;
+  const img = e.image ? `<img class="ct-f-thumbnail" src="${esc(e.image)}" alt="">` : `<img class="ct-f-thumbnail w-dyn-bind-empty" alt="">`;
+  return `<div role="listitem" class="w-dyn-item"><div class="ct-ev-data" ${attrs}>${img}</div><div class="ct-ev-popular${e.popular ? '' : ' w-condition-invisible'}"></div></div>`;
 }
 
 const list = (cls, rows) =>
@@ -65,7 +56,7 @@ const list = (cls, rows) =>
 
 const html = readFileSync(src, 'utf8').replace(
   '</body>',
-  `<!-- Sample Collection Lists, as Webflow would render them -->\n${list('ct-ev-upcoming-source', UPCOMING)}\n${list('ct-ev-past-source', PAST)}\n</body>`
+  `<!-- Sample Collection Lists, as Webflow would render them -->\n${list('ct-ev-source', [...SAMPLES, ...allEvents])}\n</body>`
 );
 writeFileSync(join(ROOT, 'dist/preview/events-cms.html'), html, 'utf8');
 console.log('[preview-events-listing] wrote dist/preview/events-cms.html');
@@ -75,6 +66,24 @@ import { mkdirSync, rmSync } from 'node:fs';
 const KIT = join(ROOT, 'dist/paste/events-listing');
 mkdirSync(KIT, { recursive: true });
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
+/* The ONE embed that goes INSIDE the Collection Item of the hidden Collection List
+   (class `ct-ev-source`). Replace each [[ Field ]] with "+ Add Field" -> that field.
+   Popular is a Switch, so it is NOT here: add an empty Div `ct-ev-popular` next to
+   this embed with the conditional "Popular is on". */
+const COLLECTION_ITEM = `<div class="ct-ev-data"
+  data-name="[[ Name ]]"
+  data-slug="[[ Slug ]]"
+  data-type="[[ Type ]]"
+  data-country="[[ Country ]]"
+  data-date="[[ Date ]]"
+  data-display-time="[[ Display Time ]]"
+  data-location="[[ Location ]]"
+  data-speaker-1-name="[[ Speaker 1 Name ]]"
+  data-speaker-2-name="[[ Speaker 2 Name ]]"
+  data-speaker-3-name="[[ Speaker 3 Name ]]">
+  <img class="ct-f-thumbnail" src="[[ Thumbnail ]]" alt="" />
+</div>
+`;
 const kit = {
   '0-shared-css.html': `<style>\n${rd('dist/css/shared.css')}\n</style>\n`,
   '1-page-css.html': `<style>\n${rd('dist/css/events.css')}\n</style>\n`,
@@ -83,6 +92,7 @@ const kit = {
   '4-embed-upcoming.html': rd('dist/_embeds/events/upcoming.html'),
   '5-embed-filters.html': rd('dist/_embeds/events/filters.html'),
   '7-embed-footer.html': rd('dist/_embeds/events/footer.html'),
+  '8-collection-item-embed.html': COLLECTION_ITEM,
 };
 // A grid too big for one Embed is split inside its own elements, which Webflow
 // mis-nests, so no paste file is offered for it.

@@ -138,10 +138,12 @@
        `.ct-event` above. Raise them together if the navbar ever gets taller. */
     .ct-event > aside {
         grid-column: 2;
-        /* `1 / -1`, not a fixed span — the speaker carousel is a fourth grid
-           child on some events and absent on others, so a hard-coded span
-           would leave the card short of the bottom on one of the two. */
-        grid-row: 1 / -1;
+        /* Spans header, article and speakers so the sticky card travels the whole
+           page. NOT `1 / -1`: the grid has no explicit rows, so `-1` resolves to
+           line 1 and the card sat in row 1 alone, stretching the header row to
+           the card's height and opening a ~120px hole under the date line. If an
+           event has no speakers the third row is empty, which costs one row-gap. */
+        grid-row: 1 / span 3;
         align-self: start;
         position: sticky;
         top: var(--spacing-huge);
@@ -868,6 +870,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     width: fit-content;
+    /* `fit-content` on nowrap text grows to the whole string and spills out of
+       the card. Capping it at the space between the left and right insets is
+       what lets text-overflow draw the ellipsis. */
+    max-width: calc(100% - 2 * var(--spacing-md));
 }
 
 .ct-event-related figure svg {

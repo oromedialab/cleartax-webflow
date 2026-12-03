@@ -40,9 +40,9 @@ const fileArg = process.argv.find((a) => a.startsWith('--file='));
 const eventsFileArg = process.argv.find((a) => a.startsWith('--events-file='));
 
 // ---- Sheet -> EventItem mapping. Edit these constants, not the sheet. ------
-// The Date column has no year ("Dec 8"). Events are assumed to fall in this year
-// unless the cell carries one ("Dec 8 2027").
-const EVENT_YEAR = 2026;
+// The Date column often has no year ("Dec 8"). The year is then the latest one that
+// is not more than ~2 months ahead of today; a year typed in the cell ("Dec 8 2027")
+// always wins, and is required for sessions further out than that.
 // Only events on or after this date are published (earlier sheet rows are skipped).
 const EVENTS_FROM = '2026-08-01';
 // Sheet country text -> option in events/Filters.astro.
@@ -50,9 +50,9 @@ const COUNTRY_MAP = { phillipines: 'Philippines', 'global e-invoicing': 'Global'
 // Sheet "Type" text -> EventItem.type. Anything else is an error, so a new
 // type is a deliberate decision rather than a silent default.
 const TYPE_MAP = { webinar: 'Online', online: 'Online', event: 'In person', 'in person': 'In person', 'in-person': 'In person', conference: 'In person' };
-// A row is "upcoming" when its Tags cell contains this word; otherwise past.
-const UPCOMING_TAG = 'upcoming';
 const POPULAR_TAG = 'popular';
+const _n = new Date();
+const TODAY = `${_n.getFullYear()}-${String(_n.getMonth() + 1).padStart(2, '0')}-${String(_n.getDate()).padStart(2, '0')}`;
 // Fallback thumbnails: the same nine creatives the Knowledge Hub uses, handed out
 // in page order (upcoming, then past) so neighbouring cards never repeat. A
 // thumbnail typed in the sheet always wins. Deterministic: no Math.random.
@@ -285,7 +285,16 @@ function parseDate(s) {
     const dy = t.replace(/\b20\d{2}\b/, '').match(/\b(\d{1,2})\b/);
     const mi = mo ? MONTHS.findIndex((M) => M.toLowerCase().startsWith(mo[0].toLowerCase().slice(0, 3))) : -1;
     if (mi < 0 || !dy) return null;
-    [y, m, d] = [yr ? +yr[1] : EVENT_YEAR, mi + 1, +dy[1]];
+    // No year in the cell: use the latest year that is NOT more than ~2 months
+    // ahead of today. Sheet rows are mostly sessions that already ran, so "Apr 15"
+    // read in December means April of THIS year, not next; a session a few weeks
+    // out ("Dec 8" in November) still lands in the future. A session more than
+    // two months away needs its year typed in the cell ("Mar 5 2027").
+    const now = new Date();
+    const limit = new Date(now.getTime() + 62 * 86400000);
+    const near = [now.getFullYear() + 1, now.getFullYear(), now.getFullYear() - 1]
+      .find((yy) => new Date(yy, mi, +dy[1]) <= limit);
+    [y, m, d] = [yr ? +yr[1] : near, mi + 1, +dy[1]];
   }
   return { date: `${MONTHS[m - 1]} ${d} ${y}`, datetime: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
 }
@@ -346,7 +355,9 @@ feed.tabs[TAB].forEach((r, i) => {
   if (dt && dt.datetime < EVENTS_FROM) { skippedOld++; return; }
 
   const tags = clean(raw(r, 'tags')).toLowerCase();
-  const upcoming = tags.includes(UPCOMING_TAG);
+  // Upcoming = dated today or later (the Tags cell no longer decides this). Only
+  // the static preview uses it; on Webflow the embeds split by date in the browser.
+  const upcoming = !!dt && dt.datetime >= TODAY;
 
   // Description is sometimes the website URL of the webinar rather than copy.
   const descRaw = (raw(r, 'description') || '').trim();
@@ -463,6 +474,9 @@ const next =
   `export const pastEvents: EventItem[] = [\n${pastList.map(render).join('\n')}\n];\n\n` +
   current.slice(endAt);
 
+const driveThumbs = [...upcomingList, ...pastList].filter((e) => /drive\.google\.com/.test(e.image));
+if (driveThumbs.length) console.warn(`warn: ${driveThumbs.length} event(s) use a Google Drive thumbnail, which is usually restricted and shows as a broken image: ${driveThumbs.map((e) => e.title).join('; ')}. Upload to Webflow Assets and paste that URL in the sheet.`);
+
 const noPhoto = [...directory].filter(([, d]) => !d.image).map(([n]) => n);
 if (noPhoto.length) console.warn(`warn: no photo for ${noPhoto.length} speaker(s) (initials avatar used): ${noPhoto.join('; ')}. Add them to SPEAKER_PHOTOS or the sheet's Speaker photo cell.`);
 
@@ -474,13 +488,13 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const richText = (e) =>
   (e.summary ? e.summary.split(/\n{2,}/).map((p) => `<p>${esc(p.replace(/\n/g, ' ').trim())}</p>`).join('') : '') +
   (e.agenda.length ? `<h2>Things we will discuss</h2><ul>${e.agenda.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '');
-const COLS = ['Name', 'Slug', 'Type', 'Country', 'Date', 'Display Time', 'Location', 'Is Upcoming', 'Popular', 'Thumbnail', 'Recording Link', 'Registration Link', 'Description'];
+const COLS = ['Name', 'Slug', 'Type', 'Country', 'Date', 'Display Time', 'Location', 'Popular', 'Thumbnail', 'Recording Link', 'Registration Link', 'Description'];
 for (const n of [1, 2, 3]) COLS.push(`Speaker ${n} Name`, `Speaker ${n} Role`, `Speaker ${n} Bio`, `Speaker ${n} LinkedIn`, `Speaker ${n} Photo`);
 const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 const csvRow = (e) => {
   const v = {
     Name: e.title, Slug: e.slug, Type: e.type, Country: e.country, Date: e.datetime, 'Display Time': e.time,
-    Location: e.location, 'Is Upcoming': e.upcoming ? 'true' : 'false', Popular: e.popular ? 'true' : 'false',
+    Location: e.location, Popular: e.popular ? 'true' : 'false',
     Thumbnail: e.image, 'Recording Link': e.recording, 'Registration Link': e.demio || (e.upcoming ? e.href : ''),
     Description: richText(e),
   };

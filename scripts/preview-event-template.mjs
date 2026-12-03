@@ -151,7 +151,6 @@ for (const state of STATES) {
       Date: r.Date,
       'Display Time': r['Display Time'],
       'Speaker 1 Name': r.speaker.split(', ')[0] ?? '',
-      'Speaker 1 Role': r.speaker.split(', ').slice(1).join(', '),
       Thumbnail: '',
     })}</div></div>`
   ).join('\n');
@@ -197,6 +196,30 @@ ${cards}
    assembled by hand. These — not the previews above — are what gets pasted. */
 const KIT = join(ROOT, 'dist/paste/event-template');
 mkdirSync(KIT, { recursive: true });
+/* HELPER EMBEDS. The big template embed keeps its [[ Field ]] markers untouched:
+   the script copies values into them from a hidden `.ct-event-data` holder. So the
+   only thing bound with "+ Add Field" is this one small embed (and the card one),
+   not the 34 markers in the template. Child elements (class `ct-f-<field>`) are used
+   instead of attributes so a quote or a line break in a bio cannot break the HTML.
+   Both are hidden by the template's own CSS. */
+const holder = (cls, rows) =>
+  `<div class="${cls}">\n${rows.map(([key, tag]) => {
+    const slug = key.toLowerCase().replace(/ /g, '-');
+    if (tag === 'img') return `  <img class="ct-f-${slug}" src="[[ ${key} ]]" alt="" />`;
+    if (tag === 'a') return `  <a class="ct-f-${slug}" href="[[ ${key} ]]"></a>`;
+    return `  <span class="ct-f-${slug}">[[ ${key} ]]</span>`;
+  }).join('\n')}\n</div>\n`;
+const EVENT_ROWS = [
+  ['Name'], ['Type'], ['Date'], ['Display Time'], ['Location'],
+  ['Registration Link', 'a'], ['Recording Link', 'a'], ['Thumbnail', 'img'],
+];
+for (const n of [1, 2, 3]) {
+  EVENT_ROWS.push([`Speaker ${n} Name`], [`Speaker ${n} Role`], [`Speaker ${n} Bio`], [`Speaker ${n} Photo`, 'img'], [`Speaker ${n} LinkedIn`, 'a']);
+}
+const EVENT_DATA = holder('ct-event-data', EVENT_ROWS);
+const CARD_DATA = holder('ct-event-card-data', [
+  ['Slug'], ['Name'], ['Type'], ['Date'], ['Display Time'], ['Speaker 1 Name'], ['Speaker 1 Role'], ['Thumbnail', 'img'],
+]);
 const kit = {
   /* Two separate files, pasted separately: shared.css carries the design tokens
      (--palette-*, --spacing-*, --fs-*) and must load FIRST; without it every
@@ -207,6 +230,8 @@ const kit = {
   '3-embed-event-template.html': template,
   '4-embed-related-card.html': card,
   '5-embed-footer.html': footer,
+  '6-embed-event-data.html': EVENT_DATA,
+  '7-embed-related-card-data.html': CARD_DATA,
 };
 for (const [name, body] of Object.entries(kit)) {
   writeFileSync(join(KIT, name), body, 'utf8');
