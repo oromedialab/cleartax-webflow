@@ -310,14 +310,15 @@ const LEDE =
             <div class="c6-step6-stage relative w-full max-w-[1060px] mx-auto z-15">
               <!-- Connector SVG Diagram from Design -->
               <div class="c6-connectors c6-connector-draw w-full flex items-center justify-center pointer-events-none -my-0.5 overflow-hidden">
-                <svg
-                  width="325"
-                  height="24"
-                  viewBox="0 0 325 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="md:hidden w-full max-w-[325px] h-6 object-contain block mx-auto"
-                >
+                <div class="md:hidden w-full">
+                  <svg
+                    width="325"
+                    height="24"
+                    viewBox="0 0 325 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-full max-w-[325px] h-6 object-contain block mx-auto"
+                  >
                   <path d="M60 0V24Z" fill="black" />
                   <path
                     d="M60 0V2.28571M60 24V21.7143M60 5.71429V10.2857M60 13.7143V18.2857"
@@ -353,7 +354,8 @@ const LEDE =
                     stroke="#05022A"
                     stroke-opacity="0.5"
                   />
-                </svg>
+                  </svg>
+                </div>
                 <div class="hidden md:block w-full">
                   <svg
                     width="753"
@@ -784,14 +786,15 @@ const LEDE =
             <div class="c7-step6-stage relative w-full max-w-[1060px] mx-auto z-15">
               <!-- Connector SVG Diagram from Design -->
               <div class="c7-connectors c7-connector-draw w-full flex items-center justify-center pointer-events-none -my-0.5 overflow-hidden">
-                <svg
-                  width="325"
-                  height="24"
-                  viewBox="0 0 325 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="md:hidden w-full max-w-[325px] h-6 object-contain block mx-auto"
-                >
+                <div class="md:hidden w-full">
+                  <svg
+                    width="325"
+                    height="24"
+                    viewBox="0 0 325 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="w-full max-w-[325px] h-6 object-contain block mx-auto"
+                  >
                   <path d="M60 0V24Z" fill="black" />
                   <path
                     d="M60 0V2.28571M60 24V21.7143M60 5.71429V10.2857M60 13.7143V18.2857"
@@ -827,7 +830,8 @@ const LEDE =
                     stroke="#05022A"
                     stroke-opacity="0.5"
                   />
-                </svg>
+                  </svg>
+                </div>
                 <div class="hidden md:block w-full">
                   <svg
                     width="753"
@@ -9542,7 +9546,17 @@ const LEDE =
         // FRAME 5a: THEN ONLY change top pill size and add outer border smoothly
         // ==========================================
         tl.add(() => {
+          const iFirst = Array.from(iconWraps).map((el) => el.getBoundingClientRect().left);
+          const tFirst = Array.from(boxTitles).map((el) => el.getBoundingClientRect().left);
           card.setAttribute("data-c6-step", "5a");
+          iconWraps.forEach((el, idx) => {
+            const dx = iFirst[idx] - el.getBoundingClientRect().left;
+            if (dx) gsap.fromTo(el, { x: dx }, { x: 0, duration: 1.05, ease: "power2.inOut" });
+          });
+          boxTitles.forEach((el, idx) => {
+            const dx = tFirst[idx] - el.getBoundingClientRect().left;
+            if (dx) gsap.fromTo(el, { x: dx }, { x: 0, duration: 1.05, ease: "power2.inOut" });
+          });
         });
         if (topBorder) {
           tl.set(topBorder, { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 });
@@ -9596,27 +9610,6 @@ const LEDE =
             duration: 1.05,
             ease: "power2.inOut",
           },
-          "<",
-        );
-        tl.fromTo(
-          [iconWraps, boxTitles],
-          {
-            x: (i) => {
-              const idx = i % boxes.length;
-              const box = boxes[idx];
-              const icon = iconWraps[idx];
-              const title = boxTitles[idx];
-              if (!box || !icon || !title) return 16;
-              return Math.max(
-                0,
-                (box.clientWidth -
-                  (icon.offsetWidth + 12 + title.offsetWidth)) /
-                  2 -
-                  18,
-              );
-            },
-          },
-          { x: 0, duration: 0.7, ease: "power2.out" },
           "<",
         );
         tl.to(
@@ -10315,7 +10308,17 @@ const LEDE =
         // FRAME 7 (Step 5a, 5b, 5c): THEN ONLY change top pill size and add outer border, draw connectors, agent card up
         // ==========================================
         tl.add(() => {
+          const iFirst = Array.from(iconWraps).map((el) => el.getBoundingClientRect().left);
+          const tFirst = Array.from(boxTitles).map((el) => el.getBoundingClientRect().left);
           card.setAttribute("data-c7-step", "5a");
+          iconWraps.forEach((el, idx) => {
+            const dx = iFirst[idx] - el.getBoundingClientRect().left;
+            if (dx) gsap.fromTo(el, { x: dx }, { x: 0, duration: 1.05, ease: "power2.inOut" });
+          });
+          boxTitles.forEach((el, idx) => {
+            const dx = tFirst[idx] - el.getBoundingClientRect().left;
+            if (dx) gsap.fromTo(el, { x: dx }, { x: 0, duration: 1.05, ease: "power2.inOut" });
+          });
         });
         if (box2Title) {
           tl.to(
@@ -10375,27 +10378,6 @@ const LEDE =
             duration: 1.05,
             ease: "power2.inOut",
           },
-          "<",
-        );
-        tl.fromTo(
-          [iconWraps, boxTitles],
-          {
-            x: (i) => {
-              const idx = i % boxes.length;
-              const box = boxes[idx];
-              const icon = iconWraps[idx];
-              const title = boxTitles[idx];
-              if (!box || !icon || !title) return 16;
-              return Math.max(
-                0,
-                (box.clientWidth -
-                  (icon.offsetWidth + 12 + title.offsetWidth)) /
-                  2 -
-                  18,
-              );
-            },
-          },
-          { x: 0, duration: 0.7, ease: "power2.out" },
           "<",
         );
         tl.to(
