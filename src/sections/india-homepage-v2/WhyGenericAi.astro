@@ -214,9 +214,9 @@ const LEDE =
             </div>
             <span class="gh-why-accordion-icon shrink-0 text-neutral-600 transition-transform duration-200">
               <svg
-                width="18"
-                height="18"
-                viewBox="0 0 18 18"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -9595,6 +9595,7 @@ const LEDE =
           paused: true,
           defaults: { ease: "power2.inOut" },
         });
+        card._ghTl = tl;
 
         // ==========================================
         // FRAME 1: Initial 4 large process boxes centered (3.2s)
@@ -10019,6 +10020,559 @@ const LEDE =
       }
     }
 
+function initCard7Animation() {
+      const card = document.querySelector(".gh-why-animation-card-7");
+      if (!card || card.__c6Inited) return;
+      card.__c6Inited = true;
+
+      const topWrapper = card.querySelector(".c7-top-wrapper");
+      const topBorder = card.querySelector(".c7-top-border");
+      const boxes = card.querySelectorAll(".c7-box");
+      const iconWraps = card.querySelectorAll(".c7-box-icon-wrap");
+      const boxTitles = card.querySelectorAll(".c7-box-title");
+      const box2 = card.querySelector(".c7-box-2");
+      const box2Title = box2 ? box2.querySelector(".c7-box-title") : null;
+      const box2Img = box2 ? box2.querySelector("img") : null;
+      const boxDescs = card.querySelectorAll(".c7-box-desc");
+      const statsCard = card.querySelector(".c7-stats-card");
+      const attentionBadge = card.querySelector(".c7-attention-badge");
+      const metric2 = card.querySelector(".c7-metric-2");
+      const metric3 = card.querySelector(".c7-metric-3");
+      const metricCards = card.querySelectorAll(".c7-metric-card");
+      const dimElements = card.querySelectorAll(
+        ".c7-metric-1, .c7-metric-4, .c7-metric-5, .c7-table-wrap",
+      );
+      const step6Stage = card.querySelector(".c7-step6-stage");
+      const compactAgents = card.querySelector(".c7-compact-agents");
+      const connectorDraw = card.querySelector(".c7-connector-draw");
+
+      const getBoxDeltas = () => {
+        if (!boxes.length) return [];
+        const origStep = card.getAttribute("data-c7-step") || "1";
+
+        // 1. Measure Step 1 position at end of shrink (height 44px, padding 0.35rem 0.65rem, desc collapsed)
+        card.setAttribute("data-c7-step", "1");
+        boxes.forEach((b) => {
+          b.style.height = "44px";
+          b.style.paddingTop = "11px";
+          b.style.paddingBottom = "11px";
+          b.style.paddingLeft = "0.65rem";
+          b.style.paddingRight = "0.65rem";
+        });
+        boxDescs.forEach((d) => {
+          d.style.display = "none";
+        });
+        const endStep1 = Array.from(boxes).map((b, i) => {
+          const bRect = b.getBoundingClientRect();
+          const iRect = iconWraps[i].getBoundingClientRect();
+          const tRect = boxTitles[i].getBoundingClientRect();
+          return {
+            ix: iRect.left - bRect.left,
+            iy: iRect.top - bRect.top,
+            tx: tRect.left - bRect.left,
+            ty: tRect.top - bRect.top,
+          };
+        });
+
+        // 2. Measure Step 2 pill position (height 44px, centered row)
+        card.setAttribute("data-c7-step", "2");
+        const step2 = Array.from(boxes).map((b, i) => {
+          const bRect = b.getBoundingClientRect();
+          const iRect = iconWraps[i].getBoundingClientRect();
+          const tRect = boxTitles[i].getBoundingClientRect();
+          return {
+            ix: iRect.left - bRect.left,
+            iy: iRect.top - bRect.top,
+            tx: tRect.left - bRect.left,
+            ty: tRect.top - bRect.top,
+          };
+        });
+
+        // 3. Clean up inline styles and restore Step 1
+        boxes.forEach((b) => {
+          b.style.height = "";
+          b.style.paddingTop = "";
+          b.style.paddingBottom = "";
+          b.style.paddingLeft = "";
+          b.style.paddingRight = "";
+        });
+        boxDescs.forEach((d) => {
+          d.style.display = "";
+        });
+        card.setAttribute("data-c7-step", origStep);
+
+        return Array.from(boxes).map((b, i) => {
+          const s1 = endStep1[i];
+          const s2 = step2[i];
+          const valid = s1 && s2 && s2.tx > 0;
+          if (valid) {
+            return {
+              iconX: s2.ix - s1.ix,
+              iconY: s2.iy - s1.iy,
+              titleX: s2.tx - s1.tx,
+              titleY: s2.ty - s1.ty,
+            };
+          }
+          const boxW = b.offsetWidth || 240;
+          const fallbackIx = Math.max(10, (boxW - 140) / 2);
+          const fallbackTx = fallbackIx + 32;
+          return {
+            iconX: fallbackIx - 10.4,
+            titleX: fallbackTx - 10.4,
+            titleY: -8,
+          };
+        });
+      };
+
+      let boxDeltas = getBoxDeltas();
+      window.addEventListener("resize", () => {
+        boxDeltas = getBoxDeltas();
+      });
+
+      const getCenterY = () => {
+        if (typeof window === "undefined") return 115;
+        if (window.innerWidth >= 1024) return 115;
+        if (window.innerWidth >= 640) return 90;
+        return 70;
+      };
+
+      const startGsap = () => {
+        const gsap = window.gsap;
+        if (!gsap) {
+          setTimeout(startGsap, 60);
+          return;
+        }
+
+        const tl = gsap.timeline({
+          repeat: -1,
+          paused: true,
+          defaults: { ease: "power2.inOut" },
+        });
+        card._ghTl = tl;
+
+        // ==========================================
+        // FRAME 1: Initial 4 large process boxes centered (3.2s)
+        // ==========================================
+        tl.add(() => {
+          card.setAttribute("data-c7-step", "1");
+        });
+        tl.set([iconWraps, boxTitles], { x: 0, y: 0, clearProps: "transform" });
+        if (topBorder) {
+          tl.set(topBorder, { clipPath: "inset(0% 100% 0% 0%)", opacity: 0 });
+        }
+        tl.set(topWrapper, {
+          y: () => getCenterY(),
+          borderColor: "transparent",
+          backgroundColor: "transparent",
+          boxShadow: "none",
+          paddingTop: "0px",
+          paddingBottom: "0px",
+          paddingLeft: "0px",
+          paddingRight: "0px",
+        });
+        tl.set(boxes, {
+          borderColor: "#5446ff",
+          borderRadius: 12,
+          backgroundColor: "#ffffff",
+          height: () => (window.innerWidth < 640 ? 205 : 165),
+          paddingTop: "1.25rem",
+          paddingBottom: "1.25rem",
+          paddingLeft: "1.15rem",
+          paddingRight: "1.15rem",
+        });
+        tl.set(box2, {
+          borderColor: "#5446ff",
+          backgroundColor: "#ffffff",
+          boxShadow: "none",
+        });
+        if (box2Title) tl.set(box2Title, { color: "#111827" });
+        if (box2Img) tl.set(box2Img, { filter: "none" });
+        tl.set(boxDescs, {
+          display: "block",
+          opacity: 1,
+          maxHeight: 48,
+          marginTop: "0.35rem",
+        });
+        tl.set(statsCard, { y: "115%", opacity: 0, pointerEvents: "none" });
+        tl.set(attentionBadge, {
+          backgroundColor: "#ECEBFF",
+          color: "#5446FF",
+        });
+        tl.set([metric2, metric3].filter(Boolean), {
+          backgroundColor: "#ffffff",
+          borderColor: "rgba(75, 85, 99, 0.5)",
+          boxShadow: "none",
+        });
+        tl.set(dimElements, { opacity: 1 });
+        if (metricCards.length) tl.set(metricCards, { x: 0 });
+        tl.set(step6Stage, { opacity: 0, y: 16, display: "none" });
+        if (compactAgents) tl.set(compactAgents, { opacity: 0, y: 16 });
+        tl.set(connectorDraw, { clipPath: "inset(0% 0% 100% 0%)", opacity: 0 });
+
+        // Hold Frame 1
+        tl.to({}, { duration: 1.5 });
+
+        // ==========================================
+        // FRAME 2 & 3: Pills shrink & move to top while stats card slides up & TDS pill activates at the exact same time
+        // ==========================================
+        tl.to(topWrapper, {
+          y: 0,
+          duration: 0.7,
+          ease: "power2.inOut",
+        });
+        tl.to(
+          boxes,
+          {
+            borderRadius: 9999,
+            borderColor: "#5446ff",
+            backgroundColor: "#fafaff",
+            height: 44,
+            paddingTop: "11px",
+            paddingBottom: "11px",
+            paddingLeft: "0.65rem",
+            paddingRight: "0.65rem",
+            duration: 0.7,
+            ease: "power2.inOut",
+          },
+          "<",
+        );
+        // Subtitle hides quickly at the start so it doesn't clip against rounded corners
+        tl.to(
+          boxDescs,
+          {
+            opacity: 0,
+            maxHeight: 0,
+            marginTop: 0,
+            duration: 0.2,
+            ease: "power2.out",
+          },
+          "<",
+        );
+        // Icon and title glide concurrently and diagonally into their located pill positions
+        tl.to(
+          iconWraps,
+          {
+            x: (i) => boxDeltas[i]?.iconX || 0,
+            y: (i) => boxDeltas[i]?.iconY || 0,
+            duration: 0.7,
+            ease: "power2.inOut",
+          },
+          "<",
+        );
+        tl.to(
+          boxTitles,
+          {
+            x: (i) => boxDeltas[i]?.titleX || 0,
+            y: (i) => boxDeltas[i]?.titleY || 0,
+            duration: 0.7,
+            ease: "power2.inOut",
+          },
+          "<",
+        );
+        // Stats card slides up at the exact same time as the pills move upward
+        tl.to(
+          statsCard,
+          {
+            y: "0%",
+            opacity: 1,
+            pointerEvents: "auto",
+            duration: 0.7,
+            ease: "power2.inOut",
+          },
+          "<",
+        );
+        // Switch to Step 2 at the exact moment the upward motion completes
+        tl.add(() => {
+          card.setAttribute("data-c7-step", "2");
+          gsap.set([iconWraps, boxTitles], { clearProps: "transform" });
+          gsap.set(boxDescs, { display: "none" });
+        });
+        // TDS pill (box2) gets its hover/active state right after stats card shows
+        tl.add(() => {
+          card.setAttribute("data-c7-step", "3");
+        });
+        tl.set(box2, {
+          backgroundColor: "#FAFAFF",
+          borderColor: "#5446ff",
+        });
+        if (box2Title) tl.set(box2Title, { color: "#111827" });
+        if (box2Img) tl.set(box2Img, { filter: "none" });
+        tl.to(box2, {
+          backgroundColor: "#5446FF",
+          borderColor: "#5446FF",
+          duration: 0.75,
+          ease: "power2.inOut",
+        });
+        if (box2Title) {
+          tl.to(
+            box2Title,
+            { color: "#ffffff", duration: 0.75, ease: "power2.inOut" },
+            "<",
+          );
+        }
+        if (box2Img) {
+          tl.to(
+            box2Img,
+            {
+              filter: "brightness(0) invert(1)",
+              duration: 0.75,
+              ease: "power2.inOut",
+            },
+            "<",
+          );
+        }
+        // Hold Frame 3
+        tl.to({}, { duration: 0.4 });
+
+        // ==========================================
+        // FRAME 4: Badge turns #5446FF, Validate & Net-Off turn #F1F0FF, others dim (HOVER EFFECT)
+        // ==========================================
+        tl.add(() => {
+          card.setAttribute("data-c7-step", "4");
+        });
+        tl.to(attentionBadge, {
+          backgroundColor: "#5446FF",
+          color: "#ffffff",
+          duration: 0.35,
+          ease: "power2.out",
+        });
+        tl.to(
+          [metric2, metric3].filter(Boolean),
+          {
+            backgroundColor: "#f1f0ff",
+            borderColor: "#5446ff",
+            boxShadow: "0 2px 8px rgba(84, 70, 255, 0.12)",
+            duration: 0.35,
+            ease: "power2.out",
+          },
+          "<",
+        );
+        tl.to(
+          dimElements,
+          {
+            opacity: 0.35,
+            duration: 0.35,
+            ease: "power2.out",
+          },
+          "<",
+        );
+        if (metricCards.length) {
+          tl.to(
+            metricCards,
+            {
+              x: () => (window.innerWidth < 640 ? -135 : 0),
+              duration: 0.45,
+              ease: "power2.out",
+            },
+            "<",
+          );
+        }
+
+        // Hold stats card highlighted state for 1.5s
+        tl.to({}, { duration: 1.5 });
+
+        // 1 & 2. TDS pill selection wears off simultaneously: background back to #FAFAFF, border back to #5446ff, title back to dark, and icon filter back to none AT THE SAME TIME
+        tl.to(box2, {
+          backgroundColor: "#FAFAFF",
+          borderColor: "#5446ff",
+          boxShadow: "none",
+          duration: 0.55,
+          ease: "power2.inOut",
+        });
+        if (box2Title) {
+          tl.to(
+            box2Title,
+            { color: "#111827", duration: 0.45, ease: "power2.inOut" },
+            "<",
+          );
+        }
+        if (box2Img) {
+          tl.to(
+            box2Img,
+            { filter: "none", duration: 0.45, ease: "power2.inOut" },
+            "<",
+          );
+        }
+        tl.to({}, { duration: 0.35 });
+
+        // 4. Then stats card properly goes back (slides completely down into bottom)
+        tl.to(statsCard, {
+          y: "115%",
+          opacity: 0,
+          pointerEvents: "none",
+          duration: 0.95,
+          ease: "power3.in",
+        });
+
+        // Guarantee stack card has finished sliding down and properly gone back
+        tl.to({}, { duration: 0.35 });
+
+        // ==========================================
+        // FRAME 5a: THEN ONLY change top pill size and add outer border smoothly
+        // ==========================================
+        tl.add(() => {
+          const iFirst = Array.from(iconWraps).map(
+            (el) => el.getBoundingClientRect().left,
+          );
+          const tFirst = Array.from(boxTitles).map(
+            (el) => el.getBoundingClientRect().left,
+          );
+          card.setAttribute("data-c7-step", "5a");
+          iconWraps.forEach((el, idx) => {
+            const dx = iFirst[idx] - el.getBoundingClientRect().left;
+            if (dx)
+              gsap.fromTo(
+                el,
+                { x: dx },
+                { x: 0, duration: 1.05, ease: "power2.inOut" },
+              );
+          });
+          boxTitles.forEach((el, idx) => {
+            const dx = tFirst[idx] - el.getBoundingClientRect().left;
+            if (dx)
+              gsap.fromTo(
+                el,
+                { x: dx },
+                { x: 0, duration: 1.05, ease: "power2.inOut" },
+              );
+          });
+        });
+        if (topBorder) {
+        }
+        tl.set(topWrapper, {
+          borderColor: "transparent",
+          backgroundColor: "transparent",
+          boxShadow: "none",
+        });
+        tl.set(boxDescs, { display: "block" });
+
+        // Top wrapper encloses 4 boxes smoothly while outer border draws left-to-right
+        tl.to(topWrapper, {
+          borderColor: "transparent",
+          backgroundColor: "#ffffff",
+          borderRadius: 18,
+          boxShadow: "0 4px 16px rgba(0, 0, 0, 0.04)",
+          paddingTop: "0.75rem",
+          paddingBottom: "0.75rem",
+          paddingLeft: "1rem",
+          paddingRight: "1rem",
+          duration: 1.05,
+          ease: "power2.inOut",
+        });
+        if (topBorder) {
+          tl.to(
+            topBorder,
+            {
+              opacity: 0,
+              duration: 0.45,
+              ease: "power2.out",
+            },
+            "<",
+          );
+        }
+        tl.to(
+          topWrapper,
+          {
+            y: () => getCenterY(),
+            borderColor: "transparent",
+            backgroundColor: "transparent",
+            boxShadow: "none",
+            paddingTop: "0px",
+            paddingBottom: "0px",
+            paddingLeft: "0px",
+            paddingRight: "0px",
+            borderRadius: 0,
+            duration: 1.15,
+            ease: "power2.inOut",
+          },
+          "<",
+        );
+
+        // Boxes smoothly return to 165px vertical starting point
+        tl.to(
+          boxes,
+          {
+            borderColor: "#5446ff",
+            borderRadius: 12,
+            backgroundColor: "#ffffff",
+            height: () => (window.innerWidth < 640 ? 205 : 165),
+            paddingTop: "1.25rem",
+            paddingBottom: "1.25rem",
+            paddingLeft: "1.15rem",
+            paddingRight: "1.15rem",
+            duration: 1.15,
+            ease: "power2.inOut",
+          },
+          "<",
+        );
+        tl.to(
+          boxDescs,
+          {
+            opacity: 1,
+            maxHeight: 48,
+            marginTop: "0.35rem",
+            duration: 1.15,
+            ease: "power2.inOut",
+          },
+          "<",
+        );
+        tl.set(step6Stage, { display: "none" });
+
+        // Reset View 1 and View 2 positions for the next loop
+        if (view1)
+          tl.set(view1, { x: "0%", opacity: 1, pointerEvents: "auto" });
+        if (view2)
+          tl.set(view2, { x: "100%", opacity: 0, pointerEvents: "none" });
+        if (v1Table) tl.set(v1Table, { x: 0 });
+        if (v2Table) tl.set(v2Table, { x: 0 });
+
+        // Hold at Frame 6 before repeating
+        tl.to({}, { duration: 2.4 });
+
+        // Store GSAP timeline instance for external control or debugging
+        card.__c7Timeline = tl;
+
+        const triggerEl =
+          card.closest(".gh-why-sticky") ||
+          card.closest(".gh-why-card") ||
+          card;
+        if (typeof IntersectionObserver !== "undefined") {
+          const obs = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  tl.play();
+                } else {
+                  tl.pause();
+                }
+              });
+            },
+            { threshold: 0.05 },
+          );
+          obs.observe(triggerEl);
+        } else {
+          tl.play();
+        }
+
+        if (typeof window !== "undefined") {
+          const r = triggerEl.getBoundingClientRect();
+          if (r.top < window.innerHeight && r.bottom > 0) {
+            tl.play();
+          }
+        }
+      };
+
+      if (typeof window.gsap === "undefined") {
+        const s = document.createElement("script");
+        s.src =
+          "https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js";
+        s.onload = startGsap;
+        document.head.appendChild(s);
+      } else {
+        startGsap();
+      }
+    }
+
     function initAllCardFlows() {
       // Chart frames sit in display:none containers, where loading="lazy" images
       // never start downloading — they would pop in blank when a frame is
@@ -10036,8 +10590,8 @@ const LEDE =
         }
         initClearTaxCardFlow(i);
       }
-      initCard6Animation();
-      initCard7Animation();
+  
+
     }
 
     const whyRoot =
@@ -10070,5 +10624,47 @@ const LEDE =
     }
     initCard6Animation();
     initCard7Animation();
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const container = document.querySelector(".gh-why-accordion-container");
+    if (!container || container.dataset.accordionBound === "true") return;
+    container.dataset.accordionBound = "true";
+    container.addEventListener("click", (e) => {
+      const trigger = e.target.closest(".gh-why-accordion-trigger");
+      if (!trigger) return;
+      const item = trigger.closest(".gh-why-accordion-item");
+      if (!item) return;
+      const isOpen = item.getAttribute("data-open") === "true";
+      const items = Array.from(
+        container.querySelectorAll(".gh-why-accordion-item"),
+      );
+      items.forEach((other) => {
+        const otherTrigger = other.querySelector(".gh-why-accordion-trigger");
+        const shouldOpen = other === item && !isOpen;
+        other.setAttribute("data-open", shouldOpen ? "true" : "false");
+        if (otherTrigger) {
+          otherTrigger.setAttribute(
+            "aria-expanded",
+            shouldOpen ? "true" : "false",
+          );
+        }
+        if (shouldOpen) {
+          other
+            .querySelectorAll(
+              '[class*="gh-why-generic-card-"], [class*="gh-why-animation-card-"]',
+            )
+            .forEach((el) => {
+              if (el._ghTl) el._ghTl.restart();
+            });
+        }
+      });
+      if (typeof ScrollTrigger !== "undefined") {
+        ScrollTrigger.refresh();
+        setTimeout(() => ScrollTrigger.refresh(), 380);
+      }
+    });
   })();
 </script>
