@@ -11,9 +11,16 @@
  * - Plus icon smoothly rotates to an "x" (45deg) when open.
  * - Single outer border (neutral-300) wraps the entire card.
  */
+interface BodySegment {
+    text: string;
+    color?: string;
+}
+
+type BodyItem = string | BodySegment[];
+
 interface SupportCard {
     heading: string;
-    body: string[];
+    body: BodyItem[];
     icon: string;
 }
 
@@ -21,64 +28,68 @@ const cards: SupportCard[] = [
     {
         heading: "Issue and Receive Electronic Invoices",
         body: [
-            "Applies to Spanish-established entities in domestic B2B transactions. Foreign entities are in scope only if they hold a Spanish permanent establishment. B2C and B2G (which remains under FACe) are excluded.",
+            "Invoices must be issued and received electronically in a structured, machine-processable format for in-scope B2B transactions.",
+            "With ClearTax, you can generate structured invoices in the formats Spain accepts, such as Facturae, UBL and CII, directly from your ERP data.",
         ],
         icon: "/images/spain-product-page/sp-1.png",
     },
     {
         heading: "Invoice status and payment reporting ",
         body: [
-            "Invoices must be issued and received electronically in a structured, machine-processable format for in-scope B2B transactions.",
-            "The requirement generally applies when an invoice is required for a business transaction and the recipient is a business or professional established in Spain, subject to the applicable rules and exceptions.",
+            "Track each invoice from issue to payment, ready for the status reporting Crea y Crece introduces. For status information exchanged under the private-platform provisions, the prescribed reporting window is a maximum of four natural days, excluding Saturdays, Sundays and national holidays, from the date of the reported event.",
         ],
         icon: "/images/spain-product-page/sp-2.png",
     },
     {
         heading: "SII reporting",
         body: [
-            "The framework recognises structured invoice messages aligned with the European EN 16931 semantic data model.",
-            "The specified syntaxes are: UBL (Universal Business Language), CII (Cross Industry Invoice), EDIFACT invoice messages, and Facturae.",
-            "UBL is mandatory for the copia fiel to AEAT. ClearTax converts from your native ERP format, and no restructuring of your data model is required.",
+            [
+                {
+                    text: "Submit VAT ledger information to the Spanish Tax Agency within the required deadlines, using the same invoice data. The AEAT describes SII as a way to achieve a ",
+                },
+                {
+                    text: "two-way, automated and instantaneous exchange of information",
+                    color: "#5446ff",
+                },
+                {
+                    text: " with taxpayers.",
+                },
+            ],
         ],
         icon: "/images/spain-product-page/sp-3.png",
     },
     {
         heading: "Validation before sending",
         body: [
-            "Businesses are permitted to use the public electronic invoicing solution or private invoice exchange platforms.",
-            "Private platforms must support the prescribed interoperability requirements, including exchanging invoices and the copia fiel in UBL format to AEAT. Your solution should support your chosen operating model and enable invoices to move between counterparties using the required formats and exchange routes.",
+            "Catch missing fields, wrong tax codes and format errors before an invoice leaves your system, not after it is rejected.",
         ],
         icon: "/images/spain-product-page/sp-4.png",
     },
     {
         heading: "Acceptable Formats in EN 16931",
         body: [
-            "A faithful UBL copy of every invoice must reach AEAT simultaneously with delivery to the buyer. This applies regardless of which delivery channel you use. ClearTax automates this dual-path transmission so nothing falls through the gap.",
+            "The structured invoice is aligned with the European EN 16931 semantic data model. The specified syntaxes are: UBL (Universal Business Language), CII (Cross Industry Invoice), EDIFACT invoice messages, and Facturae. ClearTax converts from your native ERP format, and no restructuring of your data model is required.",
         ],
         icon: "/images/spain-product-page/sp-5.png",
     },
     {
         heading: "Secured Exchange Through the Public or Private Platforms",
         body: [
-            "The Crea y Crece framework requires invoice lifecycle reporting alongside structured invoice exchange. Buyers must report invoice acceptance, rejection, and payment status to AEAT within 4 calendar days (excluding weekends and national public holidays) of receipt. The mandatory statuses communicated to the invoice issuer include:",
-            "• Commercial acceptance or rejection of the invoice, with the date.",
-            "• Full payment of the invoice, with the effective payment date.",
-            "Optional reporting is also allowed for partial payments and acceptances or rejections.",
-            "ClearTax tracks every invoice through its full lifecycle and surfaces exceptions before they become audit triggers.",
+            "Businesses are permitted to use the public electronic invoicing solution or private invoice exchange platforms. Private platforms must support the prescribed interoperability requirements, including exchanging invoices and the copia fiel in UBL format to AEAT. ClearTax’s e-invoicing platform supports your chosen operating model and enables invoices in the required formats.",
         ],
         icon: "/images/spain-product-page/sp-6.png",
     },
     {
         heading: "True Copy Obligation (Copia Fiel)",
         body: [
-            "For status information exchanged under the private-platform provisions, the prescribed reporting window is a maximum of four natural days, excluding Saturdays, Sundays and national holidays, from the date of the reported event.",
+            "A faithful UBL copy of every invoice must reach AEAT simultaneously with delivery to the buyer. This applies regardless of which delivery channel you use. ClearTax automates this dual-path transmission so nothing falls through the gap.",
         ],
         icon: "/images/spain-product-page/sp-7.png",
     },
     {
         heading: "Report Invoice Lifecycle",
         body: [
-            "Private platforms must interoperate with each other and with the AEAT public solution. Automated retrieval from AEAT is a platform obligation, not a business one. ClearTax is built for it.",
+            "Buyers must report invoice acceptance, rejection, and payment status to AEAT within 4 calendar days (excluding weekends and national public holidays) of receipt. The mandatory statuses communicated to the invoice issuer include: Commercial acceptance or rejection date of the invoice, and full payment date of the invoice.",
         ],
         icon: "/images/spain-product-page/sp-8.png",
     },
@@ -167,9 +178,23 @@ const rightCards = cards
                             >
                                 <div class="overflow-hidden border-0">
                                     <div class="px-6 pb-6 pt-1 flex flex-col gap-2">
-                                        {card.body.map((text) => (
+                                        {card.body.map((item) => (
                                             <p class="m-0 font-body font-normal text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]">
-                                                {text}
+                                                {typeof item === "string"
+                                                    ? item
+                                                    : item.map((segment) =>
+                                                          segment.color ? (
+                                                              <span
+                                                                  style={{
+                                                                      color: segment.color,
+                                                                  }}
+                                                              >
+                                                                  {segment.text}
+                                                              </span>
+                                                          ) : (
+                                                              segment.text
+                                                          ),
+                                                      )}
                                             </p>
                                         ))}
                                     </div>
