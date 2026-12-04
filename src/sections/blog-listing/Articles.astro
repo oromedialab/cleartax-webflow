@@ -28,9 +28,18 @@
  */
 const API =
   "https://wg-finfo-cleartax-com-b2c-mum-dev-http.internal.cleartax.co/f/content_management/blog";
-const CARD_BASE = "/blog-listing/";
+// Article links are NOT derivable from the permalink (they live under paths such
+// as /de/en/... or /sa/...), so each card uses the API's own `url`. On dev that
+// field carries an internal host; only the host is swapped for the public site,
+// the path is whatever the API returned. Falls back to the site root + permalink.
+const SITE = "https://www.cleartax.com";
+const linkFor = (post: { url?: string; permalink: string }) =>
+  post.url
+    ? SITE + new URL(post.url).pathname
+    : SITE + "/" + encodeURIComponent(post.permalink);
 
 interface ApiPost {
+  url?: string;
   title: string;
   permalink: string;
   description?: string;
@@ -57,6 +66,12 @@ const THUMBS = [
 ];
 const thumbFor = (index: number) => THUMBS[index % THUMBS.length];
 
+// India articles (url path under /in/) are excluded for now: their pages are not
+// live on www.cleartax.com yet. One rule; delete it to bring them back.
+const isIndia = (p: { url?: string }) => {
+  try { return /^\/in(\/|$)/.test(new URL(p.url || "").pathname); } catch { return false; }
+};
+
 const decode = (s: string) =>
   (s || "")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
@@ -78,12 +93,12 @@ const fmt = (iso?: string) => {
 let serverPosts: ApiPost[] = [];
 let serverNext = "";
 try {
-  const res = await fetch(`${API}?domain=80&page=1&limit=12`, {
+  const res = await fetch(`${API}?domain=80&page=1&limit=100`, {
     signal: AbortSignal.timeout(8000),
   });
   if (res.ok) {
     const data = await res.json();
-    serverPosts = data.results ?? [];
+    serverPosts = (data.results ?? []).filter((p: ApiPost) => !isIndia(p));
     serverNext = data.next ?? "";
   } else {
     console.warn(`[blog-listing] Blog API ${res.status}`);
@@ -97,7 +112,7 @@ try {
   class="bg-generic-00 py-12 md:py-20"
   data-blog-articles
   data-api-base={API}
-  data-card-base={CARD_BASE}
+  data-site={SITE}
   data-server-next={serverNext}
   data-server-rendered={serverPosts.length ? "true" : "false"}
 >
@@ -132,7 +147,7 @@ try {
         {
           serverPosts.map((post, index) => (
             <a
-              href={CARD_BASE + encodeURIComponent(post.permalink)}
+              href={linkFor(post)}
               data-blog-card
               class="group flex flex-col gap-6 self-start rounded-xl no-underline"
             >
@@ -203,7 +218,13 @@ try {
     if (!root) return;
 
     var API = root.getAttribute("data-api-base");
-    var CARD_BASE = root.getAttribute("data-card-base");
+    var SITE = root.getAttribute("data-site");
+    function linkFor(post) {
+      if (post.url) {
+        try { return SITE + new URL(post.url).pathname; } catch (e) {}
+      }
+      return SITE + "/" + encodeURIComponent(post.permalink);
+    }
     var grid = root.querySelector("[data-blog-grid]");
     var status = root.querySelector("[data-blog-status]");
     var moreBtn = root.querySelector("[data-blog-load-more]");
@@ -293,7 +314,7 @@ try {
         "a",
         "group flex flex-col gap-6 self-start rounded-xl no-underline",
       );
-      a.href = CARD_BASE + encodeURIComponent(post.permalink);
+      a.href = linkFor(post);
       a.setAttribute("data-blog-card", "");
 
       var media = el(
@@ -375,6 +396,11 @@ try {
       });
     }
 
+    // Mirrors `isIndia` in the frontmatter.
+    function isIndia(p) {
+      try { return /^\/in(\/|$)/.test(new URL(p.url || "").pathname); } catch (e) { return false; }
+    }
+
     function append(results) {
       var start = grid.children.length;
       results.forEach(function (post, i) {
@@ -382,17 +408,28 @@ try {
       });
     }
 
+    // The API cannot filter by region, so a page can come back all-India and
+    // empty after filtering; keep following `next` (bounded) until something shows.
+    var MAX_SKIP = 5;
     function load(url, replace) {
       var mine = replace ? ++ticket : ticket;
       moreBtn.disabled = true;
       if (replace) setStatus("Loading articles…");
 
-      fetchJson(url)
-        .then(function (data) {
+      function step(u, skips) {
+        return fetchJson(u).then(function (data) {
           if (mine !== ticket) return;
-          if (replace) grid.textContent = "";
-          append(data.results || []);
+          if (replace && skips === 0) grid.textContent = "";
+          var kept = (data.results || []).filter(function (p) { return !isIndia(p); });
+          append(kept);
           nextUrl = data.next || null;
+          if (!kept.length && nextUrl && skips < MAX_SKIP) return step(nextUrl, skips + 1);
+        });
+      }
+
+      step(url, 0)
+        .then(function () {
+          if (mine !== ticket) return;
           setStatus(
             grid.children.length
               ? ""
