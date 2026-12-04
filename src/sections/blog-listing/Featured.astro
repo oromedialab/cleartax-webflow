@@ -2,25 +2,89 @@
 /**
  * Featured post + "Also for you" rail — Figma node 12289:26903.
  *
- * Content lives in this file, not in props: the embed route renders every
- * section standalone with no props, so anything the page passed would be
- * invisible in the pasted HTML. Edit the two arrays below to change the page.
+ * Content comes from the cleartax.com/in Blog API, fetched server-side in this
+ * frontmatter (no browser CORS involved): the newest article leads, the next
+ * four fill the rail. Thumbnails are the shared set, same as `Articles.astro`,
+ * walked from the far end so this block doesn't open on the grid's first image.
+ * If the API is unreachable (off VPN) the section renders nothing.
  *
- * `image: ''` renders the Figma "Visual Placeholder" tint on its own, which is
- * what the mockup shows. Drop in a Webflow asset URL to replace it — never a
- * `data:` URI, that alone can blow the 50 KB Embed budget.
+ * Keep API base and THUMBS in step with `Articles.astro`; each section is an
+ * independent Embed and cannot import from a sibling at runtime.
  */
-// The post list is shared with `/blog-listing/[slug]`, which generates one
-// detail page per entry. Keeping a second copy here would let a card link to a
-// slug that has no page — a 404 nothing in the build would catch.
-import { posts, postPath } from "../../data/blog-posts";
+const API =
+  "https://wg-finfo-cleartax-com-b2c-mum-dev-http.internal.cleartax.co/f/content_management/blog";
+// Article links are NOT derivable from the permalink (they live under paths such
+// as /de/en/... or /sa/...), so each card uses the API's own `url`. On dev that
+// field carries an internal host; only the host is swapped for the public site,
+// the path is whatever the API returned. Falls back to the site root + permalink.
+const SITE = "https://www.cleartax.com";
+const linkFor = (post: { url?: string; permalink: string }) =>
+  post.url
+    ? SITE + new URL(post.url).pathname
+    : SITE + "/" + encodeURIComponent(post.permalink);
 
-// Lead story, then the next four. Position in the list is the editorial
-// decision; reorder `blog-posts.ts` to change what leads.
-const featured = posts[0];
-const alsoForYou = posts.slice(1, 5);
+interface ApiPost {
+  url?: string;
+  title: string;
+  permalink: string;
+  description?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+const THUMBS = [
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1f9074e782ec53da5a_thumbnail-1.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1fd43ae95650243c4d_thumbnail-7.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1f786d0a3b5b2dd28d_thumbnail-2.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1f7de300d04b7ceb16_thumbnail-6.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1fc10cf55957613135_thumbnail-4.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1f26d1b45d7cbc5fd4_thumbnail-5.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1f7722c624e3c719ac_thumbnail-3.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1f9074e782ec53da71_thumbnail-8.png",
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b03dd1fc561e5cf141fd94c_thumbnail-9.png",
+];
+const thumbFor = (i: number) => THUMBS[THUMBS.length - 1 - (i % THUMBS.length)];
+
+// India articles (url path under /in/) are excluded for now: their pages are not
+// live on www.cleartax.com yet. One rule; delete it to bring them back.
+const isIndia = (p: { url?: string }) => {
+  try { return /^\/in(\/|$)/.test(new URL(p.url || "").pathname); } catch { return false; }
+};
+
+const decode = (s: string) =>
+  (s || "")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&nbsp;/g, " ");
+
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fmt = (iso?: string) => {
+  const d = new Date(iso || "");
+  return isNaN(d.getTime())
+    ? ""
+    : `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+};
+
+let apiPosts: ApiPost[] = [];
+try {
+  const res = await fetch(`${API}?domain=80&page=1&limit=100`, {
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.ok) apiPosts = ((await res.json()).results ?? []).filter((p: ApiPost) => !isIndia(p));
+  else console.warn(`[blog-listing] Featured: Blog API ${res.status}`);
+} catch (err) {
+  console.warn("[blog-listing] Featured: Blog API unreachable:", (err as Error).message);
+}
+
+const featured = apiPosts[0];
+const alsoForYou = apiPosts.slice(1, 5);
 ---
 
+{featured && (
 <section class="bg-generic-00 py-12 md:py-20">
   <!-- Icon sprite: defined once, referenced by every card below. Keeps the
        pasted Embed small — the calendar path alone is ~900 characters. -->
@@ -54,17 +118,17 @@ const alsoForYou = posts.slice(1, 5);
     <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[786fr_461fr]">
       <!-- Featured post -->
       <a
-        href={postPath(featured.slug)}
+        href={linkFor(featured)}
         class="group flex flex-col gap-6 rounded-xl border-2 border-ledger-200 bg-generic-00 p-6 no-underline transition-colors duration-200 hover:border-nova-blue"
       >
         <div
           class="relative aspect-video w-full overflow-hidden rounded-lg bg-visual-placeholder"
         >
           {
-            featured.image && (
+            (
               <img
-                src={featured.image}
-                alt={featured.title}
+                src={thumbFor(0)}
+                alt={decode(featured.title)}
                 width="1280"
                 height="720"
                 loading="eager"
@@ -87,12 +151,12 @@ const alsoForYou = posts.slice(1, 5);
             <h2
               class="font-heading font-medium text-vault-navy text-[length:var(--fs-h3)] leading-[var(--lh-h3)] tracking-[var(--tracking-heading)] m-0"
             >
-              {featured.title}
+              {decode(featured.title)}
             </h2>
             <p
               class="font-body font-normal text-neutral-500 text-[length:var(--fs-body)] leading-[var(--lh-body)] m-0"
             >
-              {featured.excerpt}
+              {decode(featured.description || "")}
             </p>
           </div>
           <p
@@ -106,7 +170,7 @@ const alsoForYou = posts.slice(1, 5);
               focusable="false"
               ><use href="#ct-blog-featured-calendar"></use></svg
             >
-            {featured.date}
+            {fmt(featured.updated_at || featured.created_at)}
           </p>
         </div>
       </a>
@@ -121,16 +185,16 @@ const alsoForYou = posts.slice(1, 5);
 
         <div class="flex flex-col gap-6">
           {
-            alsoForYou.map((post) => (
+            alsoForYou.map((post, i) => (
               <a
-                href={postPath(post.slug)}
+                href={linkFor(post)}
                 class="group flex items-center gap-6 rounded-xl no-underline"
               >
                 <span class="relative block w-[120px] shrink-0 overflow-hidden rounded-lg bg-visual-placeholder aspect-video sm:w-[160px] xl:w-[181px]">
-                  {post.image && (
+                  {(
                     <img
-                      src={post.image}
-                      alt={post.title}
+                      src={thumbFor(i + 1)}
+                      alt={decode(post.title)}
                       width="1280"
                       height="720"
                       loading="lazy"
@@ -158,10 +222,10 @@ const alsoForYou = posts.slice(1, 5);
                       third or fourth line on one card pushes the whole
                       column out of step with the featured card beside it. */}
                   <span class="line-clamp-2 font-body font-medium text-vault-navy text-[length:var(--fs-label-lg)] leading-[var(--lh-label-lg)] transition-colors duration-200 group-hover:text-nova-blue">
-                    {post.title}
+                    {decode(post.title)}
                   </span>
                   <span class="line-clamp-2 font-body font-normal text-neutral-500 text-[length:var(--fs-body)] leading-[var(--lh-body)]">
-                    {post.excerpt}
+                    {decode(post.description || "")}
                   </span>
                   <span class="flex items-center gap-2 font-body font-normal text-neutral-500 text-[length:var(--fs-body-sm)] leading-[var(--lh-body-sm)]">
                     <svg
@@ -173,7 +237,7 @@ const alsoForYou = posts.slice(1, 5);
                     >
                       <use href="#ct-blog-featured-calendar" />
                     </svg>
-                    {post.date}
+                    {fmt(post.updated_at || post.created_at)}
                   </span>
                 </span>
               </a>
@@ -184,3 +248,4 @@ const alsoForYou = posts.slice(1, 5);
     </div>
   </div>
 </section>
+)}
