@@ -77,12 +77,16 @@ const {
     <div class="flex flex-col items-center gap-6 text-center max-lg:pt-32 max-lg:pb-16 lg:pt-[257px] lg:pb-[161px]">
       <div class="flex flex-col items-center gap-6 w-full">
         <h1 class="m-0 font-heading font-semibold text-vault-navy text-[length:var(--fs-h1)] md:text-[length:var(--fs-display-sm)] xl:text-[length:var(--fs-display-lg)] leading-[length:var(--lh-h1)] md:leading-[length:var(--lh-display-sm)] xl:leading-[length:var(--lh-display-lg)] tracking-[-1px] max-w-[900px]">
-          AI that finance can
-          <br />
+          AI that finance can{" "}
+          <span class="gh-hero-mark inline-block">trust</span> with
           <span class="inline-flex items-baseline justify-center gap-x-2.5 md:gap-x-3.5 md:whitespace-nowrap flex-wrap md:flex-nowrap">
-            <span><span class="gh-hero-mark inline-block">trust</span> with</span>
-            <span class="rot inline-grid justify-start text-left align-bottom overflow-hidden text-[#5446FF] h-[1.15em]" aria-live="polite">
-              <span class="rot-item col-start-1 row-start-1 whitespace-nowrap will-change-transform">work</span>
+            <span
+              class="rot inline-grid justify-center text-center align-bottom overflow-hidden text-[#5446FF] h-[1.15em]"
+              aria-live="polite"
+            >
+              <span class="rot-item col-start-1 row-start-1 whitespace-nowrap will-change-transform">
+                work
+              </span>
               <span class="rot-item col-start-1 row-start-1 whitespace-nowrap will-change-transform">
                 Accounts Payable
               </span>
@@ -507,44 +511,44 @@ const {
     const items = gsap.utils.toArray(".rot-item");
     if (!items.length || !rotContainer) return;
 
-  // start state: first visible, the rest waiting below
-  gsap.set(rotContainer, { width: items[0].offsetWidth });
-  gsap.set(items, { yPercent: 100, opacity: 0, filter: "blur(4px)" });
-  gsap.set(items[0], { yPercent: 0, opacity: 1, filter: "blur(0px)" });
+    // start state: first visible, the rest waiting below
+    gsap.set(rotContainer, { width: items[0].offsetWidth });
+    gsap.set(items, { yPercent: 100, opacity: 0, filter: "blur(4px)" });
+    gsap.set(items[0], { yPercent: 0, opacity: 1, filter: "blur(0px)" });
 
-  let current = 0;
-  function rollNext() {
-    const el = items[current];
-    const nextIdx = (current + 1) % items.length;
-    const next = items[nextIdx];
-    current = nextIdx;
+    let current = 0;
+    function rollNext() {
+      const el = items[current];
+      const nextIdx = (current + 1) % items.length;
+      const next = items[nextIdx];
+      current = nextIdx;
 
-    gsap.to(rotContainer, {
-      width: next.offsetWidth,
-      duration: 0.6,
-      ease: "power3.inOut",
-    });
-    gsap.to(el, {
-      yPercent: -100,
-      opacity: 0,
-      filter: "blur(4px)",
-      duration: 0.6,
-      ease: "power3.inOut",
-    });
-    gsap.fromTo(
-      next,
-      { yPercent: 100, opacity: 0, filter: "blur(4px)" },
-      {
-        yPercent: 0,
-        opacity: 1,
-        filter: "blur(0px)",
+      gsap.to(rotContainer, {
+        width: next.offsetWidth,
         duration: 0.6,
         ease: "power3.inOut",
-        onComplete: () => gsap.delayedCall(1.0, rollNext),
-      },
-    );
-  }
-  gsap.delayedCall(1.0, rollNext);
+      });
+      gsap.to(el, {
+        yPercent: -100,
+        opacity: 0,
+        filter: "blur(4px)",
+        duration: 0.6,
+        ease: "power3.inOut",
+      });
+      gsap.fromTo(
+        next,
+        { yPercent: 100, opacity: 0, filter: "blur(4px)" },
+        {
+          yPercent: 0,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 0.6,
+          ease: "power3.inOut",
+          onComplete: () => gsap.delayedCall(1.0, rollNext),
+        },
+      );
+    }
+    gsap.delayedCall(1.0, rollNext);
   }
   initHeroTextRoll();
 
