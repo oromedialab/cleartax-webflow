@@ -1,0 +1,108 @@
+---
+/**
+ * "Solution for AP and AR processes" — Belgium product page.
+ *
+ * Two side-by-side cards (Accounts Receivable, Accounts payable), each with a
+ * title separated by a `#CCCCCC` bottom border and a bulleted step list over
+ * a faint dot grid (`.bh-flows-dots`).
+ */
+interface Flow {
+    title: string;
+    steps: string[];
+}
+
+const flows: Flow[] = [
+    {
+        title: "Accounts Receivable",
+        steps: [
+            "Create structured Peppol BIS invoice from your existing ERP data.",
+            "Validate each invoice against the required format and business rules before it leaves, so errors are found by your team, not your customer.",
+            "Send the invoices through the Peppol network and keep the proof of submission.",
+            "Your team can see the status of when an invoice was delivered, rejected or needs correcting.",
+            "Your team can see the status of when an invoice was delivered, rejected or needs correcting.",
+        ],
+    },
+    {
+        title: "Accounts payable",
+        steps: [
+            "You can receive supplier invoices through the Peppol network to a single platform only.",
+            "Validate the incoming files on arrival and before they move on.",
+            "You can directly read the data of suppliers' amounts, tax and references in the structured data.",
+            "Invoices are matched and routed to purchase orders and goods receipts and sent for approval.",
+            "An approved invoice is transmitted into your ERP, and kept with its history.",
+        ],
+    },
+];
+---
+
+<section class="bg-generic-00 py-12 lg:py-20">
+    <div class="container mx-auto">
+        <div class="flex flex-col items-center gap-10 md:gap-12">
+            <div class="flex flex-col items-center gap-4 text-center">
+                <h2 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h2)] md:text-[length:var(--fs-h1)] leading-[length:var(--lh-h2)] md:leading-[length:var(--lh-h1)] tracking-[-0.5px]">
+                    Solution for AP and AR processes
+                </h2>
+                <p class="m-0 max-w-243 font-body text-neutral-500 text-[length:var(--fs-body)] md:text-[length:var(--fs-body-lg)] leading-[length:var(--lh-body)] md:leading-[length:var(--lh-body-lg)]">
+                    E-invoicing impacts two teams in any business at once;
+                    Accounts receivable and Accounts payable. AR teams send
+                    structured invoices that pass validation and the AP team
+                    receives them and turns them into approved entries.
+                </p>
+            </div>
+
+            <div class="relative w-full">
+                <div
+                    class="bh-flows-dots pointer-events-none absolute inset-0 max-lg:hidden"
+                    aria-hidden="true"
+                ></div>
+                <div class="relative grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    {flows.map((flow) => (
+                        <article class="flex flex-col gap-6 rounded-xl border border-neutral-300 bg-generic-00 p-6 md:p-7 shadow-[0_1px_1.5px_rgba(0,0,0,0.1),0_1px_1px_rgba(0,0,0,0.1)]">
+                            <h3 class="m-0 border-b border-[#CCCCCC] pb-4 font-heading font-medium text-vault-navy text-[length:var(--fs-h5)] leading-[length:var(--lh-h5)]">
+                                {flow.title}
+                            </h3>
+                            <ul class="m-0 flex list-none flex-col gap-5 p-0">
+                                {flow.steps.map((step) => (
+                                    <li class="flex items-start gap-4">
+                                        <span
+                                            class="mt-2 block h-2 w-2 shrink-0 rounded-full bg-nova-blue"
+                                            aria-hidden="true"
+                                        />
+                                        <span class="font-body text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]">
+                                            {step}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </article>
+                    ))}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style is:global>
+    /* Faint dot grid behind the cards, fading out toward the edges. */
+    .bh-flows-dots {
+        top: -33px;
+        bottom: -33px;
+        background-image: radial-gradient(
+            circle,
+            #d1d5db 1px,
+            transparent 1.5px
+        );
+        background-size: 12px 12px;
+        -webkit-mask-image: radial-gradient(
+            ellipse at center,
+            #000 30%,
+            transparent 75%
+        );
+        mask-image: radial-gradient(
+            ellipse at center,
+            #000 30%,
+            transparent 75%
+        );
+        opacity: 0.6;
+    }
+</style>
