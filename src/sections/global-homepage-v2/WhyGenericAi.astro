@@ -2462,6 +2462,18 @@ const LEDE =
                 const checklist = card.querySelector(
                     `.gh-card${idx}-checklist`,
                 );
+                if (checklist) {
+                    const checklistInner = checklist.firstElementChild || checklist;
+                    document.querySelectorAll(`.gh-card${idx}-check-item`).forEach((item) => {
+                        if (!checklist.contains(item)) {
+                            const pe = item.parentElement;
+                            checklistInner.appendChild(item);
+                            if (pe && pe.classList.contains("w-embed") && !pe.firstElementChild) {
+                                pe.remove();
+                            }
+                        }
+                    });
+                }
                 const checkItems = card.querySelectorAll(
                     `.gh-card${idx}-check-item`,
                 );
