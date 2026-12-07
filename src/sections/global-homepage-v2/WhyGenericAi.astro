@@ -2465,12 +2465,11 @@ const LEDE =
                 if (checklist) {
                     const checklistInner = checklist.firstElementChild || checklist;
                     document.querySelectorAll(`.gh-card${idx}-check-item`).forEach((item) => {
-                        if (!checklist.contains(item)) {
-                            const pe = item.parentElement;
+                        const pe = item.parentElement;
+                        if (pe && pe.classList.contains("w-embed")) {
+                            pe.replaceWith(item);
+                        } else if (!checklist.contains(item)) {
                             checklistInner.appendChild(item);
-                            if (pe && pe.classList.contains("w-embed") && !pe.firstElementChild) {
-                                pe.remove();
-                            }
                         }
                     });
                 }
