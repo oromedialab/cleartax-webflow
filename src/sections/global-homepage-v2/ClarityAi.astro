@@ -409,6 +409,10 @@ const steps: Step[] = [
       const pillObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
+            if (window.innerWidth >= 1024) {
+              entry.target.classList.remove("is-active");
+              return;
+            }
             entry.target.classList.toggle("is-active", entry.isIntersecting);
           });
         },
@@ -495,7 +499,6 @@ const steps: Step[] = [
         if (running) {
           frame = requestAnimationFrame(draw);
         } else {
-          cancelAnimationFrame(frame);
           // One last pass so the rail settles at full or empty rather than
           // freezing wherever the final frame happened to land.
           draw();
