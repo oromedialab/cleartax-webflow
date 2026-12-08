@@ -216,6 +216,7 @@ const EVENT_ROWS = [
 for (const n of [1, 2, 3]) {
   EVENT_ROWS.push([`Speaker ${n} Name`], [`Speaker ${n} Role`], [`Speaker ${n} Bio`], [`Speaker ${n} Photo`, 'img'], [`Speaker ${n} LinkedIn`, 'a']);
 }
+EVENT_ROWS.push(['Country']); // last, matching EVENT_KEYS in Template.astro
 const EVENT_DATA = holder('ct-event-data', EVENT_ROWS);
 const CARD_DATA = holder('ct-event-card-data', [
   ['Slug'], ['Name'], ['Type'], ['Date'], ['Display Time'], ['Speaker 1 Name'], ['Speaker 1 Role'], ['Thumbnail', 'img'],

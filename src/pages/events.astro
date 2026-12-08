@@ -29,7 +29,7 @@ import Upcoming from "../sections/events/Upcoming.astro";
 import Filters from "../sections/events/Filters.astro";
 import Events from "../sections/events/Events.astro";
 import Footer from "../sections/events/Footer.astro";
-import { allEvents } from "../data/events";
+import { allEvents, resolveSpeakers } from "../data/events";
 
 /* LOCAL STAND-IN FOR THE WEBFLOW COLLECTION LIST. The Upcoming and Events
    embeds read a hidden Collection List (`ct-ev-source`) that only exists in
@@ -44,14 +44,14 @@ const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0]
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Finance, Tax &amp; E-Invoicing Webinars &amp; Events | ClearTax</title>
+    <title>ClearTax Webinars &amp; Events | AI in Finance, E-Invoicing &amp; Tax Compliance</title>
     <meta
       name="description"
-      content="Explore ClearTax's webinar and events featuring expert discussions on AI in finance, tax compliance and e-invoicing. Gain insights from experts and enterprise leaders around the world."
+      content="Explore ClearTax webinars and events on AI in finance, e-invoicing and tax compliance. Hear from industry experts on emerging trends, regulatory updates and finance automation."
     />
     <meta
       name="keywords"
-      content="finance webinars, tax webinars, compliance webinars, e-invoicing webinar, accounts payable webinars, finance events, ai in finance"
+      content="finance webinars, tax webinars, compliance webinars, e-invoicing webinar, accounts payable webinars, finance events, ai in finance, e-invoicing regulations"
     />
     <meta content="index, follow" name="robots" />
     <link rel="canonical" href="https://www.cleartax.com/events" />
@@ -89,6 +89,31 @@ const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0]
       type="image/svg+xml"
       fetchpriority="high"
     />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": "https://www.cleartax.com/events#webpage",
+  "url": "https://www.cleartax.com/events",
+  "name": "Finance, Tax & E-Invoicing Webinars & Events | ClearTax",
+  "description": "Explore ClearTax webinars and events on AI in finance, e-invoicing and tax compliance. Hear from industry experts on emerging trends, regulatory updates and finance automation.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "@id": "https://www.cleartax.com/#website",
+    "url": "https://www.cleartax.com/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://www.cleartax.com/#organization",
+    "name": "ClearTax",
+    "url": "https://www.cleartax.com/", 
+"logo": {
+      "@type": "ImageObject",
+      "url": "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ac36826581ee8b704448e54_cleartax-logo.webp"
+    }
+  }
+}
+</script>
   </head>
   <body class="bg-generic-00">
     <Navbar />
@@ -115,8 +140,14 @@ const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0]
                 data-speaker-1-name={speakerNames(e.speakers)[0] ?? ""}
                 data-speaker-2-name={speakerNames(e.speakers)[1] ?? ""}
                 data-speaker-3-name={speakerNames(e.speakers)[2] ?? ""}
+                data-speaker-1-role={resolveSpeakers(e)[0]?.role ?? ""}
+                data-speaker-2-role={resolveSpeakers(e)[1]?.role ?? ""}
+                data-speaker-3-role={resolveSpeakers(e)[2]?.role ?? ""}
               >
                 <img class="ct-f-thumbnail" src={e.image} alt="" />
+                {resolveSpeakers(e).slice(0, 3).map((sp, i) => (
+                  <img class={`ct-f-speaker-${i + 1}-photo`} src={sp.image} alt={sp.name} />
+                ))}
               </div>
               <div class:list={["ct-ev-popular", !e.popular && "w-condition-invisible"]} />
             </div>

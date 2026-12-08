@@ -80,8 +80,14 @@ const COLLECTION_ITEM = `<div class="ct-ev-data"
   data-location="[[ Location ]]"
   data-speaker-1-name="[[ Speaker 1 Name ]]"
   data-speaker-2-name="[[ Speaker 2 Name ]]"
-  data-speaker-3-name="[[ Speaker 3 Name ]]">
+  data-speaker-3-name="[[ Speaker 3 Name ]]"
+  data-speaker-1-role="[[ Speaker 1 Role ]]"
+  data-speaker-2-role="[[ Speaker 2 Role ]]"
+  data-speaker-3-role="[[ Speaker 3 Role ]]">
   <img class="ct-f-thumbnail" src="[[ Thumbnail ]]" alt="" />
+  <img class="ct-f-speaker-1-photo" src="[[ Speaker 1 Photo ]]" alt="" />
+  <img class="ct-f-speaker-2-photo" src="[[ Speaker 2 Photo ]]" alt="" />
+  <img class="ct-f-speaker-3-photo" src="[[ Speaker 3 Photo ]]" alt="" />
 </div>
 `;
 const kit = {
