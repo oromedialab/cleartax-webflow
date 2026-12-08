@@ -1,0 +1,134 @@
+---
+/**
+ * Compliance Agent — Filing & Outcome section.
+ *
+ * Combines the 3-column problem card ("Filing is automated. Everything around
+ * it still runs on spreadsheets.") with the specification-style Outcome table
+ * adapted from `belgium-product/Glance.astro`.
+ *
+ * The 3-column card icons are unfilled placeholder frames in the design, so
+ * they render as `bg-visual-placeholder` (#E8FFE1).
+ */
+
+interface ProblemCard {
+    title: string;
+    description: string;
+}
+
+interface OutcomeRow {
+    label: string;
+    value: string;
+}
+
+const problems: ProblemCard[] = [
+    {
+        title: "The CFO meeting goes on numbers, not insight.",
+        description:
+            "Your tax team gets 15 to 30 minutes with the CFO each month, and spends most of it walking through data.",
+    },
+    {
+        title: "Notices take over the calendar.",
+        description:
+            "Every reply means pulling old filings, matching transactions and finding case law, often for periods several years back.",
+    },
+    {
+        title: "Refunds remain stuck despite eligible ITC.",
+        description:
+            "Teams spend weeks consolidating data, identifying eligible refund scenarios and preparing supporting documentation before they can even file a claim.",
+    },
+];
+
+const outcomes: OutcomeRow[] = [
+    {
+        label: "Sharper decisions",
+        value: "Exposure, leakage and risk, without manual compiling",
+    },
+    {
+        label: "Fewer notices",
+        value: "Issues caught internally, before they become findings",
+    },
+    {
+        label: "More money recovered",
+        value: "Every eligible rupee of ITC claimed, recovered and defended",
+    },
+    {
+        label: "Calmer filing cycles",
+        value: "Compliant by default, per your SOPs, with fewer exceptions",
+    },
+];
+---
+
+<section id="filing" class="bg-generic-00 py-14 md:py-16 lg:py-20">
+    <div class="mx-auto w-full max-w-[var(--container-max)] px-4 md:px-6 flex flex-col gap-10 md:gap-12">
+        <!-- Top block: heading, subtitle, and 3-column card -->
+        <div class="flex flex-col items-center gap-8 md:gap-10">
+            <div class="flex flex-col items-center gap-3 text-center">
+                <h2 class="m-0 max-w-[740px] font-heading font-medium text-vault-navy text-[length:var(--fs-h2)] md:text-[length:var(--fs-h1)] leading-[length:var(--lh-h2)] md:leading-[length:var(--lh-h1)] tracking-[-0.5px]">
+                    Filing is automated. Everything around it still runs on
+                    spreadsheets.
+                </h2>
+                <p class="m-0 max-w-[780px] font-body text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]">
+                    Your returns go out on time. But the CFO review, the monthly
+                    CA audit, the notice replies and the refund files are still
+                    built by hand, from exports, trackers and email. That work
+                    is where your best people spend their month.
+                </p>
+            </div>
+
+            <div class="w-full rounded-xl border border-neutral-300 bg-generic-00 p-6 lg:p-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200">
+                    {problems.map((item) => (
+                        <div class="py-6 first:pt-0 last:pb-0 md:py-0 md:px-8 lg:px-10 first:md:pl-0 last:md:pr-0 flex flex-col items-start justify-start">
+                            <div
+                                class="size-12 sm:size-14 mb-6 shrink-0 rounded-lg bg-visual-placeholder"
+                                aria-hidden="true"
+                            ></div>
+                            <h3 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h6)] leading-[length:var(--lh-h6)] mb-2.5">
+                                {item.title}
+                            </h3>
+                            <p class="m-0 font-body text-neutral-500 text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)]">
+                                {item.description}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom block: Outcome table (adapted from Glance) -->
+        <div class="flex flex-col items-center gap-5 md:gap-6">
+            <h3 class="m-0 text-center font-heading font-medium text-vault-navy text-[length:var(--fs-h5)] md:text-[length:var(--fs-h4)] leading-[length:var(--lh-h5)] md:leading-[length:var(--lh-h4)] tracking-[-0.5px]">
+                Outcome
+            </h3>
+
+            <div class="w-full overflow-hidden rounded-xl border border-neutral-300 bg-generic-00">
+                <dl class="m-0">
+                    <div class="hidden md:grid md:grid-cols-[1.45fr_1fr] md:items-center md:gap-x-8 md:px-6 md:py-5 lg:gap-x-12 lg:px-7 border-b border-neutral-300">
+                        <dt class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h6)] leading-[length:var(--lh-h6)]">
+                            Tile
+                        </dt>
+                        <dd class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h6)] leading-[length:var(--lh-h6)]">
+                            Line under it
+                        </dd>
+                    </div>
+
+                    {outcomes.map((row, i) => (
+                        <div
+                            class:list={[
+                                "grid grid-cols-1 gap-1.5 px-5 py-4 sm:px-6 sm:py-5 md:grid-cols-[1.45fr_1fr] md:items-center md:gap-x-8 lg:gap-x-12 lg:px-7 lg:py-6",
+                                i > 0 && "border-t border-ledger-white",
+                            ]}
+                        >
+                            <dt class="m-0 font-body font-medium text-vault-navy text-[length:var(--fs-body)] leading-[length:var(--lh-body)]">
+                                {row.label}
+                            </dt>
+                            <dd class="m-0 font-body font-normal text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]">
+                                {row.value}
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>

@@ -268,36 +268,37 @@ const defaultActiveIndex = 6;
       </div>
     </div>
 
-    <!-- 4 Cards Grid (one set per industry tab, active tab visible) -->
+    <!-- 4 Cards Grid (one slide per industry tab) -->
     <div id="business-cards-container" class="relative mb-6 sm:mb-8">
-      {industries.map((item, index) => {
-        const isActive = index === defaultActiveIndex;
-        return (
-          <div
-            data-business-cards-group={index}
-            class={`grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6 transition-opacity duration-200 ease-out ${
-              isActive ? "" : "hidden"
-            }`}
-          >
-            {item.logos.map((logo) => (
-              <div class="w-full aspect-[16/9] rounded-xl border border-[#CCCCCC] bg-generic-00 flex items-center justify-center p-4 sm:p-6">
-                <div class="w-full h-full flex items-center justify-center">
-                  <img
-                    src={logo.src}
-                    alt={logo.name}
-                    width={logo.width}
-                    height={logo.height}
-                    style={`--logo-width: ${logo.width}px; --logo-height: ${logo.height}px;`}
-                    class="w-auto h-auto max-w-[75%] max-h-[48px] sm:max-w-[var(--logo-width)] sm:max-h-[var(--logo-height)] object-contain"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
+      <div class="swiper business-logos-swiper w-full overflow-hidden">
+        <div class="swiper-wrapper items-stretch">
+          {industries.map((item, index) => (
+            <div
+              data-business-cards-group={index}
+              class="swiper-slide w-full shrink-0 box-border"
+            >
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
+                {item.logos.map((logo) => (
+                  <div class="w-full aspect-[16/9] rounded-xl border border-[#CCCCCC] bg-generic-00 flex items-center justify-center p-4 sm:p-6">
+                    <div class="w-full h-full flex items-center justify-center">
+                      <img
+                        src={logo.src}
+                        alt={logo.name}
+                        width={logo.width}
+                        height={logo.height}
+                        style={`--logo-width: ${logo.width}px; --logo-height: ${logo.height}px;`}
+                        class="w-auto h-auto max-w-[75%] max-h-[48px] sm:max-w-[var(--logo-width)] sm:max-h-[var(--logo-height)] object-contain"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        );
-      })}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
 
     <!-- Download Whitepaper CTA -->
@@ -312,10 +313,20 @@ const defaultActiveIndex = 6;
   </div>
 </section>
 
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+/>
+<script
+  is:inline
+  src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"
+></script>
+
 <script is:inline>
   (function () {
     let timer = null;
     let currentIndex = 0;
+    let swiperInstance = null;
     const INTERVAL_MS = 4000;
 
     function setupBusinessTabs() {
@@ -323,6 +334,7 @@ const defaultActiveIndex = 6;
       const scrollContainer = document.getElementById("business-tabs-scroll");
       const container = document.getElementById("business-tabs-container");
       const tabButtons = document.querySelectorAll("[data-business-tab]");
+      const swiperEl = section ? section.querySelector(".business-logos-swiper") : null;
       if (!tabButtons.length || !container || !scrollContainer) return;
 
       if (container.dataset.tabsInitialized === "true") return;
@@ -383,22 +395,9 @@ const defaultActiveIndex = 6;
         );
         targetBtn.setAttribute("aria-selected", "true");
 
-        // Swap cards group with smooth subtle fade
-        const allGroups = document.querySelectorAll(
-          "[data-business-cards-group]",
-        );
-        allGroups.forEach((group) => {
-          const groupIndex = group.getAttribute("data-business-cards-group");
-          if (groupIndex === String(index)) {
-            group.classList.remove("hidden");
-            group.classList.add("opacity-70");
-            setTimeout(() => {
-              group.classList.remove("opacity-70");
-            }, 150);
-          } else {
-            group.classList.add("hidden");
-          }
-        });
+        if (swiperInstance && swiperInstance.activeIndex !== index) {
+          swiperInstance.slideTo(index);
+        }
 
         // Scroll ONLY the horizontal tab container without affecting window scroll position
         const targetLeft =
@@ -411,6 +410,32 @@ const defaultActiveIndex = 6;
           behavior: "smooth",
         });
       }
+
+      function initSwiper() {
+        if (!swiperEl) return;
+        if (typeof Swiper === "undefined") {
+          setTimeout(initSwiper, 50);
+          return;
+        }
+
+        swiperInstance = new Swiper(swiperEl, {
+          slidesPerView: 1,
+          initialSlide: currentIndex,
+          speed: 400,
+          grabCursor: true,
+          autoHeight: false,
+          on: {
+            slideChange: function () {
+              if (this.activeIndex !== currentIndex) {
+                activateTab(this.activeIndex);
+                startTimer();
+              }
+            },
+          },
+        });
+      }
+
+      initSwiper();
 
       function nextTab() {
         const nextIndex = (currentIndex + 1) % tabButtons.length;
