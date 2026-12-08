@@ -107,14 +107,14 @@ const LEDE =
         margin-bottom: 0;
     }
 </style>
-{/* No wrapper elements here. Webflow parses every Embed on its own and closes
-    any element left open at the end of one, so a section split across Embeds
-    must be made of complete top-level pieces: the header, one wrapper per card,
-    the tail spacer. The section > container > #gh-why-stack wrapper those pieces
-    live in is built at runtime by assembleWhyStack() in the first script. */}
-<!-- Scroll-away header — gives the stack the full viewport. Used on mobile
-         AND on any short window; see .gh-why-header-* in the style block. -->
-<section id="gh-why" class="w-full bg-generic-00 py-16 md:py-20">
+{/* No wrapper elements here — deliberately. Webflow parses every Embed on its
+    own and auto-closes whatever is still open at its end, so this section
+    (header + six accordion items, well over one Embed's 50 KB) is made of
+    COMPLETE top-level pieces: the header, then one self-contained item each.
+    The build may cut between pieces but never inside one, so no Embed opens a
+    tag another one closes. The section > container > accordion wrapper those
+    pieces live in is built at runtime by assembleWhyAccordion() in the first
+    script. Do not re-wrap them in a <section>/<div> here. */}
     <div class="gh-why-header-flow text-center w-full mx-auto mb-12">
         <h2 class="m-0 mb-3 font-heading font-medium text-vault-navy text-[length:var(--fs-h2)] leading-[length:var(--lh-h2)] tracking-[-0.5px]">
             {HEADING}
@@ -124,9 +124,7 @@ const LEDE =
         </p>
     </div>
 
-    <div class="max-w-[var(--container-max)] w-full mx-auto px-4 md:px-6">
-        <div class="gh-why-accordion-container rounded-2xl border border-[#CCCCCC] bg-generic-00 p-4 md:p-4 xl:p-6 divide-y divide-[#E5E7EB]">
-            {cards.map((card, i) => (
+    {cards.map((card, i) => (
                 <div
                     class="gh-why-accordion-item cursor-pointer relative py-4 md:px-4 xl:py-6 xl:px-6"
                     data-accordion-index={i}
@@ -1257,10 +1255,7 @@ const LEDE =
                         </div>
                     </div>
                 </div>
-            ))}
-        </div>
-    </div>
-</section>
+    ))}
 
 <style is:global>
     /* Which header shows is a question of available HEIGHT, not just width, so it
@@ -1583,50 +1578,46 @@ const LEDE =
 
 <script is:inline>
     (() => {
-        // The Embeds deliver the header, five card wrappers and the tail spacer as
-        // loose siblings (see the note at the top of the markup). Wrap them in the
-        // section > container > stack structure the layout CSS and the sticky
-        // script expect. Runs once, before anything looks up #gh-why-stack.
-        (function assembleWhyStack() {
-            if (document.getElementById("gh-why-stack")) return;
+        // The Embeds deliver the header and the six accordion items as loose,
+        // complete siblings (see the note at the top of the markup). Wrap them in
+        // the section > container > accordion structure the layout CSS and the
+        // accordion script expect. Runs once, before anything looks up #gh-why.
+        (function assembleWhyAccordion() {
+            if (document.getElementById("gh-why")) return;
             const header = document.querySelector(".gh-why-header-flow");
-            const stickies = Array.from(
-                document.querySelectorAll(".gh-why-sticky"),
+            const items = Array.from(
+                document.querySelectorAll(".gh-why-accordion-item"),
             );
-            const tail = document.querySelector(".gh-why-tail");
-            if (!header || !stickies.length) return;
+            if (!header || !items.length) return;
 
+            // Webflow wraps each Embed in .w-embed; the items must end up as
+            // DIRECT children of the accordion (divide-y targets `> *`).
             const holderOf = (el) => {
                 const w = el.parentElement;
                 return w && w.classList.contains("w-embed") ? w : el;
             };
-            const pieces = [header, ...stickies, tail].filter(Boolean);
-            const holders = pieces.map(holderOf);
+            const headerHolder = holderOf(header);
+            const holders = items.map(holderOf);
 
             const section = document.createElement("section");
-            section.className = "gh-why bg-generic-00 py-16 md:py-20";
+            section.id = "gh-why";
+            section.className = "w-full bg-generic-00 py-16 md:py-20";
             const container = document.createElement("div");
             container.className =
                 "max-w-[var(--container-max)] w-full mx-auto px-4 md:px-6";
-            const stack = document.createElement("div");
-            stack.id = "gh-why-stack";
-            stack.className =
-                "gh-why-stack mx-auto flex w-full flex-col gap-[30vh] md:gap-[50vh]";
+            const accordion = document.createElement("div");
+            accordion.className =
+                "gh-why-accordion-container rounded-2xl border border-[#CCCCCC] bg-generic-00 p-4 md:p-4 xl:p-6 divide-y divide-[#E5E7EB]";
 
-            holders[0].parentNode.insertBefore(section, holders[0]);
+            headerHolder.parentNode.insertBefore(section, headerHolder);
+            section.appendChild(header);
             section.appendChild(container);
-            container.appendChild(header);
-            container.appendChild(stack);
-            stickies.forEach((el) => stack.appendChild(el));
-            if (tail) stack.appendChild(tail);
+            container.appendChild(accordion);
+            items.forEach((el) => accordion.appendChild(el));
 
             // Emptied Embed shells would otherwise leave stray gaps in the page.
-            holders.forEach((h) => {
-                if (
-                    h !== header &&
-                    h.classList.contains("w-embed") &&
-                    !h.firstElementChild
-                )
+            [headerHolder, ...holders].forEach((h) => {
+                if (h.classList.contains("w-embed") && !h.firstElementChild)
                     h.remove();
             });
         })();

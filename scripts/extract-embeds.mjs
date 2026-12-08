@@ -20,6 +20,7 @@ import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseHtml } from 'node-html-parser';
 import * as csstree from 'css-tree';
+import { transformSync as esbuildTransform } from 'esbuild';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -289,6 +290,27 @@ function readSectionStyles(sourcePath) {
   return blocks.length ? `<style>${blocks.join('')}</style>` : '';
 }
 
+/**
+ * Minifies inline classic <script> bodies. A <script> is an indivisible piece
+ * (splitHtml cannot cut inside one), so one that alone exceeds an Embed's
+ * ~50 KB can never be pasted. Minifying is semantics-preserving; on any parse
+ * problem the original text is kept and a warning is printed.
+ */
+function minifyInlineScripts(html, label) {
+  return html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, body) => {
+    if (!body.trim()) return full;
+    const type = /\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs);
+    if (type && !/^(text\/javascript|application\/javascript)$/i.test(type[1])) return full;
+    try {
+      const out = esbuildTransform(body, { minify: true, loader: 'js', target: 'es2019', legalComments: 'none' }).code.trim();
+      return `<script${attrs}>${out}</script>`;
+    } catch (e) {
+      console.warn(`[extract-embeds] could not minify a <script> in ${label}: ${String(e.message).split('\n')[0]}`);
+      return full;
+    }
+  });
+}
+
 const files = walk(SRC_DIR, (n) => n === 'index.html');
 let errorCount = 0;
 
@@ -319,7 +341,7 @@ for (const file of files) {
     continue;
   }
 
-  const bodyHtml = body.innerHTML.trim();
+  const bodyHtml = minifyInlineScripts(body.innerHTML.trim(), key);
   const styleBlock = readSectionStyles(sourcePath);
   const title = titleWords(sectionName);
   const banner = `<!-----------------------------------------\n                   ${title}\n-------------------------------------------->`;
