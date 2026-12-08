@@ -114,7 +114,8 @@ const stats: {
                     Book a demo
                 </a>
                 <a
-                    href="#agents"
+                    href="javascript:void(0)"
+                    role="button"
                     data-ca-scroll-agents
                     class="inline-flex w-full sm:w-auto sm:min-w-[184px] items-center justify-center gap-2 rounded-lg border border-nova-blue bg-generic-00 px-8 py-3.5 text-[length:var(--fs-label-lg)] leading-[length:var(--lh-label-lg)] font-medium text-nova-blue no-underline transition-all duration-200 hover:bg-nova-50"
                 >
@@ -495,6 +496,15 @@ const stats: {
         trigger.dataset.caScrollInit = "true";
 
         let animRafId = 0;
+        let savedScrollBehavior = null;
+
+        function restoreScrollBehavior() {
+            if (savedScrollBehavior !== null) {
+                document.documentElement.style.scrollBehavior =
+                    savedScrollBehavior;
+                savedScrollBehavior = null;
+            }
+        }
 
         function cleanupListeners() {
             window.removeEventListener("wheel", cancelAnim);
@@ -507,6 +517,7 @@ const stats: {
                 cancelAnimationFrame(animRafId);
                 animRafId = 0;
             }
+            restoreScrollBehavior();
             cleanupListeners();
         }
 
@@ -532,6 +543,7 @@ const stats: {
             if (!target) return;
 
             e.preventDefault();
+            e.stopPropagation();
             cancelAnim();
 
             const navOffset = 88;
@@ -549,6 +561,10 @@ const stats: {
                 window.scrollTo({ top: targetY, behavior: "instant" });
                 return;
             }
+
+            savedScrollBehavior =
+                document.documentElement.style.scrollBehavior;
+            document.documentElement.style.scrollBehavior = "auto";
 
             const distance = targetY - startY;
             const duration = Math.min(
@@ -571,14 +587,12 @@ const stats: {
 
             function step(now) {
                 const progress = Math.min(1, (now - startTime) / duration);
-                window.scrollTo({
-                    top: startY + distance * easeInOutCubic(progress),
-                    behavior: "instant",
-                });
+                window.scrollTo(0, startY + distance * easeInOutCubic(progress));
                 if (progress < 1) {
                     animRafId = requestAnimationFrame(step);
                 } else {
                     animRafId = 0;
+                    restoreScrollBehavior();
                     cleanupListeners();
                 }
             }

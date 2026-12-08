@@ -162,7 +162,10 @@ const tabsData: AgentTab[] = [
 <section id="agents" class="bg-generic-00 py-14 md:py-20 overflow-hidden scroll-mt-24">
     <div class="max-w-[var(--container-max)] mx-auto w-full px-4 md:px-6">
         <!-- Section Header -->
-        <div class="flex flex-col items-center text-center gap-3 mb-6">
+        <div
+            data-ca-library-header
+            class="flex flex-col items-center text-center gap-3 mb-6"
+        >
             <p class="m-0 font-body font-semibold uppercase tracking-[1px] text-nova-blue text-[length:var(--fs-label)] leading-[length:var(--lh-body-sm)]">
                 THE AGENT LIBRARY
             </p>
@@ -302,11 +305,12 @@ const tabsData: AgentTab[] = [
 ></script>
 
 <script is:inline>
-    document.addEventListener("DOMContentLoaded", () => {
+    function initCaAgentLibrary() {
         const section = document.getElementById("agents");
         if (!section || section.dataset.caInitialized === "true") return;
         section.dataset.caInitialized = "true";
 
+        const headerEl = section.querySelector("[data-ca-library-header]");
         const tablist = section.querySelector(".ca-agent-tablist");
         const tabBtns = Array.from(
             section.querySelectorAll(".ca-agent-tab-btn"),
@@ -382,8 +386,8 @@ const tabsData: AgentTab[] = [
             setNavButtonState(nextBtn, index < tabBtns.length - 1);
         }
 
-        function scrollToSwiperTop() {
-            const anchor = tablist || swiperEl;
+        function scrollToLibraryTop() {
+            const anchor = headerEl || tablist || swiperEl;
             if (!anchor) return;
 
             const navOffset = 96;
@@ -404,6 +408,10 @@ const tabsData: AgentTab[] = [
                 return;
             }
 
+            const savedScrollBehavior =
+                document.documentElement.style.scrollBehavior;
+            document.documentElement.style.scrollBehavior = "auto";
+
             const distance = targetY - startY;
             const duration = Math.min(
                 750,
@@ -411,6 +419,11 @@ const tabsData: AgentTab[] = [
             );
             const startTime = performance.now();
             let rafId = 0;
+
+            function restoreScrollBehavior() {
+                document.documentElement.style.scrollBehavior =
+                    savedScrollBehavior;
+            }
 
             function cleanup() {
                 window.removeEventListener("wheel", cancel);
@@ -422,6 +435,7 @@ const tabsData: AgentTab[] = [
                     cancelAnimationFrame(rafId);
                     rafId = 0;
                 }
+                restoreScrollBehavior();
                 cleanup();
             }
 
@@ -435,15 +449,13 @@ const tabsData: AgentTab[] = [
                         ? 4 * progress * progress * progress
                         : 1 - Math.pow(-2 * progress + 2, 3) / 2;
 
-                window.scrollTo({
-                    top: startY + distance * eased,
-                    behavior: "instant",
-                });
+                window.scrollTo(0, startY + distance * eased);
 
                 if (progress < 1) {
                     rafId = requestAnimationFrame(step);
                 } else {
                     rafId = 0;
+                    restoreScrollBehavior();
                     cleanup();
                 }
             }
@@ -499,7 +511,7 @@ const tabsData: AgentTab[] = [
                 prevBtn.addEventListener("click", () => {
                     if (swiper.activeIndex > 0) {
                         swiper.slidePrev();
-                        scrollToSwiperTop();
+                        scrollToLibraryTop();
                     }
                 });
             }
@@ -508,7 +520,7 @@ const tabsData: AgentTab[] = [
                 nextBtn.addEventListener("click", () => {
                     if (swiper.activeIndex < tabBtns.length - 1) {
                         swiper.slideNext();
-                        scrollToSwiperTop();
+                        scrollToLibraryTop();
                     }
                 });
             }
@@ -517,5 +529,11 @@ const tabsData: AgentTab[] = [
         }
 
         initSwiper();
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initCaAgentLibrary);
+    } else {
+        initCaAgentLibrary();
+    }
 </script>
