@@ -159,7 +159,7 @@ const tabsData: AgentTab[] = [
 ];
 ---
 
-<section id="agents" class="bg-generic-00 py-14 md:py-20 overflow-hidden">
+<section id="agents" class="bg-generic-00 py-14 md:py-20 overflow-hidden scroll-mt-24">
     <div class="max-w-[var(--container-max)] mx-auto w-full px-4 md:px-6">
         <!-- Section Header -->
         <div class="flex flex-col items-center text-center gap-3 mb-6">
@@ -382,6 +382,75 @@ const tabsData: AgentTab[] = [
             setNavButtonState(nextBtn, index < tabBtns.length - 1);
         }
 
+        function scrollToSwiperTop() {
+            const anchor = tablist || swiperEl;
+            if (!anchor) return;
+
+            const navOffset = 96;
+            const startY = window.scrollY;
+            const targetY = Math.max(
+                0,
+                startY + anchor.getBoundingClientRect().top - navOffset,
+            );
+
+            if (Math.abs(targetY - startY) < 8) return;
+
+            const reduceMotion =
+                window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reduceMotion) {
+                window.scrollTo({ top: targetY, behavior: "instant" });
+                return;
+            }
+
+            const distance = targetY - startY;
+            const duration = Math.min(
+                750,
+                Math.max(400, Math.abs(distance) * 0.32),
+            );
+            const startTime = performance.now();
+            let rafId = 0;
+
+            function cleanup() {
+                window.removeEventListener("wheel", cancel);
+                window.removeEventListener("touchstart", cancel);
+            }
+
+            function cancel() {
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = 0;
+                }
+                cleanup();
+            }
+
+            window.addEventListener("wheel", cancel, { passive: true });
+            window.addEventListener("touchstart", cancel, { passive: true });
+
+            function step(now) {
+                const progress = Math.min(1, (now - startTime) / duration);
+                const eased =
+                    progress < 0.5
+                        ? 4 * progress * progress * progress
+                        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+                window.scrollTo({
+                    top: startY + distance * eased,
+                    behavior: "instant",
+                });
+
+                if (progress < 1) {
+                    rafId = requestAnimationFrame(step);
+                } else {
+                    rafId = 0;
+                    cleanup();
+                }
+            }
+
+            rafId = requestAnimationFrame(step);
+        }
+
         function initSwiper() {
             if (typeof Swiper === "undefined") {
                 setTimeout(initSwiper, 50);
@@ -430,6 +499,7 @@ const tabsData: AgentTab[] = [
                 prevBtn.addEventListener("click", () => {
                     if (swiper.activeIndex > 0) {
                         swiper.slidePrev();
+                        scrollToSwiperTop();
                     }
                 });
             }
@@ -438,6 +508,7 @@ const tabsData: AgentTab[] = [
                 nextBtn.addEventListener("click", () => {
                     if (swiper.activeIndex < tabBtns.length - 1) {
                         swiper.slideNext();
+                        scrollToSwiperTop();
                     }
                 });
             }
