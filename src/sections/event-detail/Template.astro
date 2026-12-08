@@ -287,6 +287,7 @@
       'Speaker 1 Name', 'Speaker 1 Role', 'Speaker 1 Bio', 'Speaker 1 Photo', 'Speaker 1 LinkedIn',
       'Speaker 2 Name', 'Speaker 2 Role', 'Speaker 2 Bio', 'Speaker 2 Photo', 'Speaker 2 LinkedIn',
       'Speaker 3 Name', 'Speaker 3 Role', 'Speaker 3 Bio', 'Speaker 3 Photo', 'Speaker 3 LinkedIn',
+      'Country',
     ];
     // Same idea inside each Collection Item of the upcoming-events list.
     var CARD_KEYS = ['Slug', 'Name', 'Type', 'Date', 'Display Time', 'Speaker 1 Name', 'Speaker 1 Role', 'Thumbnail'];
@@ -413,11 +414,68 @@
       });
       if (!speakerRow.querySelector(':scope > span')) speakerRow.hidden = true;
 
+      // Speaker-card thumbnail, the same one the events listing draws: speaker
+      // tiles with the company underneath, then flag + Online / In person. Only
+      // when at least one speaker has a photo; otherwise the Thumbnail field
+      // below is used as before (that is where the "To be decided" art lives).
+      var FLAGS = { Bahrain: 'bh', France: 'fr', Germany: 'de', India: 'in', Malaysia: 'my', Oman: 'om', Philippines: 'ph', Qatar: 'qa', 'Saudi Arabia': 'sa', Singapore: 'sg', Spain: 'es', UAE: 'ae' };
+      function escHtml(t) {
+        return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function company(role) {
+        role = (role || '').replace(/&amp;/g, '&').trim();
+        if (!role) return '';
+        var at = role.match(/\sat\s+([^,]+)$/i);
+        if (at) return at[1].trim();
+        var comma = role.lastIndexOf(',');
+        if (comma !== -1) {
+          var tail = role.slice(comma + 1).trim();
+          if (tail && !/^(eastern|head|expert)/i.test(tail)) return tail;
+        }
+        return 'ClearTax';
+      }
+      function speakerThumb(d) {
+        var list = [];
+        for (var i = 1; i <= 3; i++) {
+          if (d['Speaker ' + i + ' Name']) list.push({ name: d['Speaker ' + i + ' Name'], role: d['Speaker ' + i + ' Role'], photo: d['Speaker ' + i + ' Photo'] });
+        }
+        if (!list.some(function (x) { return x.photo; })) return '';
+        var fit = list.length <= 2 ? 'ct-evt-fit-contain' : 'ct-evt-fit-cover';
+        var tiles = list.map(function (x, i) {
+          var initials = x.name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+          return '<span class="ct-evt-col">' +
+            '<span class="ct-evt-tile ct-evt-tile-' + (i % 4) + ' ' + fit + '">' +
+              (x.photo
+                ? '<img src="' + escHtml(x.photo) + '" alt="' + escHtml(x.name) + '" loading="eager" decoding="async" />'
+                : '<span class="ct-evt-initials">' + escHtml(initials) + '</span>') +
+            '</span>' +
+            '<span class="ct-evt-company">' + escHtml(company(x.role)) + '</span>' +
+          '</span>';
+        }).join('');
+        var online = /webinar|online/i.test(d.Type || '');
+        var code = FLAGS[(d.Country || '').trim()];
+        var flagHtml = code
+          ? '<img src="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/' + code + '.svg" alt="' + escHtml(d.Country) + '" title="' + escHtml(d.Country) + '" width="32" height="24" onerror="this.remove()" />'
+          : '<span></span>';
+        return '<span class="ct-evt-dots" aria-hidden="true"></span>' +
+          '<span class="ct-evt-card">' +
+            '<span class="ct-evt-row">' + tiles + '</span>' +
+            '<span class="ct-evt-foot">' + flagHtml +
+              (d.Type ? '<span class="ct-evt-chip"><svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#' + (online ? 'ct-evd-globe' : 'ct-evd-user') + '"></use></svg>' + (online ? 'Online' : 'In person') + '</span>' : '') +
+            '</span>' +
+          '</span>';
+      }
+
       // Thumbnail: an empty image field leaves src="" — remove it so the
       // figure shows the placeholder tint. The play control is past-only.
       var figure = aside.querySelector('figure');
       var thumb = figure.querySelector(':scope > img');
       if (thumb && !thumb.getAttribute('src')) thumb.remove();
+      var composed = evData ? speakerThumb(evData) : '';
+      if (composed) {
+        if (thumb) thumb.remove();
+        figure.insertAdjacentHTML('afterbegin', composed);
+      }
       // Past sessions link the play control to the Demio recording; with no
       // recording yet there is nothing to play, so it goes too.
       var play = figure.querySelector(':scope > a');

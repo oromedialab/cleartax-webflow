@@ -346,6 +346,126 @@
     object-fit: cover;
 }
 
+/* Speaker-card thumbnail, drawn by the page script when a speaker has a photo
+   (same card the events listing draws). Plain CSS, not utilities: this page's
+   bundle is hand-written element selectors and never runs Tailwind over the
+   section, so a utility class in the script would ship unstyled.
+   Prefixed `ct-evt-` — one flat namespace per Webflow page. */
+.ct-event > aside figure .ct-evt-dots {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(135deg, var(--palette-ledger-white) 35%, transparent),
+        radial-gradient(circle at 2px 2px, rgba(84, 70, 255, 0.5) 1px, transparent 1.5px) 0 0 / 12px 12px,
+        var(--palette-ledger-white);
+}
+.ct-event > aside figure .ct-evt-card {
+    position: absolute;
+    inset: 12px;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border: 1px solid var(--palette-ledger-300);
+    border-radius: var(--spacing-x-md, 12px);
+    background: #fff;
+}
+.ct-event > aside figure .ct-evt-row { display: flex; flex: 1; min-height: 0; gap: 12px; }
+.ct-event > aside figure .ct-evt-col {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 100%;
+}
+.ct-event > aside figure .ct-evt-tile {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--spacing-x-sm);
+}
+.ct-event > aside figure .ct-evt-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(115deg, transparent 0 16px, rgba(255, 255, 255, 0.5) 16px 17px);
+}
+.ct-event > aside figure .ct-evt-tile-0 { background: linear-gradient(to bottom, #ffe8cc, #fff5e8); }
+.ct-event > aside figure .ct-evt-tile-1 { background: linear-gradient(to bottom, #dce0ff, #f1f3ff); }
+.ct-event > aside figure .ct-evt-tile-2 { background: linear-gradient(to bottom, #ffd6e8, #ffeff6); }
+.ct-event > aside figure .ct-evt-tile-3 { background: linear-gradient(to bottom, #d4ecff, #eef7ff); }
+/* The photo is multiplied onto the tile so a white backdrop drops out. */
+.ct-event > aside figure .ct-evt-tile > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: multiply;
+}
+.ct-event > aside figure .ct-evt-fit-contain > img { object-fit: contain; object-position: bottom; }
+.ct-event > aside figure .ct-evt-fit-cover > img { object-fit: cover; object-position: top; }
+.ct-event > aside figure .ct-evt-initials {
+    position: relative;
+    font-family: var(--font-heading);
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    color: var(--palette-neutral-500);
+}
+.ct-event > aside figure .ct-evt-company {
+    display: block;
+    width: 100%;
+    height: 20px;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-heading);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: var(--tracking-heading);
+    color: var(--palette-vault-navy);
+}
+.ct-event > aside figure .ct-evt-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--palette-ledger-200);
+}
+/* `> img` rule above must not reach the flag. */
+.ct-event > aside figure .ct-evt-foot img {
+    display: block;
+    width: 32px;
+    height: 24px;
+    object-fit: cover;
+    border: 1px solid var(--palette-ledger-300);
+    border-radius: var(--spacing-x-sm, 8px);
+}
+.ct-event > aside figure .ct-evt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--palette-ledger-300);
+    border-radius: var(--spacing-x-sm, 8px);
+    background: var(--palette-neutral-100);
+    font-family: var(--font-body);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    line-height: var(--lh-label);
+    color: var(--palette-neutral-700);
+}
+.ct-event > aside figure .ct-evt-chip svg { flex-shrink: 0; width: 16px; height: 16px; }
+
 /* Play control — rendered by the page for past sessions only, where it is the
    real action and the button below is disabled.
    The anchor is the full thumbnail so the whole image is clickable; the white
