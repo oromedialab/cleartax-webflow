@@ -118,6 +118,7 @@ export const PAGE_TARGETS = [
   { name: 'oman-product', input: 'src/styles/oman-product.css', page: 'src/pages/oman-product.astro' },
   { name: 'tax-compliance', input: 'src/styles/tax-compliance.css', page: 'src/pages/tax-compliance.astro' },
   { name: 'belgium-product', input: 'src/styles/belgium-product.css', page: 'src/pages/belgium-product.astro' },
+  { name: 'compliance-agent', input: 'src/styles/compliance-agent.css', page: 'src/pages/compliance-agent.astro' },
 ];
 
 /**
