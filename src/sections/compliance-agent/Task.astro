@@ -1,0 +1,202 @@
+---
+/**
+ * Compliance Agent — Case Study / Task section ("A two-day monthly grind, now a 30-minute run").
+ *
+ * Static 3-column summary card with a top "From → To" progress linebar.
+ * The linebar animates from 0% to 100% over 3 seconds whenever the section
+ * enters the viewport (via IntersectionObserver) and resets when scrolled
+ * out of view so it replays each time the user reaches the section.
+ */
+
+interface TaskColumn {
+    title: string;
+    description: string;
+}
+
+const columns: TaskColumn[] = [
+    {
+        title: "The task",
+        description:
+            "After every GSTR-3B filing, the team prepares an ITC claim summary that maps consolidated ITC to the figures reported, including Rule 38 reversals. It is due every month, without fail.",
+    },
+    {
+        title: "Before",
+        description:
+            "The team pulled data from multiple files, consolidated it, reconciled ITC against GSTR-3B, and worked out the Rule 38 differences by hand.",
+    },
+    {
+        title: "After",
+        description:
+            "The agent consolidates the data, prepares the report in the required format and reconciles it with Rule 38 built in. The team reviews and approves the output.",
+    },
+];
+---
+
+<section id="ca-task" class="bg-generic-00 py-14 md:py-16 lg:py-20">
+    <div class="mx-auto w-full max-w-[var(--container-max)] px-4 md:px-6">
+        <!-- Section Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-8 md:mb-10">
+            <h2 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h2)] md:text-[length:var(--fs-h1)] leading-[length:var(--lh-h2)] md:leading-[length:var(--lh-h1)] tracking-[-0.5px]">
+                A two-day monthly grind, now a 30-minute run
+            </h2>
+            <p class="m-0 font-body text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)] max-w-[680px]">
+                How a leading bank automated its post-filing ITC claim summary.
+            </p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="w-full rounded-2xl border border-neutral-300 bg-generic-00 overflow-hidden">
+            <!-- Top From -> To Linebar Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-8 p-6 border-b border-neutral-200">
+                <p class="m-0 font-body text-[length:var(--fs-body-sm)] sm:text-[length:var(--fs-body)] leading-[length:var(--lh-body)] shrink-0">
+                    <span class="font-medium text-text-default text-lg leading-normal">
+                        From
+                    </span>{" "}
+                    <span class="font-medium text-neutral-500 text-lg leading-normal">
+                        12–15 hours of work
+                    </span>
+                </p>
+
+                <div
+                    class="w-full lg:flex-1 h-1 rounded-full bg-neutral-200 overflow-hidden"
+                    role="progressbar"
+                    aria-label="Time reduction progress from 12-15 hours to under 30 minutes"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    data-ca-task-track
+                >
+                    <div
+                        data-ca-task-fill
+                        class="h-full w-full rounded-full bg-nova-blue origin-left will-change-transform"
+                        style="transform: scaleX(0);"
+                    ></div>
+                </div>
+
+                <p class="m-0 font-body text-[length:var(--fs-body-sm)] sm:text-[length:var(--fs-body)] leading-[length:var(--lh-body)] shrink-0">
+                    <span class="font-medium text-text-default text-lg leading-normal">
+                        To
+                    </span>{" "}
+                    <span class="font-medium text-neutral-500 text-lg leading-normal">
+                        under 30 minutes, every month (about 25× faster)
+                    </span>
+                </p>
+            </div>
+
+            <!-- 3-Column Body -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12 p-6">
+                {columns.map((col) => (
+                    <div class="flex flex-col items-start">
+                        <div
+                            class="size-12 sm:size-14 mb-6 shrink-0 rounded-lg bg-visual-placeholder"
+                            aria-hidden="true"
+                        ></div>
+                        <h3 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h6)] leading-[length:var(--lh-h6)] mb-3">
+                            {col.title}
+                        </h3>
+                        <p class="m-0 font-body text-neutral-500 text-base leading-normal">
+                            {col.description}
+                        </p>
+                    </div>
+                ))}
+            </div>
+        </div>
+    </div>
+</section>
+
+<script is:inline>
+    (() => {
+        function initCaTaskBar() {
+            const section = document.getElementById("ca-task");
+            if (!section || section.dataset.caTaskInit === "true") return;
+            section.dataset.caTaskInit = "true";
+
+            const track = section.querySelector("[data-ca-task-track]");
+            const fill = section.querySelector("[data-ca-task-fill]");
+            if (!fill) return;
+
+            const target = track || section;
+            const reduceMotion =
+                window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reduceMotion || !("IntersectionObserver" in window)) {
+                fill.style.transition = "none";
+                fill.style.transform = "scaleX(1)";
+                if (track) track.setAttribute("aria-valuenow", "100");
+                return;
+            }
+
+            let raf1 = 0;
+            let raf2 = 0;
+            let isActive = false;
+
+            function clearPendingFrames() {
+                if (raf1) {
+                    cancelAnimationFrame(raf1);
+                    raf1 = 0;
+                }
+                if (raf2) {
+                    cancelAnimationFrame(raf2);
+                    raf2 = 0;
+                }
+            }
+
+            function resetBar() {
+                clearPendingFrames();
+                fill.style.transition = "none";
+                fill.style.transform = "scaleX(0)";
+                if (track) track.setAttribute("aria-valuenow", "0");
+            }
+
+            function playBar() {
+                resetBar();
+                raf1 = requestAnimationFrame(() => {
+                    raf1 = 0;
+                    raf2 = requestAnimationFrame(() => {
+                        raf2 = 0;
+                        fill.style.transition =
+                            "transform 3000ms cubic-bezier(0.22, 1, 0.36, 1)";
+                        fill.style.transform = "scaleX(1)";
+                        if (track) track.setAttribute("aria-valuenow", "100");
+                    });
+                });
+            }
+
+            function handleVisibility(visible) {
+                if (visible === isActive) return;
+                isActive = visible;
+                if (visible) {
+                    playBar();
+                } else {
+                    resetBar();
+                }
+            }
+
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        handleVisibility(entry.isIntersecting);
+                    });
+                },
+                { threshold: 0.1 },
+            );
+
+            observer.observe(target);
+
+            window.addEventListener("pageshow", (event) => {
+                if (!event.persisted) return;
+                const rect = target.getBoundingClientRect();
+                const vh =
+                    window.innerHeight || document.documentElement.clientHeight;
+                handleVisibility(rect.bottom > 0 && rect.top < vh);
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initCaTaskBar);
+        } else {
+            initCaTaskBar();
+        }
+    })();
+</script>

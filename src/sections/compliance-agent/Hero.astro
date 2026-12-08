@@ -90,11 +90,11 @@ const stats: {
                     </p>
                 </div>
 
-                <ul class="m-0 flex w-full max-w-[400px] sm:w-fit sm:max-w-full flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 rounded-xl border border-neutral-300 bg-generic-00 list-none">
+                <ul class="m-0 p-0 flex w-full max-w-[400px] sm:w-fit sm:max-w-full flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 rounded-xl border border-neutral-300 bg-generic-00 list-none">
                     {stats.map((st) => (
-                        <li class="flex items-center gap-3 px-4 py-2.5 sm:px-5 text-left">
+                        <li class="flex items-center gap-3 p-4 text-left">
                             <div
-                                class="size-9 shrink-0 rounded-lg bg-visual-placeholder"
+                                class="size-6 shrink-0 rounded-lg bg-visual-placeholder"
                                 aria-hidden="true"
                             ></div>
                             <span class="font-body font-medium text-vault-navy text-[length:var(--fs-label)] leading-[length:var(--lh-body-sm)] sm:whitespace-nowrap">
@@ -115,6 +115,7 @@ const stats: {
                 </a>
                 <a
                     href="#agents"
+                    data-ca-scroll-agents
                     class="inline-flex w-full sm:w-auto sm:min-w-[184px] items-center justify-center gap-2 rounded-lg border border-nova-blue bg-generic-00 px-8 py-3.5 text-[length:var(--fs-label-lg)] leading-[length:var(--lh-label-lg)] font-medium text-nova-blue no-underline transition-all duration-200 hover:bg-nova-50"
                 >
                     See the agents
@@ -488,9 +489,112 @@ const stats: {
         });
     }
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initCaHeroGrid);
-    } else {
+    function initCaScrollToAgents() {
+        const trigger = document.querySelector("[data-ca-scroll-agents]");
+        if (!trigger || trigger.dataset.caScrollInit === "true") return;
+        trigger.dataset.caScrollInit = "true";
+
+        let animRafId = 0;
+
+        function cleanupListeners() {
+            window.removeEventListener("wheel", cancelAnim);
+            window.removeEventListener("touchstart", cancelAnim);
+            window.removeEventListener("keydown", onKeyCancel);
+        }
+
+        function cancelAnim() {
+            if (animRafId) {
+                cancelAnimationFrame(animRafId);
+                animRafId = 0;
+            }
+            cleanupListeners();
+        }
+
+        function onKeyCancel(e) {
+            if (
+                [
+                    "ArrowUp",
+                    "ArrowDown",
+                    "PageUp",
+                    "PageDown",
+                    "Home",
+                    "End",
+                    "Space",
+                    " ",
+                ].includes(e.key)
+            ) {
+                cancelAnim();
+            }
+        }
+
+        trigger.addEventListener("click", (e) => {
+            const target = document.getElementById("agents");
+            if (!target) return;
+
+            e.preventDefault();
+            cancelAnim();
+
+            const navOffset = 88;
+            const startY = window.scrollY;
+            const targetY = Math.max(
+                0,
+                startY + target.getBoundingClientRect().top - navOffset,
+            );
+
+            const reduceMotion =
+                window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reduceMotion) {
+                window.scrollTo({ top: targetY, behavior: "instant" });
+                return;
+            }
+
+            const distance = targetY - startY;
+            const duration = Math.min(
+                950,
+                Math.max(550, Math.abs(distance) * 0.32),
+            );
+            const startTime = performance.now();
+
+            window.addEventListener("wheel", cancelAnim, { passive: true });
+            window.addEventListener("touchstart", cancelAnim, {
+                passive: true,
+            });
+            window.addEventListener("keydown", onKeyCancel, { passive: true });
+
+            function easeInOutCubic(t) {
+                return t < 0.5
+                    ? 4 * t * t * t
+                    : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+
+            function step(now) {
+                const progress = Math.min(1, (now - startTime) / duration);
+                window.scrollTo({
+                    top: startY + distance * easeInOutCubic(progress),
+                    behavior: "instant",
+                });
+                if (progress < 1) {
+                    animRafId = requestAnimationFrame(step);
+                } else {
+                    animRafId = 0;
+                    cleanupListeners();
+                }
+            }
+
+            animRafId = requestAnimationFrame(step);
+        });
+    }
+
+    function initCaHero() {
         initCaHeroGrid();
+        initCaScrollToAgents();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initCaHero);
+    } else {
+        initCaHero();
     }
 </script>

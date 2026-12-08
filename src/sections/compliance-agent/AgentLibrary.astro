@@ -1,0 +1,521 @@
+---
+/**
+ * Compliance Agent — The Agent Library section.
+ *
+ * Tabbed showcase adapted from `partner-program-page/Stream-stack.astro` using
+ * Swiper, extended with synchronized `Back` / `Next` navigation buttons below
+ * the panels (`Back` becomes active whenever a tab after the first is selected,
+ * and `Next` disables on the final tab).
+ *
+ * Right-hand visual slots render as `bg-visual-placeholder` (#E8FFE1) until
+ * Webflow-hosted artwork is supplied.
+ */
+
+interface AgentCard {
+    name: string;
+    badge: string;
+    headline: string;
+    prompt: string;
+    description: string;
+    outcome: string;
+}
+
+interface AgentTab {
+    id: string;
+    tabLabel: string;
+    cards: AgentCard[];
+}
+
+const tabsData: AgentTab[] = [
+    {
+        id: "sharper-decisions",
+        tabLabel: "Sharper decisions",
+        cards: [
+            {
+                name: "Insights and Analytics",
+                badge: "Available now",
+                headline:
+                    "Walk into the monthly review with insight, not numbers.",
+                prompt: "Did we pay tax in cash this month? Did we use all our credit?",
+                description:
+                    "Reads your filings, purchase register and credit position, finds what moved and why, and builds the story for you. Your team controls the deck and can keep questioning it in chat.",
+                outcome:
+                    "A CFO-ready presentation that turns the monthly slot into a decision meeting.",
+            },
+            {
+                name: "Notice Dashboard",
+                badge: "Available now",
+                headline:
+                    "Track notices the way your team actually prioritises them.",
+                prompt: "Show open notices the way we track them.",
+                description:
+                    "Pulls every notice across every GSTIN, merges in your offline trackers, and applies your own weighting. Context that lives in Excel finally sits next to what the portal shows.",
+                outcome:
+                    "Open notices by business unit and stage, with the ones that need attention first at the top.",
+            },
+        ],
+    },
+    {
+        id: "fewer-notices",
+        tabLabel: "Fewer notices",
+        cards: [
+            {
+                name: "Audit and Advisory",
+                badge: "Available now",
+                headline:
+                    "Run the monthly CA-style audit on every entity, without adding headcount.",
+                prompt: "Before this month's pack goes to the CA firm, what would they flag?",
+                description:
+                    "Maps your GL structure on your own chart of accounts, computes an independent tax position, and compares it with what you reported. Anomalies are matched to known notice patterns.",
+                outcome:
+                    "A list of issues with notice risk scored, so you fix them before they turn into findings.",
+            },
+            {
+                name: "Tax Governance",
+                badge: "Available now",
+                headline:
+                    "An objective read on where you stand, not a self-assessment.",
+                prompt: "Board meeting next month. Any compliance risk that could surface before then?",
+                description:
+                    "Assesses recon health, ITC quality, notices, Table 4 and vendors, then benchmarks you against a peer set with commentary on each.",
+                outcome:
+                    "A board-ready scorecard across Assurance, Money and Digitisation, showing where to act.",
+            },
+        ],
+    },
+    {
+        id: "more-money-recovered",
+        tabLabel: "More money recovered",
+        cards: [
+            {
+                name: "Litigation",
+                badge: "Available now",
+                headline: "Answer every notice with its own transactions.",
+                prompt: "Draft the reply for this notice.",
+                description:
+                    "Parses the show-cause notice or order, tests procedural validity (time-bar, DIN, jurisdiction, section), pulls the relevant records and builds the reply with annexures and case law from verified databases.",
+                outcome:
+                    "A reply package ready for review, prepared 7× faster. Every citation is source-linked, and nothing is filed without your sign-off.",
+            },
+            {
+                name: "Refund",
+                badge: "Coming soon",
+                headline: "Unlock stuck ITC without weeks of data prep.",
+                prompt: "Prepare the Q2 refund draft.",
+                description:
+                    "Identifies the scenario (inverted duty, exports, excess payment or unutilised balance), computes the amount using the GSTN formula on your data, and assembles the supporting trail.",
+                outcome:
+                    "A refund draft ready to file, with a structured dossier behind it.",
+            },
+        ],
+    },
+    {
+        id: "calmer-filing-cycles",
+        tabLabel: "Calmer filing cycles",
+        cards: [
+            {
+                name: "180-Day Reversal and Reclaim",
+                badge: "Coming soon",
+                headline: "Section 16(2)(b), computed for every document.",
+                prompt: "Which invoices cross 180 days this month?",
+                description:
+                    "Reads Table 4 against your open payments report and sorts each document into reversal, reclaim or falling due next month, with interest worked out per document. Entries post only after approval.",
+                outcome:
+                    "Eligible ITC protected through timely reclaim, and no interest leakage.",
+            },
+            {
+                name: "Advance Adjustment",
+                badge: "Coming soon",
+                headline: "Catch unmatched advances before they cost you.",
+                prompt: "Match September advances against invoices.",
+                description:
+                    "Tracks tax paid on advances against the invoices actually issued, and flags unmatched, partial, aged and double-counted positions.",
+                outcome:
+                    "Recommended adjustment entries that prevent excess tax outflow and penalties.",
+            },
+            {
+                name: "RCM and Ineligible ITC",
+                badge: "Coming soon",
+                headline: "Review the exceptions, not every line.",
+                prompt: "Triage October line items for RCM and ineligible ITC.",
+                description:
+                    "Reads ledger codes, the vendor master and line-item commentary together, so lines are assessed, not keyword-matched. Each classification gets a confidence score.",
+                outcome:
+                    "High-confidence lines processed automatically. Only edge cases reach your team.",
+            },
+            {
+                name: "ERP Writeback",
+                badge: "Coming soon",
+                headline:
+                    "Approve the logic once. It runs every month after.",
+                prompt: "Post November writebacks to our ERP.",
+                description:
+                    "Learns from a sample of your writebacks and one ERP ingestion file, then codifies the transformation for your team to approve. A verification agent checks every monthly run.",
+                outcome:
+                    "Verified journal lines that keep your books aligned with tax decisions, with a full audit trail.",
+            },
+        ],
+    },
+];
+---
+
+<section id="agents" class="bg-generic-00 py-14 md:py-20 overflow-hidden scroll-mt-24">
+    <div class="max-w-[var(--container-max)] mx-auto w-full px-4 md:px-6">
+        <!-- Section Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-6">
+            <p class="m-0 font-body font-semibold uppercase tracking-[1px] text-nova-blue text-[length:var(--fs-label)] leading-[length:var(--lh-body-sm)]">
+                THE AGENT LIBRARY
+            </p>
+            <h2 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h2)] md:text-[length:var(--fs-h1)] leading-[length:var(--lh-h2)] md:leading-[length:var(--lh-h1)] tracking-[-0.5px]">
+                One agent for each job your team dreads
+            </h2>
+            <p class="m-0 font-body text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)] max-w-[680px]">
+                Ask in plain language. Each agent shows its steps, then hands
+                you an output to review.
+            </p>
+        </div>
+
+        <!-- Tabs Navigation Pill Bar -->
+        <div class="flex justify-center mb-8 md:mb-10">
+            <div
+                class="ca-agent-tablist inline-flex items-center justify-start sm:justify-center p-1.5 bg-neutral-100 rounded-xl gap-1.5 max-w-full overflow-x-auto [scrollbar-width:_none] [-ms-overflow-style:_none] [&::-webkit-scrollbar]:hidden border border-neutral-200/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)]"
+                role="tablist"
+                aria-label="Compliance agent categories"
+            >
+                {tabsData.map((tab, index) => (
+                    <button
+                        type="button"
+                        role="tab"
+                        id={`ca-tab-btn-${tab.id}`}
+                        aria-selected={index === 0 ? "true" : "false"}
+                        aria-controls={`ca-panel-${tab.id}`}
+                        tabindex={index === 0 ? "0" : "-1"}
+                        data-tab-index={index}
+                        class:list={[
+                            "ca-agent-tab-btn shrink-0 whitespace-nowrap py-2 px-4 sm:px-5 text-[length:var(--fs-label)] leading-[length:var(--lh-body-sm)] font-medium rounded-lg font-body transition-all duration-200 cursor-pointer outline-none select-none border-0",
+                            index === 0
+                                ? "active bg-generic-00 text-nova-blue shadow-[0px_1px_3px_0px_rgba(16,24,40,0.1)]"
+                                : "text-neutral-600 bg-transparent hover:text-vault-navy",
+                        ]}
+                    >
+                        {tab.tabLabel}
+                    </button>
+                ))}
+            </div>
+        </div>
+
+        <!-- Tab Panels Swiper Container -->
+        <div class="w-full">
+            <div class="swiper ca-agent-tabs-swiper w-full overflow-hidden">
+                <div class="swiper-wrapper items-start">
+                    {tabsData.map((tab) => (
+                        <div
+                            id={`ca-panel-${tab.id}`}
+                            role="tabpanel"
+                            aria-labelledby={`ca-tab-btn-${tab.id}`}
+                            class="swiper-slide w-full shrink-0 box-border"
+                        >
+                            <div class="flex flex-col gap-12">
+                                {tab.cards.map((card) => (
+                                    <article class="rounded-2xl border border-neutral-300 bg-generic-00 overflow-hidden">
+                                        <!-- Card Top Bar -->
+                                        <div class="flex flex-wrap items-center justify-between gap-3 p-6 border-b border-neutral-200">
+                                            <span class="font-heading font-medium text-xl text-text-default leading-[1.4]">
+                                                {card.name}
+                                            </span>
+                                            <span class="inline-flex items-center rounded-full border border-nova-blue/60 bg-generic-00 px-3 py-1.5 font-body font-medium text-nova-blue text-[length:var(--fs-label-sm)] leading-[length:var(--lh-label-sm)]">
+                                                {card.badge}
+                                            </span>
+                                        </div>
+
+                                        <!-- Card Body -->
+                                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 p-6 items-end">
+                                            <div class="flex flex-col gap-6">
+                                                <h3 class="m-0 font-heading font-medium text-text-default text-[28px] leading-[1.28] tracking-[-0.5px] max-w-[370px]">
+                                                    {card.headline}
+                                                </h3>
+
+                                                <div class="flex flex-col rounded-lg border border-[#cccccc] bg-[#FAFAF9] p-4">
+                                                    <p class="m-0 font-heading font-medium text-text-default text-xl leading-[1.4] max-w-80 mb-4">
+                                                        {card.prompt}
+                                                    </p>
+                                                    <p class="m-0 font-body text-neutral-500 text-base leading-normal max-w-120">
+                                                        {card.description}
+                                                    </p>
+
+                                                    <div
+                                                        class="my-4 border-t border-neutral-200"
+                                                        aria-hidden="true"
+                                                    ></div>
+
+                                                    <p class="m-0 font-body font-medium text-text-default text-base leading-normal mb-2">
+                                                        You get
+                                                    </p>
+                                                    <p class="m-0 font-body text-neutral-500 text-base leading-normal max-w-90">
+                                                        {card.outcome}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                class="w-full lg:max-w-[589px] lg:justify-self-end aspect-[589/331] rounded-xl bg-visual-placeholder"
+                                                aria-hidden="true"
+                                            ></div>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+
+        <!-- Back / Next Tab Navigation -->
+        <div class="flex items-center justify-center gap-3 mt-8 md:mt-10">
+            <button
+                type="button"
+                data-ca-prev
+                disabled
+                class="ca-nav-btn inline-flex items-center justify-center rounded-lg border border-neutral-200 bg-generic-00 px-5 py-2.5 font-body font-medium text-[length:var(--fs-label)] leading-[length:var(--lh-body-sm)] text-neutral-300 cursor-not-allowed transition-all duration-200"
+            >
+                Back
+            </button>
+            <button
+                type="button"
+                data-ca-next
+                class="ca-nav-btn inline-flex items-center justify-center rounded-lg border border-neutral-300 bg-generic-00 px-5 py-2.5 font-body font-medium text-[length:var(--fs-label)] leading-[length:var(--lh-body-sm)] text-vault-navy cursor-pointer shadow-[0px_1px_2px_rgba(16,24,40,0.05)] transition-all duration-200 hover:border-nova-blue hover:text-nova-blue"
+            >
+                Next
+            </button>
+        </div>
+    </div>
+</section>
+
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+/>
+<script
+    is:inline
+    src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"
+></script>
+
+<script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+        const section = document.getElementById("agents");
+        if (!section || section.dataset.caInitialized === "true") return;
+        section.dataset.caInitialized = "true";
+
+        const tablist = section.querySelector(".ca-agent-tablist");
+        const tabBtns = Array.from(
+            section.querySelectorAll(".ca-agent-tab-btn"),
+        );
+        const swiperEl = section.querySelector(".ca-agent-tabs-swiper");
+        const prevBtn = section.querySelector("[data-ca-prev]");
+        const nextBtn = section.querySelector("[data-ca-next]");
+
+        if (!swiperEl || !tabBtns.length) return;
+
+        const ACTIVE_TAB_CLASSES = [
+            "active",
+            "bg-generic-00",
+            "text-nova-blue",
+            "shadow-[0px_1px_3px_0px_rgba(16,24,40,0.1)]",
+        ];
+        const INACTIVE_TAB_CLASSES = ["text-neutral-600", "bg-transparent"];
+
+        const ENABLED_NAV_CLASSES = [
+            "border-neutral-300",
+            "text-vault-navy",
+            "cursor-pointer",
+            "shadow-[0px_1px_2px_rgba(16,24,40,0.05)]",
+            "hover:border-nova-blue",
+            "hover:text-nova-blue",
+        ];
+        const DISABLED_NAV_CLASSES = [
+            "border-neutral-200",
+            "text-neutral-300",
+            "cursor-not-allowed",
+        ];
+
+        function setNavButtonState(btn, enabled) {
+            if (!btn) return;
+            btn.disabled = !enabled;
+            btn.setAttribute("aria-disabled", enabled ? "false" : "true");
+            if (enabled) {
+                btn.classList.remove(...DISABLED_NAV_CLASSES);
+                btn.classList.add(...ENABLED_NAV_CLASSES);
+            } else {
+                btn.classList.remove(...ENABLED_NAV_CLASSES);
+                btn.classList.add(...DISABLED_NAV_CLASSES);
+            }
+        }
+
+        function scrollTabIntoView(btn) {
+            if (!tablist || !btn) return;
+            const targetLeft =
+                btn.offsetLeft - (tablist.clientWidth - btn.clientWidth) / 2;
+            tablist.scrollTo({
+                left: Math.max(0, targetLeft),
+                behavior: "smooth",
+            });
+        }
+
+        function updateState(index) {
+            tabBtns.forEach((btn, i) => {
+                const isActive = i === index;
+                btn.setAttribute("aria-selected", isActive ? "true" : "false");
+                btn.setAttribute("tabindex", isActive ? "0" : "-1");
+
+                if (isActive) {
+                    btn.classList.add(...ACTIVE_TAB_CLASSES);
+                    btn.classList.remove(...INACTIVE_TAB_CLASSES);
+                    scrollTabIntoView(btn);
+                } else {
+                    btn.classList.remove(...ACTIVE_TAB_CLASSES);
+                    btn.classList.add(...INACTIVE_TAB_CLASSES);
+                }
+            });
+
+            setNavButtonState(prevBtn, index > 0);
+            setNavButtonState(nextBtn, index < tabBtns.length - 1);
+        }
+
+        function scrollToSwiperTop() {
+            const anchor = tablist || swiperEl;
+            if (!anchor) return;
+
+            const navOffset = 96;
+            const startY = window.scrollY;
+            const targetY = Math.max(
+                0,
+                startY + anchor.getBoundingClientRect().top - navOffset,
+            );
+
+            if (Math.abs(targetY - startY) < 8) return;
+
+            const reduceMotion =
+                window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reduceMotion) {
+                window.scrollTo({ top: targetY, behavior: "instant" });
+                return;
+            }
+
+            const distance = targetY - startY;
+            const duration = Math.min(
+                750,
+                Math.max(400, Math.abs(distance) * 0.32),
+            );
+            const startTime = performance.now();
+            let rafId = 0;
+
+            function cleanup() {
+                window.removeEventListener("wheel", cancel);
+                window.removeEventListener("touchstart", cancel);
+            }
+
+            function cancel() {
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = 0;
+                }
+                cleanup();
+            }
+
+            window.addEventListener("wheel", cancel, { passive: true });
+            window.addEventListener("touchstart", cancel, { passive: true });
+
+            function step(now) {
+                const progress = Math.min(1, (now - startTime) / duration);
+                const eased =
+                    progress < 0.5
+                        ? 4 * progress * progress * progress
+                        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+                window.scrollTo({
+                    top: startY + distance * eased,
+                    behavior: "instant",
+                });
+
+                if (progress < 1) {
+                    rafId = requestAnimationFrame(step);
+                } else {
+                    rafId = 0;
+                    cleanup();
+                }
+            }
+
+            rafId = requestAnimationFrame(step);
+        }
+
+        function initSwiper() {
+            if (typeof Swiper === "undefined") {
+                setTimeout(initSwiper, 50);
+                return;
+            }
+
+            const swiper = new Swiper(swiperEl, {
+                slidesPerView: 1,
+                speed: 400,
+                grabCursor: true,
+                autoHeight: true,
+                on: {
+                    slideChange: function () {
+                        updateState(this.activeIndex);
+                    },
+                },
+            });
+
+            tabBtns.forEach((btn, index) => {
+                btn.addEventListener("click", () => {
+                    swiper.slideTo(index);
+                });
+
+                btn.addEventListener("keydown", (event) => {
+                    let targetIndex = null;
+                    if (event.key === "ArrowRight") {
+                        targetIndex = (index + 1) % tabBtns.length;
+                    } else if (event.key === "ArrowLeft") {
+                        targetIndex =
+                            (index - 1 + tabBtns.length) % tabBtns.length;
+                    } else if (event.key === "Home") {
+                        targetIndex = 0;
+                    } else if (event.key === "End") {
+                        targetIndex = tabBtns.length - 1;
+                    }
+
+                    if (targetIndex !== null) {
+                        event.preventDefault();
+                        swiper.slideTo(targetIndex);
+                        tabBtns[targetIndex].focus();
+                    }
+                });
+            });
+
+            if (prevBtn) {
+                prevBtn.addEventListener("click", () => {
+                    if (swiper.activeIndex > 0) {
+                        swiper.slidePrev();
+                        scrollToSwiperTop();
+                    }
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener("click", () => {
+                    if (swiper.activeIndex < tabBtns.length - 1) {
+                        swiper.slideNext();
+                        scrollToSwiperTop();
+                    }
+                });
+            }
+
+            updateState(swiper.activeIndex);
+        }
+
+        initSwiper();
+    });
+</script>
