@@ -36,7 +36,8 @@ import { allEvents, resolveSpeakers } from "../data/events";
    Webflow, so without this the page is empty in dev. It sits in the page body,
    which is never pasted, so it cannot leak into an embed. Same shape Webflow
    renders: one `.ct-ev-data` Div per event, fields in data- attributes. */
-const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0].trim());
+const speakerNames = (speakers: string[]) =>
+  speakers.map((x) => x.split(",")[0].trim());
 ---
 
 <!doctype html>
@@ -55,27 +56,7 @@ const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0]
     />
     <meta content="index, follow" name="robots" />
     <link rel="canonical" href="https://www.cleartax.com/events" />
-    <link
-      rel="shortcut icon"
-      type="image/png"
-      href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd7162c46439_32by32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd7162c46439_32by32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="256x256"
-      href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd8997c46450_256by256.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd8997c46450_256by256.png"
-    />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -90,30 +71,30 @@ const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0]
       fetchpriority="high"
     />
     <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  "@id": "https://www.cleartax.com/events#webpage",
-  "url": "https://www.cleartax.com/events",
-  "name": "Finance, Tax & E-Invoicing Webinars & Events | ClearTax",
-  "description": "Explore ClearTax webinars and events on AI in finance, e-invoicing and tax compliance. Hear from industry experts on emerging trends, regulatory updates and finance automation.",
-  "isPartOf": {
-    "@type": "WebSite",
-    "@id": "https://www.cleartax.com/#website",
-    "url": "https://www.cleartax.com/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "@id": "https://www.cleartax.com/#organization",
-    "name": "ClearTax",
-    "url": "https://www.cleartax.com/", 
-"logo": {
-      "@type": "ImageObject",
-      "url": "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ac36826581ee8b704448e54_cleartax-logo.webp"
-    }
-  }
-}
-</script>
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": "https://www.cleartax.com/events#webpage",
+        "url": "https://www.cleartax.com/events",
+        "name": "Finance, Tax & E-Invoicing Webinars & Events | ClearTax",
+        "description": "Explore ClearTax webinars and events on AI in finance, e-invoicing and tax compliance. Hear from industry experts on emerging trends, regulatory updates and finance automation.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "https://www.cleartax.com/#website",
+          "url": "https://www.cleartax.com/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://www.cleartax.com/#organization",
+          "name": "ClearTax",
+          "url": "https://www.cleartax.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ac36826581ee8b704448e54_cleartax-logo.webp"
+          }
+        }
+      }
+    </script>
   </head>
   <body class="bg-generic-00">
     <Navbar />
@@ -125,34 +106,43 @@ const speakerNames = (speakers: string[]) => speakers.map((x) => x.split(",")[0]
 
     <div class="ct-ev-source w-dyn-list">
       <div role="list" class="w-dyn-items">
-        {
-          allEvents.map((e) => (
-            <div role="listitem" class="w-dyn-item">
-              <div
-                class="ct-ev-data"
-                data-name={e.title}
-                data-slug={e.slug}
-                data-type={e.type === "Online" ? "Webinar" : "Event"}
-                data-country={e.country}
-                data-date={e.datetime}
-                data-display-time={e.time}
-                data-location={e.location}
-                data-speaker-1-name={speakerNames(e.speakers)[0] ?? ""}
-                data-speaker-2-name={speakerNames(e.speakers)[1] ?? ""}
-                data-speaker-3-name={speakerNames(e.speakers)[2] ?? ""}
-                data-speaker-1-role={resolveSpeakers(e)[0]?.role ?? ""}
-                data-speaker-2-role={resolveSpeakers(e)[1]?.role ?? ""}
-                data-speaker-3-role={resolveSpeakers(e)[2]?.role ?? ""}
-              >
-                <img class="ct-f-thumbnail" src={e.image} alt="" />
-                {resolveSpeakers(e).slice(0, 3).map((sp, i) => (
-                  <img class={`ct-f-speaker-${i + 1}-photo`} src={sp.image} alt={sp.name} />
+        {allEvents.map((e) => (
+          <div role="listitem" class="w-dyn-item">
+            <div
+              class="ct-ev-data"
+              data-name={e.title}
+              data-slug={e.slug}
+              data-type={e.type === "Online" ? "Webinar" : "Event"}
+              data-country={e.country}
+              data-date={e.datetime}
+              data-display-time={e.time}
+              data-location={e.location}
+              data-speaker-1-name={speakerNames(e.speakers)[0] ?? ""}
+              data-speaker-2-name={speakerNames(e.speakers)[1] ?? ""}
+              data-speaker-3-name={speakerNames(e.speakers)[2] ?? ""}
+              data-speaker-1-role={resolveSpeakers(e)[0]?.role ?? ""}
+              data-speaker-2-role={resolveSpeakers(e)[1]?.role ?? ""}
+              data-speaker-3-role={resolveSpeakers(e)[2]?.role ?? ""}
+            >
+              <img class="ct-f-thumbnail" src={e.image} alt="" />
+              {resolveSpeakers(e)
+                .slice(0, 3)
+                .map((sp, i) => (
+                  <img
+                    class={`ct-f-speaker-${i + 1}-photo`}
+                    src={sp.image}
+                    alt={sp.name}
+                  />
                 ))}
-              </div>
-              <div class:list={["ct-ev-popular", !e.popular && "w-condition-invisible"]} />
             </div>
-          ))
-        }
+            <div
+              class:list={[
+                "ct-ev-popular",
+                !e.popular && "w-condition-invisible",
+              ]}
+            />
+          </div>
+        ))}
       </div>
     </div>
   </body>
