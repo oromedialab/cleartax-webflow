@@ -31,6 +31,8 @@
 export interface SupportCard {
   heading: string;
   body: string;
+  /** Phrases in `body` to render as links. */
+  links?: { text: string; href: string }[];
   icon?: string;
   image: string;
 }
@@ -40,6 +42,25 @@ export interface Props {
 }
 
 const { cards: propCards } = Astro.props;
+
+/* Splits a body into plain and linked parts, so the markup can render <a>
+   without set:html. */
+function segments(card: SupportCard) {
+  let parts: { text: string; href?: string }[] = [{ text: card.body }];
+  for (const link of card.links ?? []) {
+    parts = parts.flatMap((part) => {
+      if (part.href) return [part];
+      const at = part.text.indexOf(link.text);
+      if (at === -1) return [part];
+      return [
+        { text: part.text.slice(0, at) },
+        { text: link.text, href: link.href },
+        { text: part.text.slice(at + link.text.length) },
+      ];
+    });
+  }
+  return parts;
+}
 
 const cards: SupportCard[] = propCards || [
   {
@@ -52,6 +73,7 @@ const cards: SupportCard[] = propCards || [
   {
     heading: "Full Spain Mandate Coverage",
     body: "Certified VAT reporting to AEAT as per SII, Crea y Crece B2B invoicing under Royal Decree 238/2026, Facturae for B2G via FACe, and TicketBAI for Basque Country and Navarre entities. One integration, every track covered, not four separate projects.",
+    links: [{ text: "Royal Decree 238/2026", href: "https://www.boe.es/eli/es/rd/2026/03/25/238/con" }],
     icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ac776a5158caa5fa89ffb9b_icon-2.png",
     image:
       "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6ac88f9c5e13eb2381a0017e_img-2-5.png",
@@ -271,7 +293,18 @@ const cards: SupportCard[] = propCards || [
                   hidden={i !== 0}
                   data-sp-supports-body
                 >
-                  {card.body}
+                  {segments(card).map((part) =>
+                    part.href ? (
+                      <a
+                        href={part.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-nova-blue no-underline"
+                      >{part.text}</a>
+                    ) : (
+                      part.text
+                    ),
+                  )}
                 </p>
               ))
             }

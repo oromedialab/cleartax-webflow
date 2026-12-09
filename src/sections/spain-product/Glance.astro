@@ -11,6 +11,27 @@ interface Row {
     date: string;
     desc: string;
     icon: string;
+    /** Phrases in `desc` to render as links. */
+    links?: { text: string; href: string }[];
+}
+
+/* Splits a description into plain and linked parts, so the markup can render
+   <a> without set:html. */
+function segments(row: Row) {
+    let parts: { text: string; href?: string }[] = [{ text: row.desc }];
+    for (const link of row.links ?? []) {
+        parts = parts.flatMap((part) => {
+            if (part.href) return [part];
+            const at = part.text.indexOf(link.text);
+            if (at === -1) return [part];
+            return [
+                { text: part.text.slice(0, at) },
+                { text: link.text, href: link.href },
+                { text: part.text.slice(at + link.text.length) },
+            ];
+        });
+    }
+    return parts;
 }
 
 const rows: Row[] = [
@@ -23,6 +44,12 @@ const rows: Row[] = [
         date: "Crea y Crece",
         desc: "Mandatory B2B e-invoicing under Crea y Crece has fixed dates following the Ministry of Finance's publication of BOE Order HAC/1028/2026 on 5 October 2026, requiring businesses to meet legal standards for invoice issuance and exchange.",
         icon: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b1647a848b250cec0820d9c_crece-2.png",
+        links: [
+            {
+                text: "BOE Order HAC/1028/2026",
+                href: "https://sede.agenciatributaria.gob.es/Sede/iva/novedades-iva/novedades-normativa-2026/orden-hac-1028-2026-2-electronica.html",
+            },
+        ],
     },
     {
         date: "Law 18/2022",
@@ -74,7 +101,18 @@ const rows: Row[] = [
                         </span>
                     </div>
                     <p class="m-0 font-body text-[length:var(--fs-body)] leading-[length:var(--lh-body)] text-neutral-500 md:flex-1 max-w-[640px]">
-                        {row.desc}
+                        {segments(row).map((part) =>
+                            part.href ? (
+                                <a
+                                    href={part.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-nova-blue no-underline"
+                                >{part.text}</a>
+                            ) : (
+                                part.text
+                            )
+                        )}
                     </p>
                 </div>
             ))}
