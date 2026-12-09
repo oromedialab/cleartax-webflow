@@ -1,0 +1,535 @@
+---
+// Reconciles illustration (desktop + mobile card). No props.
+// Reuses the .mi-* CSS, MiIcon, .dc-* classes and the .dup-appr approval card (all ship in the Clarity section).
+// data-k numbers are the keyframe ids of the original export; the timeline below is keyed on them.
+import MiIcon from "./MiIcon.astro";
+
+const idle = "background:#ECEEFF;color:#5446FF";
+const green = "background:#DCFCE7;color:#15803D";
+const steps = [
+    { title: "Read", k: 34, bar: 37, stats: [
+        { k: 35, color: "#4F46E5", icon: "spin", text: "Splitting the bills", hide: true },
+        { k: 36, color: "#15803D", icon: "ok", text: "30 invoices, 86 lines" },
+    ] },
+    { title: "Matched", k: 38, bar: 42, stats: [
+        { k: 39, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 40, color: "#4F46E5", icon: "spin", text: "Matching to sales orders", hide: true },
+        { k: 41, color: "#15803D", icon: "ok", text: "41 orders, 52 containers" },
+    ] },
+    { title: "Rate checked", k: 43, bar: 47, stats: [
+        { k: 44, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 45, color: "#4F46E5", icon: "spin", text: "Checking the rate card", hide: true },
+        { k: 46, color: "#B45309", icon: "warn", text: "6 invoices in question" },
+    ] },
+    { title: "Arun's call", k: 48, bar: 52, stats: [
+        { k: 49, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 50, color: "#4F46E5", icon: "spin", text: "Waiting for Arun Bose", hide: true },
+        { k: 51, color: "#15803D", icon: "ok", text: "Our plant, we bear it" },
+    ] },
+    { title: "Vendor told", k: 53, bar: 57, stats: [
+        { k: 54, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 55, color: "#4F46E5", icon: "spin", text: "Writing to Kelpline", hide: true },
+        { k: 56, color: "#15803D", icon: "ok", text: "24 cleared, 6 disputed" },
+    ] },
+];
+
+// process rows: r row, s spinner (optional), b badge, v value
+const rows = [
+    [
+        { r: 62, s: 60, b: 61, v: 63, t: "Split the PDF into 30 invoices", val: "30", icon: "split", st: idle, w: 2.2 },
+        { r: 66, s: 64, b: 65, v: 67, t: "Read all 30, and the Excel", val: "86 lines", icon: "tick", st: green, w: 3 },
+        { r: 70, s: 68, b: 69, v: 71, t: "Separated agency charges from reimbursements", val: "2 heads", icon: "tick", st: green, w: 3 },
+    ],
+    [{ r: 84, b: 83, v: 85, t: "Split one shared container across 3 sales orders", val: "By weight", icon: "split", st: idle, w: 2.2 }],
+    [{ r: 88, s: 86, b: 87, v: 89, t: "Checked lane, size and the rate valid on each date", val: "Card v3", icon: "cal", st: idle, w: 2.1 }],
+    [
+        { r: 120, b: 119, v: 121, t: "Left the rate card as it is", val: "v3 stays", icon: "tick", st: green, w: 3 },
+        { r: 123, b: 122, v: 124, t: "Sent the revised rates to Arun Bose, the rate card owner", val: "16:52", icon: "send", st: idle, w: 2.1 },
+    ],
+];
+const kpis = [
+    [73, "doc", "Invoices", "30"], [74, "list", "Lines", "86"], [75, "clip", "Sales orders", "41"],
+    [76, "box", "Containers", "52"], [77, "usd", "Billed", "$4,638,400"],
+];
+const sheet = [
+    [78, "SO-40871/HAM", "40871", "SB 4471203", "ABCU 000118 3"],
+    [79, "so 41102", "41102", "SB 4471288", "ABCU 000122 6"],
+    [81, "40933, 34, 35", "40933 · 40934 · 40935", "SB 4471341", "ABCU 000126 5"],
+    [82, "EXP/1187", "41215", "SB 4471402", "ABCU 000142 7"],
+];
+const issues = [
+    [90, "KF/2610/009", "41377", "Sales order was cancelled", "$37,800", "$0", "$37,800"],
+    [91, "KF/2610/014", "40871", "Rate above the card", "$142,000", "$126,000", "$16,000"],
+    [92, "KF/2610/019", "41102", "Ex-works: the buyer pays", "$68,500", "$0", "$68,500"],
+    [93, "KF/2610/022", "41163", "Container billed last month", "$54,200", "$0", "$54,200"],
+    [95, "KF/2610/027", "41215", "Detention days too high", "$45,000", "$27,000", "$18,000"],
+    [96, "KF/2610/030", "41290", "Receipt missing", "$22,400", "$0", "$22,400"],
+];
+const tiles = [
+    [98, 97, "Container out", "10 days", "ok", "#16A34A"],
+    [100, 99, "Free days", "7 days", "ok", "#16A34A"],
+    [102, 101, "Billed", "5 days · $45,000", "warn", "#D97706"],
+    [104, 103, "Supported", "3 days · $27,000", "ok", "#16A34A"],
+];
+const pages = Array.from({ length: 30 }, (_, i) => i);
+---
+
+<div class="mi-frame rc-frame">
+    <div class="mi-vc">
+        <i class="mi-u"></i>
+
+        <!-- Intro: email with the bills PDF + inbox toast -->
+        <div class="mi-scene mi-h" data-k="32">
+            <div class="mi-viewer">
+                <div class="mi-vhead"><span class="mi-pdf" style="background:#5446FF;display:grid;place-items:center"><MiIcon n="mail" s={16} c="#fff" /></span><span class="mi-vc-t mi-fname">October Export Bills</span></div>
+                <div class="mi-paper">
+                    <div class="rc-emrow"><span class="rc-emk">From</span><b>Kelpline Forwarders</b><span class="mi-dim">&lt;accounts@kelpline.example&gt;</span></div>
+                    <div class="rc-emrow"><span class="rc-emk">To</span><span>AP inbox · Neelgiri Home Goods</span></div>
+                    <div class="mi-iv-rule"></div>
+                    <div class="rc-embody">Please find 30 invoices and the sales order sheet for October. Overages are marked in the sheet.</div>
+                    <div class="rc-ematts">
+                        <span class="rc-ematt"><span class="mi-pdf" style="background:#16A34A">XLS</span><span><b>Oct-SO-sheet.xlsx</b><span class="mi-dim">86 lines</span></span></span>
+                        <span class="rc-ematt"><span class="mi-pdf">PDF</span><span><b>Oct-bills.pdf</b><span class="mi-dim">64 pages</span></span></span>
+                    </div>
+                    <div class="rc-emsplit">
+                        <div class="rc-emsl"><span>Splitting Oct-bills.pdf</span><b class="mi-vc-t"><span class="mi-swap"><span class="mi-st mi-h" data-k="30">1 file</span><span class="mi-st" data-k="31">30 invoices</span></span></b></div>
+                        <div class="rc-pgs">{pages.map((i) => <span class="rc-pg" data-k={i}><i></i><i></i><i></i></span>)}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="mi-toast" data-k="33">
+                <span class="mi-tlogo"><MiIcon n="bell" s={21} w={2.2} c="#fff" /></span><span class="mi-vc-t mi-ttext">Mail from Kelpline Forwarders</span><span class="mi-tmeta">· 16:05</span>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="mi-scene mi-h" data-k="133">
+            <div class="mi-app">
+                <div class="mi-ahead">
+                    <div class="mi-aleft">
+                        <svg class="mi-clogo" viewBox="300 212 752 928" role="img" aria-label="Clarity AI">
+                            <path d="M880.997 227.625L625.217 910.656C621.722 919.988 628.621 929.938 638.586 929.938H774.62C780.579 929.938 785.91 926.237 787.994 920.655L1042.95 237.623C1046.44 228.294 1039.54 218.355 1029.58 218.355H894.365C888.412 218.355 883.084 222.05 880.997 227.625Z" fill="#482AD8"></path>
+                            <path d="M565.86 432.328L310.08 1115.36C306.585 1124.69 313.484 1134.64 323.449 1134.64H459.483C465.442 1134.64 470.774 1130.94 472.857 1125.36L727.818 442.326C731.3 432.997 724.402 423.059 714.444 423.059H579.229C573.276 423.059 567.948 426.753 565.86 432.328Z" fill="#332689"></path>
+                        </svg>
+                        <span class="mi-awork"><span class="mi-dot"></span>Working</span><span class="mi-adiv"></span><span class="mi-asec">Reconciles</span>
+                    </div>
+                    <div class="mi-hstats">
+                        <span class="mi-href"><MiIcon n="inbox" s={19} c="#5446FF" /><span>Kelpline · October</span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">Invoices</span><span class="mi-vc-t mi-hval"><span class="rc-n">30</span></span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">In question</span><span class="mi-vc-t mi-hval"><span class="mi-swap"><span class="mi-st mi-h" data-k="131">$0</span><span class="mi-st" data-k="132">$216,900</span></span></span></span>
+                    </div>
+                </div>
+
+                <div class="mi-abody">
+                    <div class="mi-cards">
+                        {steps.map((c) => (
+                            <div class="mi-card" data-k={c.k}>
+                                <div class="mi-crow"><div class="mi-vc-t mi-ctitle">{c.title}</div></div>
+                                <div class="mi-stack">
+                                    {c.stats.map((s) => (
+                                        <div class={`mi-stat mi-st${s.hide ? " mi-h" : ""}`} data-k={s.k} style={`color:${s.color}`}>
+                                            {s.icon === "spin" ? <span class="mi-spin"><MiIcon n="spin" s={21} /></span> : <MiIcon n={s.icon} s={21} />}
+                                            <span>{s.text}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="mi-cbar" data-k={c.bar}></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div class="mi-panels">
+                        <!-- 1 · Reading the bills -->
+                        <div class="mi-panel mi-st mi-h" data-k="125">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Reading the bills</div><div class="mi-chip">Kelpline Forwarders</div></div>
+                            <div class="mi-callout" style="background:#ECEEFF;color:#4F46E5"><MiIcon n="inbox" s={24} /><span>30 invoices in one PDF, plus the sales order sheet</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-tbl" style="--cols:calc(210*var(--u)) 1fr calc(110*var(--u))">
+                                    <div class="mi-tr th"><span>File</span><span>What it is</span><span class="mi-r">Size</span></div>
+                                    <div class="mi-tr" data-k="58"><span><span class="mi-mono">Oct-bills.pdf</span></span><span>30 invoices in one PDF, with reimbursement receipts</span><span class="mi-r">64 pages</span></div>
+                                    <div class="mi-tr" data-k="59"><span><span class="mi-mono">Oct-SO-sheet.xlsx</span></span><span>Sales order references, charges and overages</span><span class="mi-r">86 lines</span></div>
+                                </div>
+                                <div class="mi-gap"></div>
+                                {rows[0].map((x, i) => (
+                                    <div class="mi-row" data-k={x.r}>
+                                        {i > 0 && <span class="mi-conn"></span>}
+                                        <span class="mi-ricon">
+                                            {x.s && <span class="mi-st mi-h" data-k={x.s} style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>}
+                                            <span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span>
+                                        </span>
+                                        <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v}>{x.val}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <!-- 2 · Matched to sales orders -->
+                        <div class="mi-panel mi-st mi-h" data-k="126">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Matched to sales orders</div><div class="mi-chip">Excel · Shipping bills</div></div>
+                            <div class="mi-callout" style="background:#ECEEFF;color:#4F46E5"><MiIcon n="clip" s={24} /><span>Every line traced to its sales order, shipping bill and container</span></div>
+                            <div class="mi-plist">
+                                <div class="rc-kpis" style="grid-template-columns:1fr 1fr 1.15fr 1.1fr 1.55fr">
+                                    {kpis.map(([k, icon, label, val]) => (
+                                        <div class="rc-kpi" data-k={k}><div class="rc-kl"><MiIcon n={icon} s={18} c="#5446FF" /><span>{label}</span></div><div class="mi-vc-t rc-kv">{val}</div></div>
+                                    ))}
+                                </div>
+                                <div class="mi-gap"></div>
+                                <div class="mi-tbl mi-sm" style="--cols:calc(150*var(--u)) calc(232*var(--u)) calc(122*var(--u)) 1fr">
+                                    <div class="mi-tr th"><span>In the Excel</span><span>Sales order</span><span>Shipping bill</span><span>Container</span></div>
+                                    {sheet.map(([k, a, b, c, d]) => (
+                                        <div class="mi-tr" data-k={k}>
+                                            {k === 81 && <span class="mi-trhl" data-k="80" style="background:#F3F4FF"></span>}
+                                            <span><span class="mi-mono mi-dim">{a}</span></span><span><span class="mi-mono">{b}</span></span><span><span class="mi-mono">{c}</span></span>
+                                            <span><span class="mi-mono">{d}</span>{k === 81 && <span class="rc-tag" data-k="72">Shared</span>}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="mi-gap"></div>
+                                {rows[1].map((x) => (
+                                    <div class="mi-row" data-k={x.r}>
+                                        <span class="mi-ricon"><span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span></span>
+                                        <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v}>{x.val}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <!-- 3 · Six in question -->
+                        <div class="mi-panel mi-st mi-h" data-k="127">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Six in question</div><div class="mi-chip">Rate card FY26-27 v3</div></div>
+                            <div class="mi-callout" style="background:#FDEFD9;color:#B45309"><MiIcon n="warn" s={24} /><span>24 of 30 are clean. Six differ from our records by $216,900</span></div>
+                            <div class="mi-plist">
+                                {rows[2].map((x) => (
+                                    <div class="mi-row" data-k={x.r}>
+                                        <span class="mi-ricon">
+                                            <span class="mi-st mi-h" data-k={x.s} style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>
+                                            <span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span>
+                                        </span>
+                                        <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v}>{x.val}</span>
+                                    </div>
+                                ))}
+                                <div class="mi-gap"></div>
+                                <div class="mi-tbl mi-sm" style="--cols:calc(128*var(--u)) calc(70*var(--u)) 1fr calc(112*var(--u)) calc(104*var(--u)) calc(102*var(--u))">
+                                    <div class="mi-tr th"><span>Invoice</span><span>SO</span><span>What is wrong</span><span class="mi-r">Billed</span><span class="mi-r">Supported</span><span class="mi-r">Difference</span></div>
+                                    {issues.map(([k, inv, so, why, billed, sup, diff]) => (
+                                        <div class="mi-tr" data-k={k}>
+                                            {k === 95 && <span class="mi-trhl" data-k="94" style="background:#FDF3E3"></span>}
+                                            <span><span class="mi-mono">{inv}</span></span><span><span class="mi-mono">{so}</span></span><span>{why}</span>
+                                            <span class="mi-r">{billed}</span><span class="mi-r"><span class="mi-dim">{sup}</span></span><span class="mi-r"><b style="color:#B91C1C">{diff}</b></span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4 · Detention on SO 41215 -->
+                        <div class="mi-panel mi-st mi-h" data-k="128">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Detention on SO 41215</div><div class="mi-chip">KF/2610/027</div></div>
+                            <div class="mi-callout" style="background:#FDEFD9;color:#B45309"><MiIcon n="cal" s={24} /><span>Detention billed for 5 days. Gate dates support 3</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-flbl" data-k="105">GATE DATES · SO 41215</div>
+                                <div class="mi-ftiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+                                    {tiles.map(([k, ik, label, val, kind, color]) => (
+                                        <div class={`mi-ftile${kind === "warn" ? " dc-warn" : ""}`} data-k={k}>
+                                            <div class="mi-fl"><span>{label}</span><span class="mi-fic" data-k={ik} style={`color:${color}`}><MiIcon n={kind === "warn" ? "warn" : "ok"} s={18} /></span></div>
+                                            <div class="mi-vc-t mi-fv">{val}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="dup-appr" data-k="108" style="border-color:#16A34A">
+                                    <div class="dup-atop">
+                                        <span class="dup-av mi-vc-t" style="background:#FEF0DC;color:#B45309">AB</span>
+                                        <div>
+                                            <div class="dup-alab">NEEDS ARUN BOSE · LOGISTICS MANAGER</div>
+                                            <div class="mi-vc-t dup-aq">The 3 supported days: was the delay at our plant, or on the CHA?</div>
+                                        </div>
+                                    </div>
+                                    <div class="dup-abtns">
+                                        <div class="mi-st mi-h" data-k="109" style="display:grid;grid-template-columns:1fr 1fr;gap:calc(12*var(--u))">
+                                            <span class="dup-abtn dark" data-k="106">Our plant, we bear it</span><span class="dup-abtn">The CHA, dispute it</span>
+                                        </div>
+                                        <div class="mi-st dup-aok" data-k="110"><MiIcon n="tick" s={20} w={2.6} /><span>Our plant, we bear it</span></div>
+                                    </div>
+                                    <span class="dup-cur mi-h" data-k="107" style="left:22%"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:calc(34*var(--u));height:calc(34*var(--u));display:block"><path d="M4 2v18l4.6-4.4 3.2 6.8 2.6-1.2-3.1-6.7h6.2z" style="fill:#05022A;stroke:#fff;stroke-width:1.5;stroke-linejoin:round"></path></svg></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5 · Back to Kelpline -->
+                        <div class="mi-panel mi-st" data-k="129">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Back to Kelpline</div><div class="mi-chip">accounts@kelpline.example</div></div>
+                            <div class="mi-callout" style="background:#E2F5E9;color:#15803D"><MiIcon n="mail" s={24} /><span>24 invoices cleared, 6 disputed with reasons</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-mail" data-k="113">
+                                    <div class="mi-mtop">
+                                        <span class="mi-mto"><MiIcon n="mail" s={22} c="#5446FF" /><span>To accounts@kelpline.example</span></span>
+                                        <span class="mi-mstate">
+                                            <span class="mi-st mi-h" data-k="114">Draft</span>
+                                            <span class="mi-st mi-h" data-k="115" style="display:flex;align-items:center;gap:calc(6*var(--u))"><span class="mi-spin"><MiIcon n="spin" s={16} /></span>Sending</span>
+                                            <span class="mi-st" data-k="116">Sent 16:40</span>
+                                        </span>
+                                    </div>
+                                    <div class="mi-vc-t mi-msub">October bills: 24 cleared, 6 in question</div>
+                                    <div class="mi-mline" data-k="111">24 of your 30 October invoices are cleared. These six differ by $216,900.</div>
+                                    <div class="mi-mline" data-k="112">Please send credit notes or supporting documents.</div>
+                                </div>
+                                <div class="mi-reply" data-k="118">
+                                    <div class="mi-rtop"><span class="mi-mto"><MiIcon n="reply" s={22} c="#5446FF" /><span><b>RE:</b> October bills</span></span><span class="mi-mstate">From Kelpline Forwarders</span></div>
+                                    <div class="mi-rbody">New rates apply from this month. See attached.</div>
+                                    <div class="mi-att" data-k="117"><span class="mi-pdf">PDF</span><span>Revised-rates</span></div>
+                                </div>
+                                {rows[3].map((x, i) => (
+                                    <div class="mi-row" data-k={x.r}>
+                                        {i > 0 && <span class="mi-conn"></span>}
+                                        <span class="mi-ricon"><span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span></span>
+                                        <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v}>{x.val}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style is:global>
+    .rc-emrow{display:flex;align-items:baseline;gap:calc(12*var(--u));margin-bottom:calc(6*var(--u));font-size:calc(17*var(--u))}
+    .rc-emk{width:calc(50*var(--u));color:#8A8FA3}
+    .rc-embody{font-size:calc(18*var(--u));color:#1F2335;line-height:1.4}
+    .rc-ematts{display:flex;gap:calc(12*var(--u));margin-top:calc(14*var(--u))}
+    .rc-ematt{display:flex;align-items:center;gap:calc(12*var(--u));padding:calc(8*var(--u)) calc(16*var(--u)) calc(8*var(--u)) calc(9*var(--u));border:1px solid #E3E5EC;border-radius:calc(12*var(--u))}
+    .rc-ematt>span:last-child{display:flex;flex-direction:column;font-size:calc(16*var(--u))}
+    .rc-ematt .mi-dim{font-size:calc(14*var(--u))}
+    .rc-emsplit{margin-top:auto;padding-top:calc(16*var(--u));border-top:1px solid #E5E7EB}
+    .rc-emsl{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(16*var(--u));color:#6B7280;margin-bottom:calc(12*var(--u))}
+    .rc-emsl b{font-size:calc(20*var(--u));color:#05022A}
+    .rc-pgs{display:grid;grid-template-columns:repeat(10,1fr);gap:calc(10*var(--u))}
+    .rc-pg{height:calc(46*var(--u));box-sizing:border-box;border:1px solid #DFE1EA;border-radius:calc(4*var(--u));background:#fff;box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(5,2,42,.07);padding:calc(7*var(--u)) calc(6*var(--u));display:flex;flex-direction:column;gap:calc(5*var(--u))}
+    .rc-pg i{display:block;height:calc(3*var(--u));border-radius:calc(2*var(--u));background:#E4E6EE}
+    .rc-pg i:first-child{width:60%;background:#C7CBF5}
+    .rc-pg i:last-child{width:75%}
+    .rc-n{font-variant-numeric:tabular-nums}
+    .rc-kpis{display:grid;gap:calc(10*var(--u));margin-top:calc(2*var(--u))}
+    .rc-kpi{box-sizing:border-box;border:1px solid #E3E5EC;border-radius:calc(14*var(--u));padding:calc(11*var(--u)) calc(15*var(--u))}
+    .rc-kl{display:flex;align-items:center;gap:calc(8*var(--u));font-size:calc(15*var(--u));color:#4B5063;white-space:nowrap}
+    .rc-kv{margin-top:calc(5*var(--u));font-size:calc(26*var(--u));font-weight:700;white-space:nowrap}
+    .rc-tag{display:inline-flex;align-items:center;margin-left:calc(10*var(--u));height:calc(24*var(--u));padding:0 calc(9*var(--u));border-radius:calc(12*var(--u));background:#ECEEFF;color:#4F46E5;font-size:calc(13.5*var(--u));font-weight:600;vertical-align:middle}
+    .rc-frame .mi-mail+.mi-reply{margin-top:calc(10*var(--u))}
+    .rc-frame .mi-reply+.mi-row{margin-top:calc(8*var(--u))}
+    @media (max-width:767px){
+        .rc-frame .mi-panels>.mi-panel:nth-child(1) .mi-plist,.rc-frame .mi-panels>.mi-panel:nth-child(4) .mi-plist{--u:calc(min(100cqw / 343,100cqh / 295)*.52)!important}
+        .rc-frame .mi-panels>.mi-panel:nth-child(2) .mi-plist{--u:calc(min(100cqw / 343,100cqh / 295)*.52*.692)!important}
+        .rc-frame .mi-panels>.mi-panel:nth-child(3) .mi-plist{--u:calc(min(100cqw / 343,100cqh / 295)*.52*.734)!important}
+        .rc-frame .mi-panels>.mi-panel:nth-child(5) .mi-plist{--u:calc(min(100cqw / 343,100cqh / 295)*.52*.802)!important}
+        .rc-frame .mi-plist:has(.dup-appr)>.mi-ftiles{display:none!important}
+        .rc-frame .mi-mail .mi-mline{display:none!important}
+        .rc-kpis{margin-top:0!important}
+        .rc-frame .rc-kpis~.mi-tbl{margin-top:calc(10*var(--u))!important}
+        .rc-frame .mi-plist:has(.rc-kpis)>.mi-row{display:none!important}
+        .rc-tag{display:none}
+    }
+</style>
+
+<script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+    if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    document.querySelectorAll(".rc-frame").forEach((root) => {
+        const q = (s) => root.querySelector(s);
+        const qa = (s) => [...root.querySelectorAll(s)];
+        let ctx, anims = [], vis = false;
+
+        const build = () => {
+            const u = q(".mi-u").getBoundingClientRect().width; // 1 design px
+            const prev = anims[0] ? anims[0].progress() : 0;
+            ctx && ctx.revert();
+            ctx = gsap.context(() => {
+                // 26s loop; every time below is the original keyframe % x 26s.
+                const P = (p) => p * 0.26;
+                const E = "power4.out";
+                const el = (x) => (typeof x === "number" ? q(`[data-k="${x}"]`) : x);
+                const tl = gsap.timeline({ repeat: -1, paused: !vis });
+
+                const set = (x, v, p = 0) => tl.set(el(x), v, P(p));
+                const to = (x, p, d, v, ease = "none") => tl.to(el(x), { ...v, duration: P(d), ease }, P(p));
+                const from = (x, p, d, f, v, ease = "none") => tl.fromTo(el(x), f, { ...v, duration: P(d), ease }, P(p));
+                const rise = (x, p, dy, d = 1.296) => from(x, p, d, { opacity: 0, y: dy * u }, { opacity: 1, y: 0 }, E);
+                const fade = (x, p, d = 0.926) => from(x, p, d, { opacity: 0 }, { opacity: 1 }, E);
+                const out = (x, p, d = 0.741) => to(x, p, d, { opacity: 0 });
+                const pop = (x, p) => {
+                    from(x, p, 0.63, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.15 });
+                    to(x, p + 0.63, 0.482, { scale: 1 });
+                };
+                const panel = (x, p, q2) => {
+                    from(x, p, 1.296, { opacity: 0, y: 8 * u }, { opacity: 1, y: 0 }, E);
+                    q2 && out(x, q2, 1.111);
+                };
+                // row rises, then its badge pops and value fades in
+                const step = (r, badge, val, p) => {
+                    rise(r, p, 10);
+                    pop(badge, p + 0.37);
+                    fade(val, p + 0.37);
+                };
+                // same, with a spinner that resolves into the badge
+                const check = (r, spin, badge, val, p) => {
+                    rise(r, p, 10);
+                    set(spin, { opacity: 1 }, p);
+                    out(spin, p + 1.666, 0.186);
+                    pop(badge, p + 1.666);
+                    fade(val, p + 1.666);
+                };
+
+                // intro: email, page tiles split out, inbox toast
+                rise(32, 0, 16, 2.037);
+                to(32, 12.963, 1.852, { opacity: 0, scale: 0.96 });
+                from(33, 3.333, 1.667, { opacity: 0, x: 40 * u }, { opacity: 1, x: 0 }, E);
+                for (let i = 0; i < 30; i++) pop(i, 5.741 + i * 0.1667);
+                set(30, { opacity: 1, y: 0 });
+                to(30, 5.481, 0.445, { opacity: 0, y: -10 * u });
+                rise(31, 5.926, 12, 1.111);
+
+                // dashboard in / out
+                from(133, 14.074, 2.222, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1 }, E);
+                out(133, 97.037, 2.222);
+
+                // header: invoice counter 0 -> 25 -> 30, amount in question swap
+                const n = q(".rc-n"), c = { v: 0 };
+                const upd = () => (n.textContent = Math.round(c.v));
+                tl.call(() => { c.v = 0; upd(); }, [], 0);
+                tl.to(c, { v: 25, duration: P(2.037), ease: "none", onUpdate: upd }, P(20.741));
+                tl.to(c, { v: 30, duration: P(1.667), ease: "none", onUpdate: upd }, P(22.778));
+                set(131, { opacity: 1, y: 0 });
+                to(131, 56.222, 0.445, { opacity: 0, y: -10 * u });
+                rise(132, 56.667, 12, 1.111);
+
+                // stage cards: highlight, status swaps, progress bars
+                const hi = {
+                    backgroundColor: "#F3F4FF",
+                    borderColor: "#A5ABFF",
+                    boxShadow: `0 ${8 * u}px ${22 * u}px ${-14 * u}px rgba(84,70,255,.55)`,
+                };
+                const lo = { backgroundColor: "#fff", borderColor: "#E9EAF0", boxShadow: "0 0 0 0 rgba(84,70,255,0)" };
+                set(34, hi);
+                to(34, 30.556, 1.111, lo);
+                [[38, 30.556, 45.37], [43, 45.37, 60.926], [48, 60.926, 75.741], [53, 75.741, 90.556]].forEach(([k, a, b]) => {
+                    set(k, lo);
+                    to(k, a, 1.111, hi);
+                    to(k, b, 1.111, lo);
+                });
+                set(35, { opacity: 1 });
+                out(35, 30.37);
+                fade(36, 31.111);
+                [[39, 40, 41, 30.37, 45.185], [44, 45, 46, 45.185, 60.741], [49, 50, 51, 60.741, 75.556], [54, 55, 56, 75.556, 90.37]].forEach(([w, s, d, a, z]) => {
+                    set(w, { opacity: 1 });
+                    out(w, a);
+                    fade(s, a + 0.741);
+                    out(s, z);
+                    fade(d, z + 0.741);
+                });
+                [[37, 16.296, 30.37], [42, 31.111, 45.185], [47, 45.926, 60.741], [52, 61.481, 75.556], [57, 76.296, 90.37]].forEach(([k, a, b]) => {
+                    set(k, { opacity: 0, scaleX: 0 });
+                    set(k, { opacity: 1 }, a);
+                    to(k, a, b - a, { scaleX: 1 });
+                    out(k, b);
+                });
+
+                // panel 1: reading the bills
+                set(125, { opacity: 1 });
+                out(125, 30, 1.111);
+                rise(58, 18.148, 6, 1.111);
+                rise(59, 18.889, 6, 1.111);
+                check(62, 60, 61, 63, 20.741);
+                check(66, 64, 65, 67, 23.333);
+                check(70, 68, 69, 71, 25.926);
+
+                // panel 2: matched to sales orders
+                panel(126, 31.111, 44.815);
+                [73, 74, 75, 76, 77].forEach((k, i) => rise(k, 32.593 + i * 0.5556, 8));
+                rise(78, 36.852, 6, 1.111);
+                rise(79, 37.963, 6, 1.111);
+                rise(81, 39.074, 6, 1.111);
+                rise(82, 40.185, 6, 1.111);
+                from(80, 41.852, 1.111, { opacity: 0 }, { opacity: 1 });
+                pop(72, 42.407);
+                step(84, 83, 85, 42.963);
+
+                // panel 3: six in question
+                panel(127, 45.926, 60.37);
+                check(88, 86, 87, 89, 47.222);
+                [[90, 49.444], [91, 50.556], [92, 51.667], [93, 52.778], [95, 53.889], [96, 55]].forEach(([k, p]) => rise(k, p, 6, 1.111));
+                from(94, 57.778, 1.111, { opacity: 0 }, { opacity: 1 });
+
+                // panel 4: detention, approval, cursor click
+                panel(128, 61.481, 75.185);
+                fade(105, 62.407, 1.297);
+                [[98, 97, 62.778], [100, 99, 63.444], [102, 101, 64.111], [104, 103, 64.778]].forEach(([t, ic, p]) => {
+                    rise(t, p, 8);
+                    pop(ic, p + 1.296);
+                });
+                rise(108, 66.667, 16);
+                tl.fromTo(el(108), { borderColor: "#E3E5EC" }, { borderColor: "#16A34A", duration: P(0.926), ease: "none" }, P(72.963));
+                set(109, { opacity: 1 });
+                out(109, 72.407);
+                to(106, 71.852, 0.37, { scale: 0.96 });
+                to(106, 72.222, 0.556, { scale: 1 });
+                fade(110, 73.148);
+                set(107, { opacity: 0, x: -170 * u, y: 70 * u });
+                to(107, 68.889, 0.37, { opacity: 1 });
+                to(107, 69.259, 2.408, { x: 0, y: 0 }, "power3.out");
+                to(107, 71.667, 0.37, { scale: 0.86 });
+                to(107, 72.037, 0.556, { scale: 1 });
+                out(107, 75.37, 1.111);
+
+                // panel 5: back to Kelpline
+                panel(129, 76.296);
+                rise(113, 77.222, 16);
+                from(114, 77.222, 0.741, { opacity: 0 }, { opacity: 1 }, E);
+                out(114, 80, 0.556);
+                from(115, 80.556, 0.555, { opacity: 0 }, { opacity: 1 }, E);
+                out(115, 82.037, 0.556);
+                fade(116, 82.778);
+                rise(111, 78.889, 6);
+                rise(112, 80, 6);
+                rise(118, 83.148, 16);
+                rise(117, 84.63, 6);
+                step(120, 119, 121, 86.296);
+                step(123, 122, 124, 88.333);
+
+                tl.set({}, {}, 26); // keep the loop at exactly 26s
+
+                anims = [
+                    tl,
+                    gsap.to(qa(".mi-spin"), { rotation: 360, duration: 0.8, ease: "none", repeat: -1, paused: !vis }),
+                    gsap.fromTo(
+                        q(".mi-dot"),
+                        { boxShadow: "0 0 0 0 rgba(22,163,74,.5)" },
+                        { boxShadow: `0 0 0 ${9 * u}px rgba(22,163,74,0)`, duration: 1.8, ease: "power1.out", repeat: -1, paused: !vis },
+                    ),
+                ];
+            }, root);
+            anims[0].progress(prev);
+        };
+
+        build();
+
+        // only run while on screen
+        new IntersectionObserver(([e]) => {
+            vis = e.isIntersecting;
+            anims.forEach((a) => a.paused(!vis));
+        }).observe(root);
+
+        // rebuild when the card changes size (px offsets and shadows are in design units)
+        let w = root.offsetWidth;
+        new ResizeObserver(() => {
+            if (Math.abs(root.offsetWidth - w) > 1) {
+                w = root.offsetWidth;
+                build();
+            }
+        }).observe(root);
+    });
+});
+</script>

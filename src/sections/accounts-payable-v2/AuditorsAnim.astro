@@ -1,0 +1,449 @@
+---
+// Answering Auditors illustration (desktop + mobile card). No props.
+// Reuses the .mi-* CSS, MiIcon, .dc-mk/.dc-mtag and the .dup-appr approval card (all ship in the Clarity section).
+// data-k numbers are the keyframe ids of the original export; the timeline below is keyed on them.
+import MiIcon from "./MiIcon.astro";
+
+const idle = "background:#ECEEFF;color:#5446FF";
+const green = "background:#E2F5E9;color:#15803D";
+const tick = "background:#DCFCE7;color:#15803D";
+const amber = "background:#FDEFD9;color:#B45309";
+const steps = [
+    { title: "Found", k: 4, bar: 7, stats: [
+        { k: 5, color: "#4F46E5", icon: "spin", text: "Searching paid invoices", hide: true },
+        { k: 6, color: "#15803D", icon: "ok", text: "HOS/498, paid 18 Oct" },
+    ] },
+    { title: "Checks read", k: 8, bar: 12, stats: [
+        { k: 9, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 10, color: "#4F46E5", icon: "spin", text: "Reading checks and history", hide: true },
+        { k: 11, color: "#B45309", icon: "warn", text: "1 warning, overridden" },
+    ] },
+    { title: "Record built", k: 13, bar: 17, stats: [
+        { k: 14, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 15, color: "#4F46E5", icon: "spin", text: "Collecting the evidence", hide: true },
+        { k: 16, color: "#15803D", icon: "ok", text: "7 steps, all on record" },
+    ] },
+    { title: "Shared", k: 18, bar: 22, stats: [
+        { k: 19, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 20, color: "#4F46E5", icon: "spin", text: "Waiting for Meher Gill", hide: true },
+        { k: 21, color: "#15803D", icon: "ok", text: "Shared with the auditor" },
+    ] },
+];
+
+// tiles: label, value, tile k, icon k, warn
+const found = [["Number", "HOS/498", 27, 26], ["Total", "$41,300", 29, 28], ["GST", "$6,300", 31, 30], ["Paid", "18 Oct 2026", 33, 32]];
+const approvers = [["Submitted", "Tara Nair", 67, 66], ["Override", "Dev Rao, with reason", 69, 68, 1], ["Approved", "Vikram Shah", 71, 70], ["Released", "Meher Gill", 73, 72]];
+// checks: row k, pill k, result, style, area, check, detail, highlight k
+const checks = [
+    [47, 42, "Warning", amber, "Vendor", "Vendor files GSTR-3B on time", "Late for August", 46],
+    [48, 43, "Passed", green, "Vendor", "Vendor GSTIN active on the GST portal", ""],
+    [49, 44, "Passed", green, "Totals", "Taxable + GST = invoice total", ""],
+    [50, 45, "Passed", green, "Duplicate", "Invoice number not seen before", ""],
+];
+// record: row k, who, what, when, highlight k
+const record = [
+    [58, "AP Agent", "Read HOS/498 from the AP inbox", "3 Oct"],
+    [59, "AP Agent", "Corrected date field: printed 03-10-26, final 3 Oct 2026", "3 Oct"],
+    [60, "AP Agent", "Warned: vendor filed GSTR-3B late", "3 Oct"],
+    [62, "Dev Rao", "Override: September return filed, credit visible in GSTR-2B", "4 Oct", 61],
+    [63, "Tara Nair", "Submitted for approval", "4 Oct"],
+    [64, "Vikram Shah", "Approved from the mail link", "6 Oct"],
+    [65, "Meher Gill", "Released as finance reviewer. The maker cannot release", "8 Oct"],
+];
+// rows: r row, s spinner (optional), b badge, v value, c value colour
+const panels = [
+    { k: 83, h: true, title: "Finding the invoice", chip: "Paid invoices", icon: "search", bg: "#ECEEFF;color:#4F46E5", text: "The auditor is asking why HOS/498 was paid despite a warning", rows: [
+        { r: 36, b: 35, v: 37, t: "Found HOS/498 among paid invoices", val: "1 match", icon: "db", st: idle, w: 2.1 },
+        { r: 40, s: 38, b: 39, v: 41, t: "Read its checks and history", val: "4 checks", icon: "tick", st: tick, w: 3 },
+    ] },
+    { k: 84, h: true, title: "Checks and override", chip: "HOS/498 · Checks", icon: "warn", bg: "#FDEFD9;color:#B45309", text: "The warning: the vendor filed GSTR-3B late for August", gap: true, rows: [
+        { r: 52, b: 51, v: 53, t: "Dev Rao overrode it with a reason", val: "4 Oct", icon: "user", st: idle, w: 2.2 },
+        { r: 56, s: 54, b: 55, v: 57, t: "September return filed, credit visible in GSTR-2B", val: "Reason", icon: "tick", st: tick, w: 3, c: "#15803D" },
+    ] },
+    { k: 85, h: true, title: "The record", chip: "History · 7 steps", icon: "hist", bg: "#E2F5E9;color:#15803D", text: "Every step is on record, with who did it and why", rows: [] },
+    { k: 86, title: "What goes to the auditor", chip: "Meher Gill · Finance controller", icon: "user", bg: "#ECEEFF;color:#4F46E5", text: "Tara submitted, Vikram approved, Meher released", gap: true, rows: [
+        { r: 81, b: 80, v: 82, t: "Sent the auditor the full record, in one file", val: "10:34", icon: "send", st: idle, w: 2.1 },
+    ] },
+];
+const tile = ([label, value, k, ik, warn]) => (
+    { label, value, k, ik, warn }
+);
+---
+
+<div class="mi-frame au-frame">
+    <div class="mi-vc">
+        <i class="mi-u"></i>
+
+        <!-- Intro: auditor email, flagged line, inbox toast -->
+        <div class="mi-scene mi-h" data-k="2">
+            <div class="mi-viewer">
+                <div class="mi-vhead"><span class="mi-pdf" style="background:#5446FF;display:grid;place-items:center"><MiIcon n="mail" s={16} c="#fff" /></span><span class="mi-vc-t mi-fname">Query 14 · HOS/498</span></div>
+                <div class="mi-paper">
+                    <div class="au-row"><span class="au-k">From</span><b>Statutory auditor</b><span class="mi-dim">&lt;audit@kpr-associates.example&gt;</span></div>
+                    <div class="au-row"><span class="au-k">To</span><span>Finance · Neelgiri Home Goods</span></div>
+                    <div class="mi-iv-rule"></div>
+                    <div class="mi-vc-t au-subj">Query 14 · HOS/498</div>
+                    <div class="au-body">HOS/498 from Harbour Office Supplies was paid on 18 Oct, although your system raised a warning on it. Please explain why it was paid, and who approved it.</div>
+                    <div class="au-card">
+                        <div class="au-qrow"><span class="mi-dim">Invoice</span><b>HOS/498</b></div>
+                        <div class="au-qrow"><span class="mi-dim">Vendor</span><b>Harbour Office Supplies</b></div>
+                        <div class="au-qrow"><span class="mi-dim">Amount</span><b>$41,300</b></div>
+                        <div class="au-qrow"><span class="mi-dim">Paid</span><b>18 Oct 2026</b></div>
+                        <div class="au-qrow"><span class="mi-dim">Flag</span><b><span class="dc-mk" data-k="0">Warning on the invoice</span><span class="dc-mtag mi-h" data-k="1">Paid anyway?</span></b></div>
+                    </div>
+                </div>
+            </div>
+            <div class="mi-toast mi-h" data-k="3">
+                <span class="mi-tlogo"><MiIcon n="bell" s={21} w={2.2} c="#fff" /></span><span class="mi-vc-t mi-ttext">Audit query from the statutory auditor</span><span class="mi-tmeta">· 10:30</span>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="mi-scene mi-h" data-k="90">
+            <div class="mi-app">
+                <div class="mi-ahead">
+                    <div class="mi-aleft">
+                        <svg class="mi-clogo" viewBox="300 212 752 928" role="img" aria-label="Clarity AI">
+                            <path d="M880.997 227.625L625.217 910.656C621.722 919.988 628.621 929.938 638.586 929.938H774.62C780.579 929.938 785.91 926.237 787.994 920.655L1042.95 237.623C1046.44 228.294 1039.54 218.355 1029.58 218.355H894.365C888.412 218.355 883.084 222.05 880.997 227.625Z" fill="#482AD8"></path>
+                            <path d="M565.86 432.328L310.08 1115.36C306.585 1124.69 313.484 1134.64 323.449 1134.64H459.483C465.442 1134.64 470.774 1130.94 472.857 1125.36L727.818 442.326C731.3 432.997 724.402 423.059 714.444 423.059H579.229C573.276 423.059 567.948 426.753 565.86 432.328Z" fill="#332689"></path>
+                        </svg>
+                        <span class="mi-awork"><span class="mi-dot"></span>Working</span><span class="mi-adiv"></span><span class="mi-asec">Answering auditors</span>
+                    </div>
+                    <div class="mi-hstats">
+                        <span class="mi-href"><MiIcon n="search" s={19} c="#5446FF" /><span>Query 14 · HOS/498</span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">Steps on record</span><span class="mi-vc-t mi-hval"><span data-k="87">7</span></span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">Shared</span><span class="mi-vc-t mi-hval"><span class="mi-swap">
+                            <span class="mi-st mi-h" data-k="88">No</span><span class="mi-st" data-k="89">Yes</span>
+                        </span></span></span>
+                    </div>
+                </div>
+
+                <div class="mi-abody">
+                    <div class="mi-cards">
+                        {steps.map((c) => (
+                            <div class="mi-card" data-k={c.k}>
+                                <div class="mi-crow"><div class="mi-vc-t mi-ctitle">{c.title}</div></div>
+                                <div class="mi-stack">
+                                    {c.stats.map((s) => (
+                                        <div class={`mi-stat mi-st${s.hide ? " mi-h" : ""}`} data-k={s.k} style={`color:${s.color}`}>
+                                            {s.icon === "spin" ? <span class="mi-spin"><MiIcon n="spin" s={21} /></span> : <MiIcon n={s.icon} s={21} />}
+                                            <span>{s.text}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="mi-cbar" data-k={c.bar}></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div class="mi-panels">
+                        {panels.map((p, pi) => (
+                            <div class={`mi-panel mi-st${p.h ? " mi-h" : ""}`} data-k={p.k}>
+                                <div class="mi-phead"><div class="mi-vc-t mi-ptitle">{p.title}</div><div class="mi-chip">{p.chip}</div></div>
+                                <div class="mi-callout" style={`background:${p.bg}`}><MiIcon n={p.icon} s={24} /><span>{p.text}</span></div>
+                                <div class="mi-plist">
+                                    {pi === 0 && (
+                                        <>
+                                            <div class="mi-tbl mi-sm" style="--cols:calc(130*var(--u)) 1fr calc(110*var(--u)) calc(90*var(--u)) calc(140*var(--u))">
+                                                <div class="mi-tr th"><span>Invoice</span><span>Vendor</span><span class="mi-r">Total</span><span>Step</span><span>Why</span></div>
+                                                <div class="mi-tr" data-k="25">
+                                                    <span class="mi-trhl" data-k="24" style="background:#FDF3E3"></span>
+                                                    <span><span class="mi-mono">HOS/498</span></span><span>Harbour Office Supplies</span><span class="mi-r">$41,300</span><span>Paid</span>
+                                                    <span><span class="mi-pst"><span class="mi-spill mi-st" data-k="23" style={green}>Paid 18 Oct</span></span></span>
+                                                </div>
+                                            </div>
+                                            <div class="mi-flbl" data-k="34">INVOICE</div>
+                                            <div class="mi-ftiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+                                                {found.map(tile).map((t) => (
+                                                    <div class="mi-ftile" data-k={t.k}>
+                                                        <div class="mi-fl"><span>{t.label}</span><span class="mi-fic" data-k={t.ik}><MiIcon n="ok" s={18} /></span></div>
+                                                        <div class="mi-vc-t mi-fv">{t.value}</div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div class="mi-gap"></div>
+                                        </>
+                                    )}
+                                    {pi === 1 && (
+                                        <div class="mi-tbl mi-sm" style="--cols:calc(130*var(--u)) calc(118*var(--u)) 1fr calc(150*var(--u))">
+                                            <div class="mi-tr th"><span>Result</span><span>Area</span><span>Check</span><span>Detail</span></div>
+                                            {checks.map(([rk, pk, res, st, area, chk, det, hl]) => (
+                                                <div class="mi-tr" data-k={rk}>
+                                                    {hl && <span class="mi-trhl" data-k={hl} style="background:#FDF3E3"></span>}
+                                                    <span><span class="mi-pst"><span class="mi-spill mi-st" data-k={pk} style={st}>{res}</span></span></span><span>{area}</span><span>{chk}</span><span><span class="mi-dim">{det}</span></span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {pi === 2 && (
+                                        <div class="mi-tbl mi-sm" style="--cols:calc(150*var(--u)) 1fr calc(96*var(--u))">
+                                            <div class="mi-tr th"><span>Who</span><span>What</span><span class="mi-r">When</span></div>
+                                            {record.map(([rk, who, what, when, hl]) => (
+                                                <div class="mi-tr" data-k={rk}>
+                                                    {hl && <span class="mi-trhl" data-k={hl} style="background:#FDF3E3"></span>}
+                                                    <span><b>{who}</b></span><span>{what}</span><span class="mi-r"><span class="mi-dim">{when}</span></span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {pi === 3 && (
+                                        <>
+                                            <div class="mi-flbl" data-k="74">APPROVERS, IN ORDER</div>
+                                            <div class="mi-ftiles" style="grid-template-columns:1fr 1.35fr 1fr 1fr">
+                                                {approvers.map(tile).map((t) => (
+                                                    <div class={`mi-ftile${t.warn ? " dc-warn" : ""}`} data-k={t.k}>
+                                                        <div class="mi-fl"><span>{t.label}</span><span class="mi-fic" data-k={t.ik} style={t.warn ? "color:#D97706" : undefined}><MiIcon n={t.warn ? "warn" : "ok"} s={18} /></span></div>
+                                                        <div class="mi-vc-t mi-fv">{t.value}</div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <div class="dup-appr" data-k="77" style="border-color:#16A34A">
+                                                <div class="dup-atop">
+                                                    <span class="dup-av mi-vc-t" style="background:#E6F0FF;color:#1D4ED8">MG</span>
+                                                    <div>
+                                                        <div class="dup-alab">NEEDS MEHER GILL · FINANCE CONTROLLER</div>
+                                                        <div class="mi-vc-t dup-aq">Share this record with the auditor?</div>
+                                                    </div>
+                                                </div>
+                                                <div class="dup-abtns">
+                                                    <div class="mi-st mi-h" data-k="78" style="display:grid;grid-template-columns:1fr 1fr;gap:calc(12*var(--u))">
+                                                        <span class="dup-abtn dark" data-k="75">Share the record</span><span class="dup-abtn">Not yet</span>
+                                                    </div>
+                                                    <div class="mi-st dup-aok" data-k="79"><MiIcon n="tick" s={20} w={2.6} /><span>Shared by Meher Gill</span></div>
+                                                </div>
+                                                <span class="dup-cur mi-h" data-k="76" style="left:22%"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:calc(34*var(--u));height:calc(34*var(--u));display:block"><path d="M4 2v18l4.6-4.4 3.2 6.8 2.6-1.2-3.1-6.7h6.2z" style="fill:#05022A;stroke:#fff;stroke-width:1.5;stroke-linejoin:round"></path></svg></span>
+                                            </div>
+                                        </>
+                                    )}
+                                    {p.gap && <div class="mi-gap"></div>}
+                                    {p.rows.map((x, i) => (
+                                        <div class="mi-row" data-k={x.r}>
+                                            {i > 0 && <span class="mi-conn"></span>}
+                                            <span class="mi-ricon">
+                                                {x.s && <span class="mi-st mi-h" data-k={x.s} style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>}
+                                                <span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span>
+                                            </span>
+                                            <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v} style={x.c ? `color:${x.c}` : undefined}>{x.val}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style is:global>
+    .au-row{display:flex;align-items:baseline;gap:calc(12*var(--u));margin-bottom:calc(6*var(--u));font-size:calc(17*var(--u))}
+    .au-k{width:calc(50*var(--u));color:#8A8FA3}
+    .au-subj{font-size:calc(24*var(--u));font-weight:600;margin-bottom:calc(10*var(--u))}
+    .au-body{font-size:calc(18.5*var(--u));color:#1F2335;line-height:1.45}
+    .au-card{margin-top:calc(22*var(--u));border:1px solid #E3E5EC;border-radius:calc(14*var(--u));padding:calc(8*var(--u)) calc(20*var(--u))}
+    .au-qrow{display:flex;align-items:center;gap:calc(16*var(--u));height:calc(42*var(--u));font-size:calc(18*var(--u));border-top:1px solid #F0F1F5}
+    .au-qrow:first-child{border-top:0}
+    .au-qrow>span:first-child{width:calc(90*var(--u))}
+    @media (max-width:767px){
+        .au-frame .mi-plist:has(.dup-appr)>.mi-row,.au-frame .mi-plist:has(.dup-appr)>.mi-ftiles,.au-frame .mi-plist:has(.dup-appr)>.mi-flbl{display:none!important}
+        .au-frame .au-body{display:none}
+    }
+</style>
+
+<script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+    if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    document.querySelectorAll(".au-frame").forEach((root) => {
+        const q = (s) => root.querySelector(s);
+        const qa = (s) => [...root.querySelectorAll(s)];
+        let ctx, anims = [], vis = false;
+
+        const build = () => {
+            const u = q(".mi-u").getBoundingClientRect().width; // 1 design px
+            const prev = anims[0] ? anims[0].progress() : 0;
+            ctx && ctx.revert();
+            ctx = gsap.context(() => {
+                // 23s loop; every time below is the original keyframe % x 23s.
+                const P = (p) => p * 0.23;
+                const E = "power4.out";
+                const el = (x) => (typeof x === "number" ? q(`[data-k="${x}"]`) : x);
+                const tl = gsap.timeline({ repeat: -1, paused: !vis });
+
+                const set = (x, v, p = 0) => tl.set(el(x), v, P(p));
+                const to = (x, p, d, v, ease = "none") => tl.to(el(x), { ...v, duration: P(d), ease }, P(p));
+                const from = (x, p, d, f, v, ease = "none") => tl.fromTo(el(x), f, { ...v, duration: P(d), ease }, P(p));
+                const rise = (x, p, dy, d = 1.458) => from(x, p, d, { opacity: 0, y: dy * u }, { opacity: 1, y: 0 }, E);
+                const fade = (x, p, d = 1.042) => from(x, p, d, { opacity: 0 }, { opacity: 1 }, E);
+                const out = (x, p, d = 0.833) => to(x, p, d, { opacity: 0 });
+                const pop = (x, p) => {
+                    from(x, p, 0.708, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.15 });
+                    to(x, p + 0.708, 0.542, { scale: 1 });
+                };
+                const panel = (x, p, q2) => {
+                    from(x, p, 1.458, { opacity: 0, y: 8 * u }, { opacity: 1, y: 0 }, E);
+                    q2 && out(x, q2, 1.25);
+                };
+                // counter digit: slides up in, optionally slides up out
+                const digit = (x, p, q2) => {
+                    from(x, p, 1.25, { opacity: 0, y: 12 * u }, { opacity: 1, y: 0 }, E);
+                    q2 && to(x, q2, 0.5, { opacity: 0, y: -10 * u });
+                };
+                // row rises, then its badge pops and value fades in
+                const step = (r, badge, val, p) => {
+                    rise(r, p, 10);
+                    pop(badge, p + 0.417);
+                    fade(val, p + 0.417);
+                };
+                // same, with a spinner that resolves into the badge
+                const check = (r, spin, badge, val, p) => {
+                    rise(r, p, 10);
+                    set(spin, { opacity: 1 }, p);
+                    out(spin, p + 1.875, 0.208);
+                    pop(badge, p + 1.875);
+                    fade(val, p + 1.875);
+                };
+                // tile rises, its icon pops 1.458 later
+                const tile = (t, i, p) => {
+                    rise(t, p - 1.458, 8);
+                    pop(i, p);
+                };
+                const flag = { backgroundColor: "rgba(220,38,38,0)", boxShadow: "0 0 0 0 rgba(220,38,38,0)" };
+                const flagOn = { backgroundColor: "rgba(220,38,38,.1)", boxShadow: `0 0 0 ${2 * u}px rgba(220,38,38,.75)` };
+
+                // intro: email, flagged line, inbox toast
+                rise(2, 0, 16, 2.292);
+                to(2, 14.583, 2.083, { opacity: 0, scale: 0.96 });
+                from(0, 7.917, 1.042, flag, flagOn);
+                pop(1, 8.75);
+                from(3, 3.75, 1.875, { opacity: 0, x: 40 * u }, { opacity: 1, x: 0 }, E);
+
+                // dashboard in / out
+                from(90, 15.833, 2.5, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1 }, E);
+                out(90, 96.667, 2.5);
+
+                // header: steps on record 0 -> 6 -> 7, shared No -> Yes
+                const num = q('[data-k="87"]');
+                const cnt = { v: 0 };
+                const draw = () => (num.textContent = Math.round(cnt.v));
+                cnt.v = 0;
+                draw();
+                tl.call(() => { cnt.v = 0; draw(); }, null, 0);
+                tl.to(cnt, { v: 6, duration: P(5.729), ease: "none", onUpdate: draw }, P(54.583));
+                tl.to(cnt, { v: 7, duration: P(4.688), ease: "none", onUpdate: draw }, P(60.312));
+                set(88, { opacity: 1, y: 0 });
+                to(88, 82.208, 0.5, { opacity: 0, y: -10 * u });
+                digit(89, 82.708);
+
+                // stage cards: highlight, status swaps, progress bars
+                const hi = {
+                    backgroundColor: "#F3F4FF",
+                    borderColor: "#A5ABFF",
+                    boxShadow: `0 ${8 * u}px ${22 * u}px ${-14 * u}px rgba(84,70,255,.55)`,
+                };
+                const lo = { backgroundColor: "#fff", borderColor: "#E9EAF0", boxShadow: "0 0 0 0 rgba(84,70,255,0)" };
+                set(4, hi);
+                to(4, 35.208, 1.25, lo);
+                [[8, 35.208, 52.708], [13, 52.708, 70.208], [18, 70.208, 86.875]].forEach(([k, a, b]) => {
+                    set(k, lo);
+                    to(k, a, 1.25, hi);
+                    to(k, b, 1.25, lo);
+                });
+                set(5, { opacity: 1 });
+                out(5, 35);
+                fade(6, 35.833);
+                [[9, 10, 11, 35, 52.5], [14, 15, 16, 52.5, 70], [19, 20, 21, 70, 86.667]].forEach(([w, s, d, a, z]) => {
+                    set(w, { opacity: 1 });
+                    out(w, a);
+                    fade(s, a + 0.833);
+                    out(s, z);
+                    fade(d, z + 0.833);
+                });
+                [[7, 18.333, 35], [12, 35.833, 52.5], [17, 53.333, 70], [22, 70.833, 86.667]].forEach(([k, a, b]) => {
+                    set(k, { opacity: 0, scaleX: 0 });
+                    set(k, { opacity: 1 }, a);
+                    to(k, a, b - a, { scaleX: 1 });
+                    out(k, b);
+                });
+
+                // panel 1: finding the invoice
+                set(83, { opacity: 1 });
+                out(83, 34.583, 1.25);
+                rise(25, 20.833, 6, 1.25);
+                from(24, 22.917, 1.25, { opacity: 0 }, { opacity: 1 });
+                fade(23, 22.5);
+                fade(34, 24.167, 1.458);
+                [[27, 26, 26.042], [29, 28, 26.792], [31, 30, 27.542], [33, 32, 28.292]].forEach((k) => tile(...k));
+                step(36, 35, 37, 28.333);
+                check(40, 38, 39, 41, 31.25);
+
+                // panel 2: checks and override
+                panel(84, 35.833, 52.083);
+                [47, 48, 49, 50].forEach((k, i) => rise(k, 37.5 + i * 1.042, 6, 1.25));
+                [42, 43, 44, 45].forEach((k, i) => fade(k, 38.333 + i * 1.042));
+                from(46, 41.25, 1.25, { opacity: 0 }, { opacity: 1 });
+                step(52, 51, 53, 44.167);
+                check(56, 54, 55, 57, 47.083);
+
+                // panel 3: the record
+                panel(85, 53.333, 69.583);
+                [[58, 54.583], [59, 56.167], [62, 59.333], [60, 57.75], [63, 60.917], [64, 62.5], [65, 64.083]]
+                    .forEach(([k, p]) => rise(k, p, 6, 1.25));
+                from(61, 60.583, 1.25, { opacity: 0 }, { opacity: 1 });
+
+                // panel 4: approvers, share click
+                panel(86, 70.833);
+                fade(74, 71.667, 1.458);
+                [[67, 66, 73.542], [69, 68, 74.292], [71, 70, 75.042], [73, 72, 75.792]].forEach((k) => tile(...k));
+                rise(77, 75.833, 16);
+                tl.fromTo(el(77), { borderColor: "#E3E5EC" }, { borderColor: "#16A34A", duration: P(1.042), ease: "none" }, P(82.292));
+                set(78, { opacity: 1 });
+                out(78, 81.667);
+                to(75, 81.042, 0.417, { scale: 0.96 });
+                to(75, 81.458, 0.625, { scale: 1 });
+                fade(79, 82.5);
+                set(76, { opacity: 0, x: -170 * u, y: 70 * u });
+                to(76, 78.333, 0.417, { opacity: 1 });
+                to(76, 78.75, 2.083, { x: 0, y: 0 }, "power3.out");
+                to(76, 80.833, 0.417, { scale: 0.86 });
+                to(76, 81.25, 0.625, { scale: 1 });
+                out(76, 85, 1.25);
+                step(81, 80, 82, 84.375);
+
+                tl.set({}, {}, 23); // keep the loop at exactly 23s
+
+                anims = [
+                    tl,
+                    gsap.to(qa(".mi-spin"), { rotation: 360, duration: 0.8, ease: "none", repeat: -1, paused: !vis }),
+                    gsap.fromTo(
+                        q(".mi-dot"),
+                        { boxShadow: "0 0 0 0 rgba(22,163,74,.5)" },
+                        { boxShadow: `0 0 0 ${9 * u}px rgba(22,163,74,0)`, duration: 1.8, ease: "power1.out", repeat: -1, paused: !vis },
+                    ),
+                ];
+            }, root);
+            anims[0].progress(prev);
+        };
+
+        build();
+
+        // only run while on screen
+        new IntersectionObserver(([e]) => {
+            vis = e.isIntersecting;
+            anims.forEach((a) => a.paused(!vis));
+        }).observe(root);
+
+        // rebuild when the card changes size (px offsets and shadows are in design units)
+        let w = root.offsetWidth;
+        new ResizeObserver(() => {
+            if (Math.abs(root.offsetWidth - w) > 1) {
+                w = root.offsetWidth;
+                build();
+            }
+        }).observe(root);
+    });
+});
+</script>

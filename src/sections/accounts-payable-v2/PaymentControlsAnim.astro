@@ -1,0 +1,528 @@
+---
+// Payment Controls illustration (desktop + mobile card). No props.
+// Reuses the .mi-* CSS, MiIcon, .dc-mk/.dc-mtag, .dc-warn and the .dup-appr approval card (all ship in the Clarity section).
+// data-k numbers are the keyframe ids of the original export; the timeline below is keyed on them.
+import MiIcon from "./MiIcon.astro";
+
+const idle = "background:#ECEEFF;color:#5446FF";
+const green = "background:#E2F5E9;color:#15803D";
+const tick = "background:#DCFCE7;color:#15803D";
+const amber = "background:#FDEFD9;color:#B45309";
+const steps = [
+    { title: "Checked", k: 8, bar: 11, stats: [
+        { k: 9, color: "#4F46E5", icon: "spin", text: "Running the invoice checks", hide: true },
+        { k: 10, color: "#15803D", icon: "ok", text: "All 6 checks passed" },
+    ] },
+    { title: "Report read", k: 12, bar: 16, stats: [
+        { k: 13, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 14, color: "#4F46E5", icon: "spin", text: "Reading 22 pages", hide: true },
+        { k: 15, color: "#B45309", icon: "warn", text: "14 stores below 99.5%" },
+    ] },
+    { title: "Credit worked", k: 17, bar: 21, stats: [
+        { k: 18, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 19, color: "#4F46E5", icon: "spin", text: "Applying clause 7.3", hide: true },
+        { k: 20, color: "#15803D", icon: "ok", text: "$56,758 off the invoice" },
+    ] },
+    { title: "Vikram asked", k: 22, bar: 26, stats: [
+        { k: 23, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 24, color: "#4F46E5", icon: "spin", text: "Waiting for Vikram Shah", hide: true },
+        { k: 25, color: "#15803D", icon: "ok", text: "Hold it back" },
+    ] },
+    { title: "Credit note", k: 27, bar: 31, stats: [
+        { k: 28, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+        { k: 29, color: "#4F46E5", icon: "spin", text: "Waiting for Lantern", hide: true },
+        { k: 30, color: "#15803D", icon: "ok", text: "Net $2,581,722" },
+    ] },
+];
+
+// intro report rows: store, city, uptime, flag k (if below the SLA line)
+const report = [
+    ["Store 009", "Indore", "99.8%"],
+    ["Store 014", "Pune", "98.9%", 0],
+    ["Store 022", "Nashik", "99.7%"],
+    ["Store 031", "Kochi", "97.2%", 1],
+    ["Store 038", "Mysuru", "99.1%", 2],
+    ["Store 052", "Jaipur", "99.9%"],
+    ["Store 067", "Lucknow", "96.8%", 3],
+];
+// invoice checks: row k, pill k, area, check, detail
+const checks = [
+    [38, 32, "Vendor", "Vendor GSTIN active on the GST portal", ""],
+    [39, 33, "Tax", "Line GST rate matches the official rate", "18%"],
+    [40, 34, "Totals", "Taxable + GST = invoice total", ""],
+    [41, 35, "Duplicate", "Invoice number not seen before", ""],
+    [42, 36, "Amount", "Recurring amount close to the last invoice", "Unchanged"],
+    [43, 37, "Approval", "Approved under the DoA", "Vikram Shah"],
+];
+// stores: row k, highlight k, store, city, uptime, pill k, pill text
+const stores = [
+    [53, 52, "Store 014", "Pune", "98.9%", 47, "Below · 10% credit"],
+    [55, 54, "Store 031", "Kochi", "97.2%", 48, "Below · 25% credit"],
+    [57, 56, "Store 038", "Mysuru", "99.1%", 49, "Below · 10% credit"],
+    [59, 58, "Store 067", "Lucknow", "96.8%", 50, "Below · 25% credit"],
+];
+// the working: tile k, icon k, label, value, warn
+const working = [
+    [77, 76, "Invoice total", "$2,638,480"],
+    [79, 78, "Service credit", "$48,100", 1],
+    [81, 80, "GST on credit", "$8,658", 1],
+    [83, 82, "Net payable", "$2,581,722"],
+];
+---
+
+<div class="mi-frame pc-frame">
+    <div class="mi-vc">
+        <i class="mi-u"></i>
+
+        <!-- Intro: service report page, flagged stores, inbox toast -->
+        <div class="mi-scene mi-h" data-k="6">
+            <div class="mi-viewer">
+                <div class="mi-vhead"><span class="mi-pdf">PDF</span><span class="mi-vc-t mi-fname">Service report · p. 9</span></div>
+                <div class="mi-paper">
+                    <div class="mi-scan mi-h" data-k="5"></div>
+                    <div class="mi-vc-t pc-h">Lantern Network Services: October service report</div>
+                    <div class="mi-iv-mut">Page 9 of 22 · Uptime by store · SLA line 99.5%</div>
+                    <div class="pc-t">
+                        <div class="pc-tr pc-th"><span>Store</span><span>City</span><span>Uptime</span></div>
+                        {report.map(([store, city, up, flag]) => (
+                            <div class="pc-tr">
+                                <span>{store}</span><span>{city}</span>
+                                <span>{flag === undefined ? up : <span class="pc-mkw"><span class="dc-mk" data-k={flag}>{up}</span></span>}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <div class="pc-note"><span class="pc-dot"></span>Below the 99.5% SLA line <span class="dc-mtag mi-h" data-k="4">4 on this page</span></div>
+                </div>
+            </div>
+            <div class="mi-toast mi-h" data-k="7">
+                <span class="mi-tlogo"><MiIcon n="bell" s={21} w={2.2} c="#fff" /></span><span class="mi-vc-t mi-ttext">LNS/1046 approved</span><span class="mi-tmeta">· Vikram Shah</span>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="mi-scene mi-h" data-k="114">
+            <div class="mi-app">
+                <div class="mi-ahead">
+                    <div class="mi-aleft">
+                        <svg class="mi-clogo" viewBox="300 212 752 928" role="img" aria-label="Clarity AI">
+                            <path d="M880.997 227.625L625.217 910.656C621.722 919.988 628.621 929.938 638.586 929.938H774.62C780.579 929.938 785.91 926.237 787.994 920.655L1042.95 237.623C1046.44 228.294 1039.54 218.355 1029.58 218.355H894.365C888.412 218.355 883.084 222.05 880.997 227.625Z" fill="#482AD8"></path>
+                            <path d="M565.86 432.328L310.08 1115.36C306.585 1124.69 313.484 1134.64 323.449 1134.64H459.483C465.442 1134.64 470.774 1130.94 472.857 1125.36L727.818 442.326C731.3 432.997 724.402 423.059 714.444 423.059H579.229C573.276 423.059 567.948 426.753 565.86 432.328Z" fill="#332689"></path>
+                        </svg>
+                        <span class="mi-awork"><span class="mi-dot"></span>Working</span><span class="mi-adiv"></span><span class="mi-asec">Payment controls</span>
+                    </div>
+                    <div class="mi-hstats">
+                        <span class="mi-href"><MiIcon n="box" s={19} c="#5446FF" /><span>Lantern · October</span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">Stores below SLA</span><span class="mi-vc-t mi-hval"><span class="mi-swap">
+                            <span class="mi-st mi-h" data-k="110">0</span><span class="mi-st" data-k="111">14</span>
+                        </span></span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">Service credit</span><span class="mi-vc-t mi-hval"><span class="mi-swap">
+                            <span class="mi-st mi-h" data-k="112">$0</span><span class="mi-st" data-k="113">$56,758</span>
+                        </span></span></span>
+                    </div>
+                </div>
+
+                <div class="mi-abody">
+                    <div class="mi-cards">
+                        {steps.map((c) => (
+                            <div class="mi-card" data-k={c.k}>
+                                <div class="mi-crow"><div class="mi-vc-t mi-ctitle">{c.title}</div></div>
+                                <div class="mi-stack">
+                                    {c.stats.map((s) => (
+                                        <div class={`mi-stat mi-st${s.hide ? " mi-h" : ""}`} data-k={s.k} style={`color:${s.color}`}>
+                                            {s.icon === "spin" ? <span class="mi-spin"><MiIcon n="spin" s={21} /></span> : <MiIcon n={s.icon} s={21} />}
+                                            <span>{s.text}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="mi-cbar" data-k={c.bar}></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div class="mi-panels">
+                        <!-- 1 · Invoice checks -->
+                        <div class="mi-panel mi-st mi-h" data-k="105">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Invoice checks</div><div class="mi-chip">LNS/1046 · $2,638,480</div></div>
+                            <div class="mi-callout" style={green}><MiIcon n="ok" s={24} /><span>Every check passes. The agent keeps reading</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-tbl sm" style="--cols:calc(116*var(--u)) calc(118*var(--u)) 1fr calc(130*var(--u))">
+                                    <div class="mi-tr th"><span>Result</span><span>Area</span><span>Check</span><span>Detail</span></div>
+                                    {checks.map(([rk, pk, area, chk, det]) => (
+                                        <div class="mi-tr" data-k={rk}>
+                                            <span><span class="mi-pst"><span class="mi-spill mi-st" data-k={pk} style={green}>Passed</span></span></span><span>{area}</span><span>{chk}</span><span><span class="mi-dim">{det}</span></span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="mi-gap"></div>
+                                <div class="mi-row" data-k="45">
+                                    <span class="mi-ricon"><span class="mi-st mi-badge" data-k="44" style={idle}><MiIcon n="pen" s={18} w={2.2} /></span></span>
+                                    <span class="mi-rtext">Vikram attached the October service report</span><span class="mi-rval" data-k="46">22 pages</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2 · Service report -->
+                        <div class="mi-panel mi-st mi-h" data-k="106">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Service report</div><div class="mi-chip">Uptime by store</div></div>
+                            <div class="mi-callout" style={amber}><MiIcon n="warn" s={24} /><span>14 of 86 stores were below 99.5% uptime in October</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-tbl sm" style="--cols:calc(150*var(--u)) 1fr calc(120*var(--u)) calc(200*var(--u))">
+                                    <div class="mi-tr th"><span>Store</span><span>City</span><span class="mi-r">Uptime</span><span>vs 99.5% SLA</span></div>
+                                    {stores.map(([rk, hk, store, city, up, pk, pill]) => (
+                                        <div class="mi-tr" data-k={rk}>
+                                            <span class="mi-trhl" data-k={hk} style="background:#FDF3E3"></span>
+                                            <span>{store}</span><span>{city}</span><span class="mi-r"><b>{up}</b></span>
+                                            <span><span class="mi-pst"><span class="mi-spill mi-st" data-k={pk} style={amber}>{pill}</span></span></span>
+                                        </div>
+                                    ))}
+                                    <div class="mi-tr" data-k="60">
+                                        <span>Store 009</span><span>Indore</span><span class="mi-r">99.8%</span>
+                                        <span><span class="mi-pst"><span class="mi-spill mi-st" data-k="51" style={green}>Met</span></span></span>
+                                    </div>
+                                </div>
+                                <div class="mi-gap"></div>
+                                <div class="mi-row" data-k="63">
+                                    <span class="mi-ricon">
+                                        <span class="mi-st mi-h" data-k="61" style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>
+                                        <span class="mi-st mi-badge" data-k="62" style={tick}><MiIcon n="tick" s={18} w={3} /></span>
+                                    </span>
+                                    <span class="mi-rtext">Found uptime for each of the 86 stores</span><span class="mi-rval" data-k="64">86</span>
+                                </div>
+                                <div class="mi-row" data-k="67">
+                                    <span class="mi-conn"></span>
+                                    <span class="mi-ricon">
+                                        <span class="mi-st mi-h" data-k="65" style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>
+                                        <span class="mi-st mi-badge" data-k="66" style="background:#FFEDD5;color:#EA580C"><MiIcon n="warn" s={18} w={2.3} /></span>
+                                    </span>
+                                    <span class="mi-rtext">Stores below the line</span><span class="mi-rval" data-k="68" style="color:#B45309">14 of 86</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3 · Clause 7.3 -->
+                        <div class="mi-panel mi-st mi-h" data-k="107">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Clause 7.3</div><div class="mi-chip">Lantern services agreement</div></div>
+                            <div class="mi-callout" style={amber}><MiIcon n="warn" s={24} /><span>$56,758 of credit. Not on the invoice, not in the approval</span></div>
+                            <div class="mi-plist">
+                                <div class="pc-clause" data-k="69"><span class="pc-cln">7.3</span><span>Where uptime at a store is below 99.5%, Supplier shall credit 10% of that store's monthly fee. Below 98.0%, the credit is 25%.</span></div>
+                                <div class="mi-tbl sm" style="--cols:1fr calc(90*var(--u)) calc(150*var(--u)) calc(130*var(--u))">
+                                    <div class="mi-tr th"><span>Uptime</span><span class="mi-r">Stores</span><span class="mi-r">Credit per store</span><span class="mi-r">Credit</span></div>
+                                    <div class="mi-tr" data-k="70"><span>98.0% to 99.5%: 10% of the fee</span><span class="mi-r">11</span><span class="mi-r">$2,600</span><span class="mi-r">$28,600</span></div>
+                                    <div class="mi-tr" data-k="71"><span>Below 98.0%: 25% of the fee</span><span class="mi-r">3</span><span class="mi-r">$6,500</span><span class="mi-r">$19,500</span></div>
+                                    <div class="mi-tr" data-k="72"><span><b>Service credit, before GST</b></span><span class="mi-r"><b>14</b></span><span class="mi-r"></span><span class="mi-r"><b>$48,100</b></span></div>
+                                    <div class="mi-tr" data-k="73"><span>GST at 18%</span><span class="mi-r"></span><span class="mi-r"></span><span class="mi-r">$8,658</span></div>
+                                    <div class="mi-tr" data-k="75">
+                                        <span class="mi-trhl" data-k="74" style="background:#E9F7EE"></span>
+                                        <span><b>Reduction in the invoice</b></span><span class="mi-r"></span><span class="mi-r"></span><span class="mi-r"><b style="color:#15803D">$56,758</b></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4 · Hold back the credit? -->
+                        <div class="mi-panel mi-st mi-h" data-k="108">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Hold back the credit?</div><div class="mi-chip">Vikram Shah · Approver</div></div>
+                            <div class="mi-callout" style={amber}><MiIcon n="user" s={24} /><span>The approver missed it. The agent takes the working back to him</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-flbl" data-k="84">THE WORKING</div>
+                                <div class="mi-ftiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+                                    {working.map(([tk, ik, label, value, warn]) => (
+                                        <div class={`mi-ftile${warn ? " dc-warn" : ""}`} data-k={tk}>
+                                            <div class="mi-fl"><span>{label}</span><span class="mi-fic" data-k={ik} style={warn ? "color:#D97706" : undefined}><MiIcon n={warn ? "warn" : "ok"} s={18} /></span></div>
+                                            <div class="mi-vc-t mi-fv">{value}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="dup-appr" data-k="87" style="border-color:#16A34A">
+                                    <div class="dup-atop">
+                                        <span class="dup-av mi-vc-t" style="background:#E6F0FF;color:#1D4ED8">VS</span>
+                                        <div>
+                                            <div class="dup-alab">NEEDS VIKRAM SHAH · APPROVER</div>
+                                            <div class="mi-vc-t dup-aq">Hold back $48,100 of service credit on LNS/1046?</div>
+                                        </div>
+                                    </div>
+                                    <div class="dup-abtns">
+                                        <div class="mi-st mi-h" data-k="88" style="display:grid;grid-template-columns:1fr 1fr;gap:calc(12*var(--u))">
+                                            <span class="dup-abtn dark" data-k="85">Hold it back</span><span class="dup-abtn">Pay in full</span>
+                                        </div>
+                                        <div class="mi-st dup-aok" data-k="89"><MiIcon n="tick" s={20} w={2.6} /><span>Vikram Shah: hold it back</span></div>
+                                    </div>
+                                    <span class="dup-cur mi-h" data-k="86" style="left:22%"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:calc(34*var(--u));height:calc(34*var(--u));display:block"><path d="M4 2v18l4.6-4.4 3.2 6.8 2.6-1.2-3.1-6.7h6.2z" style="fill:#05022A;stroke:#fff;stroke-width:1.5;stroke-linejoin:round"></path></svg></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5 · Credit note -->
+                        <div class="mi-panel mi-st" data-k="109">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Credit note</div><div class="mi-chip">billing@lantern.example</div></div>
+                            <div class="mi-callout" style={green}><MiIcon n="mail" s={24} /><span>The credit note arrives, and the payment is right</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-mail" data-k="91">
+                                    <div class="mi-mtop">
+                                        <span class="mi-mto"><MiIcon n="mail" s={22} c="#5446FF" /><span>To billing@lantern.example</span></span>
+                                        <span class="mi-mstate">
+                                            <span class="mi-st mi-h" data-k="92">Draft</span>
+                                            <span class="mi-st mi-h" data-k="93" style="display:flex;align-items:center;gap:calc(6*var(--u))"><span class="mi-spin"><MiIcon n="spin" s={16} /></span>Sending</span>
+                                            <span class="mi-st" data-k="94">Sent 11:20</span>
+                                        </span>
+                                    </div>
+                                    <div class="mi-vc-t mi-msub">LNS/1046: service credit under clause 7.3</div>
+                                    <div class="mi-mline" data-k="90">14 stores were below 99.5% in October. Clause 7.3 gives $48,100 plus GST. Please send a credit note.</div>
+                                </div>
+                                <div class="mi-reply" data-k="96">
+                                    <div class="mi-rtop">
+                                        <span class="mi-mto"><MiIcon n="reply" s={22} c="#5446FF" /><span><b>RE:</b> LNS/1046: service credit</span></span>
+                                        <span class="mi-mstate">From Lantern Network Services</span>
+                                    </div>
+                                    <div class="mi-rbody">Credit note attached.</div>
+                                    <div class="mi-att" data-k="95"><span class="mi-pdf">PDF</span><span>LNS-CN-212</span></div>
+                                </div>
+                                <div class="mi-row" data-k="99">
+                                    <span class="mi-ricon">
+                                        <span class="mi-st mi-h" data-k="97" style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>
+                                        <span class="mi-st mi-badge" data-k="98" style={tick}><MiIcon n="tick" s={18} w={3} /></span>
+                                    </span>
+                                    <span class="mi-rtext">Matched the credit note to the working</span><span class="mi-rval" data-k="100">$56,758</span>
+                                </div>
+                                <div class="mi-row" data-k="103">
+                                    <span class="mi-conn"></span>
+                                    <span class="mi-ricon">
+                                        <span class="mi-st mi-h" data-k="101" style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>
+                                        <span class="mi-st mi-badge" data-k="102" style={tick}><MiIcon n="tick" s={18} w={3} /></span>
+                                    </span>
+                                    <span class="mi-rtext">Net payable on LNS/1046</span><span class="mi-rval" data-k="104" style="color:#15803D">$2,581,722</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style is:global>
+    .pc-h{font-size:calc(22*var(--u));font-weight:600;margin-bottom:calc(4*var(--u))}
+    .pc-t{margin-top:calc(18*var(--u));border:1px solid #D9DCE5;border-radius:calc(8*var(--u));overflow:hidden;font-size:calc(17*var(--u))}
+    .pc-tr{display:grid;grid-template-columns:1fr 1fr calc(130*var(--u));height:calc(40*var(--u));align-items:center;padding:0 calc(16*var(--u));border-top:1px solid #ECEDF2;font-variant-numeric:tabular-nums}
+    .pc-tr>span:last-child{text-align:right}
+    .pc-th{border-top:0;background:#F3F4F7;font-weight:600;color:#3F4456;font-size:calc(15*var(--u))}
+    .pc-mkw{display:inline-block}
+    .pc-note{margin-top:calc(14*var(--u));display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(15.5*var(--u));color:#6B7280}
+    .pc-dot{width:calc(12*var(--u));height:calc(12*var(--u));border-radius:calc(3*var(--u));box-shadow:0 0 0 calc(2*var(--u)) rgba(220,38,38,.75);background:rgba(220,38,38,.1)}
+    .pc-clause{display:flex;gap:calc(14*var(--u));align-items:flex-start;margin:calc(2*var(--u)) 0 calc(12*var(--u));padding:calc(12*var(--u)) calc(16*var(--u));border-radius:calc(12*var(--u));background:#FFF8E1;border:1px solid #F5E2A8;font-size:calc(17.5*var(--u));line-height:1.4;color:#3F3A20}
+    .pc-cln{flex:none;font-weight:700;color:#92400E}
+    @media (max-width:767px){
+        .pc-frame .mi-plist:has(.dup-appr)>.mi-ftiles,.pc-frame .mi-plist:has(.dup-appr)>.mi-flbl{display:none!important}
+        .pc-frame .pc-clause{display:none}
+    }
+</style>
+
+<script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+    if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    document.querySelectorAll(".pc-frame").forEach((root) => {
+        const q = (s) => root.querySelector(s);
+        const qa = (s) => [...root.querySelectorAll(s)];
+        let ctx, anims = [], vis = false;
+
+        const build = () => {
+            const u = q(".mi-u").getBoundingClientRect().width; // 1 design px
+            const prev = anims[0] ? anims[0].progress() : 0;
+            ctx && ctx.revert();
+            ctx = gsap.context(() => {
+                // 26s loop; every time below is the original keyframe % x 26s.
+                const P = (p) => p * 0.26;
+                const E = "power4.out";
+                const el = (x) => (typeof x === "number" ? q(`[data-k="${x}"]`) : x);
+                const tl = gsap.timeline({ repeat: -1, paused: !vis });
+
+                const set = (x, v, p = 0) => tl.set(el(x), v, P(p));
+                const to = (x, p, d, v, ease = "none") => tl.to(el(x), { ...v, duration: P(d), ease }, P(p));
+                const from = (x, p, d, f, v, ease = "none") => tl.fromTo(el(x), f, { ...v, duration: P(d), ease }, P(p));
+                const rise = (x, p, dy, d = 1.111) => from(x, p, d, { opacity: 0, y: dy * u }, { opacity: 1, y: 0 }, E);
+                const fade = (x, p, d = 0.926) => from(x, p, d, { opacity: 0 }, { opacity: 1 }, E);
+                const out = (x, p, d = 0.741) => to(x, p, d, { opacity: 0 });
+                const pop = (x, p) => {
+                    from(x, p, 0.63, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.15 });
+                    to(x, p + 0.63, 0.481, { scale: 1 });
+                };
+                const panel = (x, p, q2) => {
+                    from(x, p, 1.296, { opacity: 0, y: 8 * u }, { opacity: 1, y: 0 }, E);
+                    q2 && out(x, q2, 1.111);
+                };
+                // row rises, then its badge pops and value fades in
+                const step = (r, badge, val, p) => {
+                    rise(r, p, 10, 1.296);
+                    pop(badge, p + 0.37);
+                    fade(val, p + 0.37);
+                };
+                // same, with a spinner that resolves into the badge
+                const check = (r, spin, badge, val, p) => {
+                    rise(r, p, 10, 1.296);
+                    set(spin, { opacity: 1 }, p);
+                    out(spin, p + 1.667, 0.185);
+                    pop(badge, p + 1.667);
+                    fade(val, p + 1.667);
+                };
+                // tile rises, its icon pops 1.296 later
+                const tile = (t, i, p) => {
+                    rise(t, p - 1.296, 8, 1.296);
+                    pop(i, p);
+                };
+                const flag = { backgroundColor: "rgba(220,38,38,0)", boxShadow: "0 0 0 0 rgba(220,38,38,0)" };
+                const flagOn = { backgroundColor: "rgba(220,38,38,.1)", boxShadow: `0 0 0 ${2 * u}px rgba(220,38,38,.75)` };
+
+                // intro: service report, flagged stores, inbox toast
+                rise(6, 0, 16, 2.037);
+                to(6, 12.963, 1.852, { opacity: 0, scale: 0.96 });
+                from(5, 5.185, 0.556, { opacity: 0, top: "-12%" }, { opacity: 1, top: "-10%" });
+                to(5, 5.741, 5, { top: "100%" });
+                out(5, 10.741, 0.555);
+                [[0, 7.111], [2, 9], [1, 8.37], [3, 10.259]].forEach(([k, p]) => from(k, p, 0.926, flag, flagOn));
+                pop(4, 10.926);
+                from(7, 3.333, 1.667, { opacity: 0, x: 40 * u }, { opacity: 1, x: 0 }, E);
+
+                // dashboard in / out
+                from(114, 14.074, 2.222, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1 }, E);
+                out(114, 97.037, 2.222);
+
+                // header: stores below SLA 0 -> 14, service credit $0 -> $56,758
+                [[110, 111, 41.963, 42.407], [112, 113, 54.741, 55.185]].forEach(([a, b, pa, pb]) => {
+                    set(a, { opacity: 1, y: 0 });
+                    to(a, pa, 0.444, { opacity: 0, y: -10 * u });
+                    from(b, pb, 1.111, { opacity: 0, y: 12 * u }, { opacity: 1, y: 0 }, E);
+                });
+
+                // stage cards: highlight, status swaps, progress bars
+                const hi = {
+                    backgroundColor: "#F3F4FF",
+                    borderColor: "#A5ABFF",
+                    boxShadow: `0 ${8 * u}px ${22 * u}px ${-14 * u}px rgba(84,70,255,.55)`,
+                };
+                const lo = { backgroundColor: "#fff", borderColor: "#E9EAF0", boxShadow: "0 0 0 0 rgba(84,70,255,0)" };
+                set(8, hi);
+                to(8, 30.556, 1.111, lo);
+                [[12, 30.556, 45.37], [17, 45.37, 60.926], [22, 60.926, 75.741], [27, 75.741, 90.556]].forEach(([k, a, b]) => {
+                    set(k, lo);
+                    to(k, a, 1.111, hi);
+                    to(k, b, 1.111, lo);
+                });
+                set(9, { opacity: 1 });
+                out(9, 30.37);
+                fade(10, 31.111);
+                // waiting, running, done: [w, s, d, waiting out, running in, running out, done in]
+                [
+                    [13, 14, 15, 30.37, 31.111, 45.185, 45.926],
+                    [18, 19, 20, 45.185, 45.926, 60.741, 61.481],
+                    [23, 24, 25, 60.741, 61.481, 75.556, 76.296],
+                    [28, 29, 30, 75.556, 76.296, 90.37, 91.111],
+                ].forEach(([w, s, d, wo, si, so, di]) => {
+                    set(w, { opacity: 1 });
+                    out(w, wo);
+                    fade(s, si);
+                    out(s, so);
+                    fade(d, di);
+                });
+                [[11, 16.296, 30.37], [16, 31.111, 45.185], [21, 45.926, 60.741], [26, 61.481, 75.556], [31, 76.296, 90.37]].forEach(([k, a, b]) => {
+                    set(k, { opacity: 0, scaleX: 0 });
+                    set(k, { opacity: 1 }, a);
+                    to(k, a, b - a, { scaleX: 1 });
+                    out(k, b);
+                });
+
+                // panel 1: invoice checks
+                set(105, { opacity: 1 });
+                out(105, 30, 1.111);
+                [38, 39, 40, 41, 42, 43].forEach((k, i) => rise(k, 18.148 + i * 0.815, 6));
+                [32, 33, 34, 35, 36, 37].forEach((k, i) => fade(k, 19.259 + i * 1.111));
+                step(45, 44, 46, 26.852);
+
+                // panel 2: service report
+                panel(106, 31.111, 44.815);
+                [[53, 52, 47, 32.778, 34.074, 33.889], [55, 54, 48, 33.815, 35.111, 34.926], [57, 56, 49, 34.852, 36.148, 35.963], [59, 58, 50, 35.889, 37.185, 37]]
+                    .forEach(([r, h, p, ra, ha, pa]) => {
+                        rise(r, ra, 6);
+                        fade(h, ha, 1.111);
+                        fade(p, pa);
+                    });
+                rise(60, 36.926, 6);
+                fade(51, 38.037);
+                check(63, 61, 62, 64, 38.889);
+                check(67, 65, 66, 68, 41.481);
+
+                // panel 3: clause 7.3
+                panel(107, 45.926, 60.37);
+                rise(69, 47.222, 8, 1.297);
+                [70, 71, 72, 73, 75].forEach((k, i) => rise(k, 49.63 + i * 1.111, 6));
+                fade(74, 55.185, 1.111);
+
+                // panel 4: hold back, approver click
+                panel(108, 61.481, 75.185);
+                fade(84, 62.407, 1.297);
+                [[77, 76, 64.074], [79, 78, 64.741], [81, 80, 65.407], [83, 82, 66.074]].forEach((k) => tile(...k));
+                rise(87, 66.296, 16, 1.297);
+                tl.fromTo(el(87), { borderColor: "#E3E5EC" }, { borderColor: "#16A34A", duration: P(0.926), ease: "none" }, P(72.407));
+                set(88, { opacity: 1 });
+                out(88, 71.852);
+                to(85, 71.296, 0.371, { scale: 0.96 });
+                to(85, 71.667, 0.555, { scale: 1 });
+                fade(89, 72.593);
+                set(86, { opacity: 0, x: -170 * u, y: 70 * u });
+                to(86, 68.519, 0.37, { opacity: 1 });
+                to(86, 68.889, 2.222, { x: 0, y: 0 }, "power3.out");
+                to(86, 71.111, 0.37, { scale: 0.86 });
+                to(86, 71.481, 0.556, { scale: 1 });
+                out(86, 74.815, 1.111);
+
+                // panel 5: credit note
+                panel(109, 76.296);
+                rise(91, 77.222, 16, 1.297);
+                from(92, 77.222, 0.741, { opacity: 0 }, { opacity: 1 });
+                out(92, 80, 0.556);
+                from(93, 80.556, 0.555, { opacity: 0 }, { opacity: 1 });
+                out(93, 82.037, 0.556);
+                fade(94, 82.778);
+                rise(90, 78.889, 6, 1.296);
+                rise(96, 83.148, 16, 1.296);
+                rise(95, 84.63, 6, 1.296);
+                check(99, 97, 98, 100, 86.296);
+                check(103, 101, 102, 104, 88.333);
+
+                tl.set({}, {}, 26); // keep the loop at exactly 26s
+
+                anims = [
+                    tl,
+                    gsap.to(qa(".mi-spin"), { rotation: 360, duration: 0.8, ease: "none", repeat: -1, paused: !vis }),
+                    gsap.fromTo(
+                        q(".mi-dot"),
+                        { boxShadow: "0 0 0 0 rgba(22,163,74,.5)" },
+                        { boxShadow: `0 0 0 ${9 * u}px rgba(22,163,74,0)`, duration: 1.8, ease: "power1.out", repeat: -1, paused: !vis },
+                    ),
+                ];
+            }, root);
+            anims[0].progress(prev);
+        };
+
+        build();
+
+        // only run while on screen
+        new IntersectionObserver(([e]) => {
+            vis = e.isIntersecting;
+            anims.forEach((a) => a.paused(!vis));
+        }).observe(root);
+
+        // rebuild when the card changes size (px offsets and shadows are in design units)
+        let w = root.offsetWidth;
+        new ResizeObserver(() => {
+            if (Math.abs(root.offsetWidth - w) > 1) {
+                w = root.offsetWidth;
+                build();
+            }
+        }).observe(root);
+    });
+});
+</script>

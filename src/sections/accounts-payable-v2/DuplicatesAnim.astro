@@ -1,0 +1,520 @@
+---
+// Duplicates illustration (desktop + mobile card). No props.
+// Reuses the .mi-* CSS, MiIcon and the .dc-* compare/highlight classes (all ship in the Clarity section);
+// only the approval card (.dup-*) is new here.
+// data-k numbers are the keyframe ids of the original export; the timeline below is keyed on them.
+import MiIcon from "./MiIcon.astro";
+
+const idle = "background:#ECEEFF;color:#5446FF";
+const steps = [
+    {
+        title: "Compared", k: 5, bar: 8,
+        stats: [
+            { k: 6, color: "#4F46E5", icon: "spin", text: "Checking past invoices", hide: true },
+            { k: 7, color: "#B45309", icon: "warn", text: "1 duplicate, 1 bank change" },
+        ],
+    },
+    {
+        title: "Duplicate", k: 9, bar: 13,
+        stats: [
+            { k: 10, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+            { k: 11, color: "#4F46E5", icon: "spin", text: "Matching SP/88213", hide: true },
+            { k: 12, color: "#15803D", icon: "ok", text: "Stopped, travel desk told" },
+        ],
+    },
+    {
+        title: "Bank change", k: 14, bar: 18,
+        stats: [
+            { k: 15, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+            { k: 16, color: "#4F46E5", icon: "spin", text: "Checking MCH-7790", hide: true },
+            { k: 17, color: "#B45309", icon: "warn", text: "Payment on hold" },
+        ],
+    },
+    {
+        title: "Owner asked", k: 19, bar: 23,
+        stats: [
+            { k: 20, color: "#9CA3AF", icon: "clock", text: "Waiting", hide: true },
+            { k: 21, color: "#4F46E5", icon: "spin", text: "Waiting for Nisha Pillai", hide: true },
+            { k: 22, color: "#15803D", icon: "ok", text: "Hold kept until confirmed" },
+        ],
+    },
+];
+
+// process rows: r row, s spinner (optional), b badge, v value
+const rows = [
+    [
+        { r: 32, s: 30, b: 31, v: 33, t: "Read 2 new invoices", val: "2", icon: "tick", st: "background:#DCFCE7;color:#15803D", w: 3 },
+        { r: 36, s: 34, b: 35, v: 37, t: "Compared with 14 months of past invoices", val: "1 match", icon: "hist", st: idle, w: 2.2, vc: "#B91C1C" },
+        { r: 40, s: 38, b: 39, v: 41, t: "Compared bank details with the vendor master", val: "1 change", icon: "db", st: idle, w: 2.1, vc: "#B45309" },
+    ],
+    [
+        { r: 47, s: 45, b: 46, v: 48, t: "Stopped SP/88213. Nothing goes for approval", val: "Stopped", icon: "ban", st: "background:#FEE2E2;color:#B91C1C", w: 2.3, vc: "#B91C1C" },
+        { r: 50, b: 49, v: 51, t: "Told the travel desk it was already booked", val: "10:07", icon: "send", st: idle, w: 2.1 },
+        { r: 53, b: 52, v: 54, t: "Linked it to SP-88213 in the history", val: "Logged", icon: "link", st: idle, w: 2.2 },
+    ],
+    [
+        { r: 60, s: 58, b: 59, v: 61, t: "Account holder on the new account", val: "Not confirmed", icon: "warn", st: "background:#FFEDD5;color:#EA580C", w: 2.3, vc: "#B45309" },
+        { r: 64, s: 62, b: 63, v: 65, t: "Set a payment hold on MCH-7790", val: "$236,000", icon: "lock", st: "background:#FFEDD5;color:#EA580C", w: 2.3 },
+        { r: 67, b: 66, v: 68, t: "Flagged it for the vendor master owner", val: "Nisha Pillai", icon: "user", st: idle, w: 2.2 },
+    ],
+];
+const invoices = [
+    ["SP/88213", "Sunpath Travel", "$67,210", "Travel desk", "Duplicate", "background:#FCE4E4;color:#C81E1E", 27, 24, 26, "#FDECEC"],
+    ["MCH-7790", "Monsoon Cloud Hosting", "$236,000", "AP inbox", "Bank changed", "background:#FDEFD9;color:#B45309", 29, 25, 28, "#FDF3E3"],
+];
+---
+
+<div class="mi-frame dup-frame">
+    <div class="mi-vc">
+        <i class="mi-u"></i>
+
+        <!-- Intro: invoice PDF + inbox toast -->
+        <div class="mi-scene mi-h" data-k="3">
+            <div class="mi-viewer">
+                <div class="mi-vhead"><span class="mi-pdf">PDF</span><span class="mi-vc-t mi-fname">SP-88213.pdf</span></div>
+                <div class="mi-paper">
+                    <div class="mi-scan" data-k="2"></div>
+                    <div class="mi-iv-top">
+                        <div>
+                            <div class="mi-vc-t mi-iv-co">Sunpath Travel</div>
+                            <div class="mi-iv-mut">Connaught Place, New Delhi 110001</div>
+                            <div class="mi-iv-mut">GSTIN 07EEEEE5555E1Z6</div>
+                        </div>
+                        <div class="mi-iv-right">
+                            <div class="mi-iv-title">TAX INVOICE</div>
+                            <div class="mi-iv-badge"><MiIcon n="send" s={17} /><span>TRAVEL DESK</span></div>
+                        </div>
+                    </div>
+                    <div class="mi-iv-rule"></div>
+                    <div class="mi-iv-mid">
+                        <div>
+                            <div class="mi-iv-lbl">BILL TO</div>
+                            <div class="mi-iv-to">Neelgiri Home Goods Pvt Ltd</div>
+                            <div class="mi-iv-mut">GSTIN 29AAAAA0000A1Z5</div>
+                        </div>
+                        <div class="mi-iv-meta">
+                            <span>Invoice no.</span><b><span class="dc-mk" data-k="0">SP/88213</span></b><span>Issued</span><b>10 Oct 2026</b><span>Due</span><b>09 Nov 2026</b><span>Booking</span><b>TD-4471</b>
+                        </div>
+                    </div>
+                    <div class="mi-iv-table">
+                        <div class="mi-iv-th"><span>Description</span><span>Qty</span><span>Amount</span></div>
+                        <div class="mi-iv-tr"><span>Air travel · Delhi to Singapore · 4 people</span><span>1</span><span>$48,600.00</span></div>
+                        <div class="mi-iv-tr"><span>Hotel · 3 nights · 4 rooms</span><span>1</span><span>$8,357.63</span></div>
+                    </div>
+                    <div class="mi-iv-foot">
+                        <div class="mi-iv-qr">
+                            <div>
+                                <div class="mi-iv-lbl">PAYMENT</div>
+                                <div class="mi-iv-cid">Axis Bank ••2209</div>
+                                <div class="mi-iv-small">Net 30 · bank transfer</div>
+                            </div>
+                        </div>
+                        <div class="mi-iv-tot">
+                            <span>Subtotal</span><span>$56,957.63</span><span>GST 18%</span><span>$10,252.37</span><span class="mi-iv-sep"></span><b class="mi-vc-t">Total due</b><b class="mi-vc-t">$67,210.00</b>
+                        </div>
+                    </div>
+                    <span class="mi-stampw" style="left:calc(50*var(--u));top:calc(372*var(--u))"><span class="mi-stamp" data-k="1">ALREADY BOOKED</span></span>
+                </div>
+            </div>
+            <div class="mi-toast" data-k="4">
+                <span class="mi-tlogo"><MiIcon n="bell" s={21} w={2.2} c="#fff" /></span><span class="mi-vc-t mi-ttext">2 new invoices in the AP inbox</span><span class="mi-tmeta">· 10:05</span>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="mi-scene mi-h" data-k="88">
+            <div class="mi-app">
+                <div class="mi-ahead">
+                    <div class="mi-aleft">
+                        <svg class="mi-clogo" viewBox="300 212 752 928" role="img" aria-label="Clarity AI">
+                            <path d="M880.997 227.625L625.217 910.656C621.722 919.988 628.621 929.938 638.586 929.938H774.62C780.579 929.938 785.91 926.237 787.994 920.655L1042.95 237.623C1046.44 228.294 1039.54 218.355 1029.58 218.355H894.365C888.412 218.355 883.084 222.05 880.997 227.625Z" fill="#482AD8"></path>
+                            <path d="M565.86 432.328L310.08 1115.36C306.585 1124.69 313.484 1134.64 323.449 1134.64H459.483C465.442 1134.64 470.774 1130.94 472.857 1125.36L727.818 442.326C731.3 432.997 724.402 423.059 714.444 423.059H579.229C573.276 423.059 567.948 426.753 565.86 432.328Z" fill="#332689"></path>
+                        </svg>
+                        <span class="mi-awork"><span class="mi-dot"></span>Working</span><span class="mi-adiv"></span><span class="mi-asec">Duplicates</span>
+                    </div>
+                    <div class="mi-hstats">
+                        <span class="mi-href"><MiIcon n="inbox" s={19} c="#5446FF" /><span>2 new invoices</span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">Duplicates stopped</span><span class="mi-vc-t mi-hval"><span class="mi-swap"><span class="mi-st mi-h" data-k="84">0</span><span class="mi-st" data-k="85">1</span></span></span></span>
+                        <span class="mi-hsep"></span>
+                        <span class="mi-hstat"><span class="mi-hlbl">Payments held</span><span class="mi-vc-t mi-hval"><span class="mi-swap"><span class="mi-st mi-h" data-k="86">0</span><span class="mi-st" data-k="87">1</span></span></span></span>
+                    </div>
+                </div>
+
+                <div class="mi-abody">
+                    <div class="mi-cards">
+                        {steps.map((c) => (
+                            <div class="mi-card" data-k={c.k}>
+                                <div class="mi-crow"><div class="mi-vc-t mi-ctitle">{c.title}</div></div>
+                                <div class="mi-stack">
+                                    {c.stats.map((s) => (
+                                        <div class={`mi-stat mi-st${s.hide ? " mi-h" : ""}`} data-k={s.k} style={`color:${s.color}`}>
+                                            {s.icon === "spin" ? (
+                                                <span class="mi-spin"><MiIcon n="spin" s={21} /></span>
+                                            ) : (
+                                                <MiIcon n={s.icon} s={21} />
+                                            )}
+                                            <span>{s.text}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="mi-cbar" data-k={c.bar}></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div class="mi-panels">
+                        <!-- 1 · New invoices -->
+                        <div class="mi-panel mi-st mi-h" data-k="80">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">New invoices</div><div class="mi-chip">Past invoices · Vendor master</div></div>
+                            <div class="mi-callout" style="background:#ECEEFF;color:#4F46E5"><MiIcon n="db" s={24} /><span>Compared with past invoices and the vendor master</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-tbl mi-sm" style="--cols:calc(136*var(--u)) 1fr calc(118*var(--u)) calc(128*var(--u)) calc(160*var(--u))">
+                                    <div class="mi-tr th"><span>Invoice</span><span>Vendor</span><span class="mi-r">Total</span><span>Came from</span><span>Result</span></div>
+                                    {invoices.map(([no, vendor, total, from, status, style, rowK, pillK, hlK, hl]) => (
+                                        <div class="mi-tr" data-k={rowK}>
+                                            <span class="mi-trhl" data-k={hlK} style={`background:${hl}`}></span>
+                                            <span><span class="mi-mono">{no}</span></span><span>{vendor}</span><span class="mi-r">{total}</span><span>{from}</span>
+                                            <span><span class="mi-pst"><span class="mi-spill mi-st" data-k={pillK} style={style}>{status}</span></span></span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div class="mi-gap"></div>
+                                {rows[0].map((x, i) => (
+                                    <div class="mi-row" data-k={x.r}>
+                                        {i > 0 && <span class="mi-conn"></span>}
+                                        <span class="mi-ricon">
+                                            {x.s && <span class="mi-st mi-h" data-k={x.s} style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>}
+                                            <span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span>
+                                        </span>
+                                        <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v} style={x.vc && `color:${x.vc}`}>{x.val}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <!-- 2 · Already booked -->
+                        <div class="mi-panel mi-st mi-h" data-k="81">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Already booked</div><div class="mi-chip">SP/88213</div></div>
+                            <div class="mi-callout" style="background:#FCE4E4;color:#C81E1E"><MiIcon n="docx" s={24} /><span>Same vendor, amount and financial year as SP-88213</span></div>
+                            <div class="mi-plist">
+                                <div class="dc-cmp">
+                                    <div class="dc-cbox" data-k="42" style="border-color:#FECACA;background:#FFF7F7">
+                                        <div class="dc-cl"><MiIcon n="send" s={18} /><span>This invoice · travel desk</span></div>
+                                        <div class="mi-vc-t dc-cv">SP/88213</div>
+                                        <div class="dc-cs">Sunpath Travel · $67,210 · FY26-27</div>
+                                    </div>
+                                    <div class="dc-csign" data-k="43" style="background:#DC2626">=</div>
+                                    <div class="dc-cbox" data-k="44">
+                                        <div class="dc-cl"><MiIcon n="hist" s={18} /><span>Already booked · AP inbox</span></div>
+                                        <div class="mi-vc-t dc-cv">SP-88213</div>
+                                        <div class="dc-cs">Sunpath Travel · $67,210 · 12 Oct</div>
+                                    </div>
+                                </div>
+                                <div class="mi-gap"></div>
+                                {rows[1].map((x, i) => (
+                                    <div class="mi-row" data-k={x.r}>
+                                        {i > 0 && <span class="mi-conn"></span>}
+                                        <span class="mi-ricon">
+                                            {x.s && <span class="mi-st mi-h" data-k={x.s} style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>}
+                                            <span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span>
+                                        </span>
+                                        <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v} style={x.vc && `color:${x.vc}`}>{x.val}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <!-- 3 · Bank account changed -->
+                        <div class="mi-panel mi-st mi-h" data-k="82">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Bank account changed</div><div class="mi-chip">MCH-7790 · Monsoon</div></div>
+                            <div class="mi-callout" style="background:#FDEFD9;color:#B45309"><MiIcon n="bank" s={24} /><span>The bank account differs from the vendor master</span></div>
+                            <div class="mi-plist">
+                                <div class="dc-cmp">
+                                    <div class="dc-cbox" data-k="55" style="border-color:#FECACA;background:#FFF7F7">
+                                        <div class="dc-cl"><MiIcon n="doc" s={18} /><span>On invoice MCH-7790</span></div>
+                                        <div class="mi-vc-t dc-cv">ICICI ••5678</div>
+                                        <div class="dc-cs">A/c 000000005678</div>
+                                    </div>
+                                    <div class="dc-csign" data-k="56" style="background:#DC2626">≠</div>
+                                    <div class="dc-cbox" data-k="57">
+                                        <div class="dc-cl"><MiIcon n="db" s={18} /><span>In the vendor master</span></div>
+                                        <div class="mi-vc-t dc-cv">HDFC ••1111</div>
+                                        <div class="dc-cs">A/c 000000001111</div>
+                                    </div>
+                                </div>
+                                <div class="mi-gap"></div>
+                                {rows[2].map((x, i) => (
+                                    <div class="mi-row" data-k={x.r}>
+                                        {i > 0 && <span class="mi-conn"></span>}
+                                        <span class="mi-ricon">
+                                            {x.s && <span class="mi-st mi-h" data-k={x.s} style="display:grid;place-items:center;color:#9CA3AF"><span class="mi-spin"><MiIcon n="spin" s={22} /></span></span>}
+                                            <span class="mi-st mi-badge" data-k={x.b} style={x.st}><MiIcon n={x.icon} s={18} w={x.w} /></span>
+                                        </span>
+                                        <span class="mi-rtext">{x.t}</span><span class="mi-rval" data-k={x.v} style={x.vc && `color:${x.vc}`}>{x.val}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <!-- 4 · Vendor master owner -->
+                        <div class="mi-panel mi-st" data-k="83">
+                            <div class="mi-phead"><div class="mi-vc-t mi-ptitle">Vendor master owner</div><div class="mi-chip">Nisha Pillai · cc Tara Nair</div></div>
+                            <div class="mi-callout" style="background:#ECEEFF;color:#4F46E5"><MiIcon n="mail" s={24} /><span>Asked the owner to confirm with the vendor</span></div>
+                            <div class="mi-plist">
+                                <div class="mi-mail" data-k="71">
+                                    <div class="mi-mtop">
+                                        <span class="mi-mto"><MiIcon n="mail" s={22} c="#5446FF" /><span>To Nisha Pillai, Vendor Master Owner · cc Tara Nair</span></span>
+                                        <span class="mi-mstate">
+                                            <span class="mi-st mi-h" data-k="72">Draft</span>
+                                            <span class="mi-st mi-h" data-k="73" style="display:flex;align-items:center;gap:calc(6*var(--u))"><span class="mi-spin"><MiIcon n="spin" s={16} /></span>Sending</span>
+                                            <span class="mi-st" data-k="74">Sent 10:11</span>
+                                        </span>
+                                    </div>
+                                    <div class="mi-vc-t mi-msub">Payment hold: Monsoon Cloud Hosting bank change</div>
+                                    <div class="mi-mline" data-k="69">MCH-7790 shows ICICI A/c ••5678. The master holds HDFC A/c ••1111. I've held payment.</div>
+                                    <div class="mi-mline" data-k="70">Please confirm the change with the vendor using the contact on file, not this invoice.</div>
+                                </div>
+                                <div class="dup-appr" data-k="77" style="border-color:#16A34A">
+                                    <div class="dup-atop">
+                                        <span class="dup-av mi-vc-t" style="background:#FEF0DC;color:#B45309">NP</span>
+                                        <div>
+                                            <div class="dup-alab">NEEDS NISHA PILLAI · VENDOR MASTER OWNER</div>
+                                            <div class="mi-vc-t dup-aq">Has the vendor confirmed the new bank account?</div>
+                                        </div>
+                                    </div>
+                                    <div class="dup-abtns">
+                                        <div class="mi-st mi-h" data-k="78" style="display:grid;grid-template-columns:1fr 1fr;gap:calc(12*var(--u))">
+                                            <span class="dup-abtn dark">Confirmed, release hold</span><span class="dup-abtn" data-k="75">Keep the hold</span>
+                                        </div>
+                                        <div class="mi-st dup-aok" data-k="79"><MiIcon n="tick" s={20} w={2.6} /><span>Hold kept by Nisha Pillai</span></div>
+                                    </div>
+                                    <span class="dup-cur mi-h" data-k="76" style="left:72%"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:calc(34*var(--u));height:calc(34*var(--u));display:block"><path d="M4 2v18l4.6-4.4 3.2 6.8 2.6-1.2-3.1-6.7h6.2z" style="fill:#05022A;stroke:#fff;stroke-width:1.5;stroke-linejoin:round"></path></svg></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style is:global>
+    .dup-appr{position:relative;margin-top:calc(14*var(--u));box-sizing:border-box;padding:calc(18*var(--u)) calc(22*var(--u));border:1.5px solid #E3E5EC;border-radius:calc(16*var(--u));background:#fff;box-shadow:0 calc(12*var(--u)) calc(28*var(--u)) calc(-16*var(--u)) rgba(5,2,42,.25)}
+    .dup-atop{display:flex;align-items:center;gap:calc(16*var(--u))}
+    .dup-av{width:calc(46*var(--u));height:calc(46*var(--u));flex:none;border-radius:50%;display:grid;place-items:center;font-size:calc(17*var(--u));font-weight:600;letter-spacing:0}
+    .dup-alab{font-size:calc(15*var(--u));font-weight:600;letter-spacing:.06em;color:#6B7280}
+    .dup-aq{margin-top:calc(3*var(--u));font-size:calc(22*var(--u));font-weight:600;line-height:1.2}
+    .dup-abtns{display:grid;margin-top:calc(16*var(--u))}
+    .dup-abtn{height:calc(48*var(--u));box-sizing:border-box;display:grid;place-items:center;border-radius:calc(12*var(--u));border:1px solid #D1D5DB;background:#fff;font-size:calc(19*var(--u));font-weight:600;color:#05022A;white-space:nowrap}
+    .dup-abtn.dark{background:#05022A;border-color:#05022A;color:#fff}
+    .dup-aok{height:calc(48*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(10*var(--u));border-radius:calc(12*var(--u));background:#E2F5E9;color:#15803D;font-size:calc(19*var(--u));font-weight:600}
+    .dup-cur{position:absolute;top:calc(100% - 44*var(--u));pointer-events:none;transform-origin:top left;z-index:3}
+    @media (max-width:767px){
+        .dup-frame .mi-plist{--u:calc(min(100cqw / 343,100cqh / 295)*.52)!important}
+        .dup-frame .mi-panels>.mi-panel:nth-child(2) .mi-plist{--u:calc(min(100cqw / 343,100cqh / 295)*.52*.914)!important}
+        .dup-frame .mi-panels>.mi-panel:nth-child(4) .mi-plist{--u:calc(min(100cqw / 343,100cqh / 295)*.52*.868)!important}
+        .dup-frame .dc-cmp+.mi-row{margin-top:calc(10*var(--u))}
+        .dup-frame .mi-mail .mi-mline{display:none!important}
+        .dup-appr{margin-top:0!important;padding:calc(14*var(--u)) calc(20*var(--u))!important}
+        .dup-abtns{margin-top:calc(12*var(--u))!important}
+    }
+</style>
+
+<script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+    if (!window.gsap || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    document.querySelectorAll(".dup-frame").forEach((root) => {
+        const q = (s) => root.querySelector(s);
+        const qa = (s) => [...root.querySelectorAll(s)];
+        let ctx, anims = [], vis = false;
+
+        const build = () => {
+            const u = q(".mi-u").getBoundingClientRect().width; // 1 design px
+            const prev = anims[0] ? anims[0].progress() : 0;
+            ctx && ctx.revert();
+            ctx = gsap.context(() => {
+                // 23s loop; every time below is the original keyframe % x 23s.
+                const P = (p) => p * 0.23;
+                const E = "power4.out";
+                const el = (x) => (typeof x === "number" ? q(`[data-k="${x}"]`) : x);
+                const tl = gsap.timeline({ repeat: -1, paused: !vis });
+
+                const set = (x, v, p = 0) => tl.set(el(x), v, P(p));
+                const to = (x, p, d, v, ease = "none") => tl.to(el(x), { ...v, duration: P(d), ease }, P(p));
+                const from = (x, p, d, f, v, ease = "none") => tl.fromTo(el(x), f, { ...v, duration: P(d), ease }, P(p));
+                const rise = (x, p, dy, d = 1.25) => from(x, p, d, { opacity: 0, y: dy * u }, { opacity: 1, y: 0 }, E);
+                const fade = (x, p, d = 1.042) => from(x, p, d, { opacity: 0 }, { opacity: 1 }, E);
+                const out = (x, p, d = 0.833) => to(x, p, d, { opacity: 0 });
+                const pop = (x, p) => {
+                    from(x, p, 0.708, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.15 });
+                    to(x, p + 0.708, 0.542, { scale: 1 });
+                };
+                const panel = (x, p, q2) => {
+                    from(x, p, 1.458, { opacity: 0, y: 8 * u }, { opacity: 1, y: 0 }, E);
+                    q2 && out(x, q2, 1.25);
+                };
+                // row rises, then its badge pops and value fades in
+                const step = (r, badge, val, p) => {
+                    rise(r, p, 10, 1.458);
+                    pop(badge, p + 0.417);
+                    fade(val, p + 0.417);
+                };
+                // same, with a spinner that resolves into the badge
+                const check = (r, spin, badge, val, p) => {
+                    rise(r, p, 10, 1.458);
+                    set(spin, { opacity: 1 }, p);
+                    out(spin, p + 1.875, 0.208);
+                    pop(badge, p + 1.875);
+                    fade(val, p + 1.875);
+                };
+                // mail status: Draft -> Sending -> Sent
+                const mail = (d, s, t, [a, b, c, e, f]) => {
+                    from(d, a, 0.833, { opacity: 0 }, { opacity: 1 }, E);
+                    out(d, b, 0.625);
+                    from(s, c, 0.625, { opacity: 0 }, { opacity: 1 }, E);
+                    out(s, e, 0.625);
+                    fade(t, f);
+                };
+
+                // intro: invoice PDF, scan line, invoice-number flag, stamp, inbox toast
+                from(3, 0, 2.292, { opacity: 0, y: 16 * u }, { opacity: 1, y: 0 }, E);
+                to(3, 14.583, 2.083, { opacity: 0, scale: 0.96 });
+                from(2, 5.833, 0.625, { opacity: 0, top: "-12%" }, { opacity: 1, top: "-10%" });
+                to(2, 6.458, 5.625, { top: "100%" });
+                out(2, 12.083, 0.625);
+                from(0, 8.125, 1.042,
+                    { backgroundColor: "rgba(220,38,38,0)", boxShadow: "0 0 0 0 rgba(220,38,38,0)" },
+                    { backgroundColor: "rgba(220,38,38,.1)", boxShadow: `0 0 0 ${2 * u}px rgba(220,38,38,.75)` });
+                pop(1, 10.417);
+                from(4, 3.75, 1.875, { opacity: 0, x: 40 * u }, { opacity: 1, x: 0 }, E);
+
+                // dashboard in / out
+                from(88, 15.833, 2.5, { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1 }, E);
+                out(88, 96.667, 2.5);
+
+                // header counters: 0 -> 1
+                [[84, 85, 44.708, 45.208], [86, 87, 64.292, 64.792]].forEach(([a, b, o, i]) => {
+                    set(a, { opacity: 1, y: 0 });
+                    to(a, o, 0.5, { opacity: 0, y: -10 * u });
+                    from(b, i, 1.25, { opacity: 0, y: 12 * u }, { opacity: 1, y: 0 }, E);
+                });
+
+                // stage cards: highlight, status swaps, progress bars
+                const hi = {
+                    backgroundColor: "#F3F4FF",
+                    borderColor: "#A5ABFF",
+                    boxShadow: `0 ${8 * u}px ${22 * u}px ${-14 * u}px rgba(84,70,255,.55)`,
+                };
+                const lo = { backgroundColor: "#fff", borderColor: "#E9EAF0", boxShadow: "0 0 0 0 rgba(84,70,255,0)" };
+                set(5, hi);
+                to(5, 35.208, 1.25, lo);
+                [[9, 35.208, 52.708], [14, 52.708, 70.208], [19, 70.208, 86.875]].forEach(([k, a, b]) => {
+                    set(k, lo);
+                    to(k, a, 1.25, hi);
+                    to(k, b, 1.25, lo);
+                });
+                set(6, { opacity: 1 });
+                out(6, 35);
+                fade(7, 35.833);
+                [[10, 11, 12, 35, 52.5], [15, 16, 17, 52.5, 70], [20, 21, 22, 70, 86.667]].forEach(([w, s, d, a, z]) => {
+                    set(w, { opacity: 1 });
+                    out(w, a);
+                    fade(s, a + 0.833);
+                    out(s, z);
+                    fade(d, z + 0.833);
+                });
+                [[8, 18.333, 35], [13, 35.833, 52.5], [18, 53.333, 70], [23, 70.833, 86.667]].forEach(([k, a, b]) => {
+                    set(k, { opacity: 0, scaleX: 0 });
+                    set(k, { opacity: 1 }, a);
+                    to(k, a, b - a, { scaleX: 1 });
+                    out(k, b);
+                });
+
+                // panel 1: new invoices
+                set(80, { opacity: 1 });
+                out(80, 34.583, 1.25);
+                rise(27, 20.417, 6);
+                rise(29, 21.25, 6);
+                from(26, 31.458, 1.25, { opacity: 0 }, { opacity: 1 });
+                from(28, 33.125, 1.25, { opacity: 0 }, { opacity: 1 });
+                fade(24, 31.042);
+                fade(25, 32.708);
+                check(32, 30, 31, 33, 23.125);
+                check(36, 34, 35, 37, 25.833);
+                check(40, 38, 39, 41, 28.542);
+
+                // panel 2: already booked
+                panel(81, 35.833, 52.083);
+                rise(44, 39.375, 10, 1.458);
+                rise(42, 37.5, 10, 1.458);
+                pop(43, 41.25);
+                check(47, 45, 46, 48, 43.333);
+                step(50, 49, 51, 46.25);
+                step(53, 52, 54, 48.958);
+
+                // panel 3: bank account changed
+                panel(82, 53.333, 69.583);
+                rise(55, 54.583, 10, 1.458);
+                rise(57, 56.458, 10, 1.458);
+                pop(56, 58.333);
+                check(60, 58, 59, 61, 60);
+                check(64, 62, 63, 65, 62.917);
+                step(67, 66, 68, 65.833);
+
+                // panel 4: vendor master owner, approval, cursor click
+                panel(83, 70.833);
+                rise(71, 71.875, 16, 1.458);
+                rise(69, 73.75, 6, 1.458);
+                rise(70, 75, 6, 1.458);
+                mail(72, 73, 74, [71.875, 74.583, 75.208, 76.875, 77.708]);
+                rise(77, 78.125, 16, 1.458);
+                tl.fromTo(el(77), { borderColor: "#E3E5EC" }, { borderColor: "#16A34A", duration: P(1.042), ease: "none" }, P(84.167));
+                set(78, { opacity: 1 });
+                out(78, 83.542);
+                to(75, 82.917, 0.416, { scale: 0.96 });
+                to(75, 83.333, 0.625, { scale: 1 });
+                fade(79, 84.375);
+                set(76, { opacity: 0, x: -260 * u, y: 70 * u });
+                to(76, 80.625, 0.417, { opacity: 1 });
+                to(76, 81.042, 1.667, { x: 0, y: 0 }, "power3.out");
+                to(76, 82.708, 0.417, { scale: 0.86 });
+                to(76, 83.125, 0.625, { scale: 1 });
+                out(76, 86.875, 1.25);
+
+                tl.set({}, {}, 23); // keep the loop at exactly 23s
+
+                anims = [
+                    tl,
+                    gsap.to(qa(".mi-spin"), { rotation: 360, duration: 0.8, ease: "none", repeat: -1, paused: !vis }),
+                    gsap.fromTo(
+                        q(".mi-dot"),
+                        { boxShadow: "0 0 0 0 rgba(22,163,74,.5)" },
+                        { boxShadow: `0 0 0 ${9 * u}px rgba(22,163,74,0)`, duration: 1.8, ease: "power1.out", repeat: -1, paused: !vis },
+                    ),
+                ];
+            }, root);
+            anims[0].progress(prev);
+        };
+
+        build();
+
+        // only run while on screen
+        new IntersectionObserver(([e]) => {
+            vis = e.isIntersecting;
+            anims.forEach((a) => a.paused(!vis));
+        }).observe(root);
+
+        // rebuild when the card changes size (px offsets and shadows are in design units)
+        let w = root.offsetWidth;
+        new ResizeObserver(() => {
+            if (Math.abs(root.offsetWidth - w) > 1) {
+                w = root.offsetWidth;
+                build();
+            }
+        }).observe(root);
+    });
+});
+</script>
