@@ -58,17 +58,30 @@ import Footer from "../sections/spain-regional/Footer.astro";
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap"
       rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
     />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
 
-    <!-- 1. Google Consent Mode v2 defaults — synchronous before any tag loads -->
+    <!-- 1. Usercentrics CMP — loads immediately, before anything else -->
+    <script is:inline>
+      (function () {
+        var blockScript = document.createElement("script");
+        blockScript.src =
+          "https://web.cmp.usercentrics.eu/modules/autoblocker.js";
+        document.head.appendChild(blockScript);
+
+        var cmpScript = document.createElement("script");
+        cmpScript.id = "usercentrics-cmp";
+        cmpScript.src = "https://web.cmp.usercentrics.eu/ui/loader.js";
+        cmpScript.setAttribute("data-settings-id", "utqqyaEbvbzrTk");
+        cmpScript.async = true;
+        document.head.appendChild(cmpScript);
+      })();
+    </script>
+
+    <!-- 2. GTM — standard snippet, loaded unconditionally so Search Console and
+         crawlers can see it. Consent is enforced by Google Consent Mode v2:
+         every signal defaults to denied until Usercentrics reports a choice
+         (Usercentrics must have Google Consent Mode enabled / the GTM template
+         in use). The default block MUST run before the GTM snippet. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -87,54 +100,17 @@ import Footer from "../sections/spain-regional/Footer.astro";
       gtag("set", "ads_data_redaction", true);
       gtag("set", "url_passthrough", true);
     </script>
-
-    <!-- 2. Usercentrics CMP + GTM — deferred until after window load so they do
-         not block mobile Hero <h1> LCP, while autoblocker still precedes GTM. -->
     <script is:inline>
-      (function () {
-        var loaded = false;
-        function loadCmpAndGtm() {
-          if (loaded) return;
-          loaded = true;
-
-          var blockScript = document.createElement("script");
-          blockScript.src =
-            "https://web.cmp.usercentrics.eu/modules/autoblocker.js";
-          document.head.appendChild(blockScript);
-
-          var cmpScript = document.createElement("script");
-          cmpScript.id = "usercentrics-cmp";
-          cmpScript.src = "https://web.cmp.usercentrics.eu/ui/loader.js";
-          cmpScript.setAttribute("data-settings-id", "utqqyaEbvbzrTk");
-          cmpScript.async = true;
-          document.head.appendChild(cmpScript);
-
-          (function (w, d, s, l, i) {
-            w[l] = w[l] || [];
-            w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-            var f = d.getElementsByTagName(s)[0],
-              j = d.createElement(s),
-              dl = l != "dataLayer" ? "&l=" + l : "";
-            j.async = true;
-            j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-            f.parentNode.insertBefore(j, f);
-          })(window, document, "script", "dataLayer", "GTM-P5NDQXGH");
-        }
-
-        function scheduleLoad() {
-          if ("requestIdleCallback" in window) {
-            requestIdleCallback(loadCmpAndGtm, { timeout: 1500 });
-          } else {
-            setTimeout(loadCmpAndGtm, 0);
-          }
-        }
-
-        if (document.readyState === "complete") {
-          scheduleLoad();
-        } else {
-          window.addEventListener("load", scheduleLoad, { once: true });
-        }
-      })();
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != "dataLayer" ? "&l=" + l : "";
+        j.async = true;
+        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, "script", "dataLayer", "GTM-P5NDQXGH");
     </script>
 
     <!-- HubSpot forms v2.js (~199 KB) is lazy-loaded inside ContactForm.astro
