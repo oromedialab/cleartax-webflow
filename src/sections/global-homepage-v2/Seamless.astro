@@ -388,8 +388,8 @@ const integrationLogos = [
             <div class="flex flex-col gap-3 w-full">
               {
                 securityCards.map((card) => (
-                  <div class="bg-generic-00 rounded-[12px] p-4 flex items-start gap-3.5 border border-black/10">
-                    <div class="flex items-center justify-center shrink-0 w-8 h-8 mt-0.5">
+                  <div data-macc-card role="button" tabindex="0" class="bg-generic-00 rounded-[12px] p-4 flex items-start gap-3.5 border border-black/10 cursor-pointer">
+                    <div data-card-icon class="flex items-center justify-center shrink-0 w-8 h-8 mt-0.5">
                       <img
                         src={card.icon}
                         alt=""
@@ -399,10 +399,10 @@ const integrationLogos = [
                       />
                     </div>
                     <div class="flex flex-col flex-1 min-w-0">
-                      <div class="text-[length:var(--fs-body)] leading-[length:var(--lh-body)] font-semibold mb-1 text-vault-navy">
+                      <div data-card-title class="text-[length:var(--fs-body)] leading-[length:var(--lh-body)] font-semibold mb-1 text-vault-navy">
                         {card.title}
                       </div>
-                      <p class="text-[length:var(--fs-body-sm)] text-neutral-500 leading-[length:var(--lh-body-sm)] font-normal m-0">
+                      <p data-card-desc class="hidden text-[length:var(--fs-body-sm)] text-neutral-500 leading-[length:var(--lh-body-sm)] font-normal m-0">
                         {card.desc}
                       </p>
                     </div>
@@ -455,8 +455,8 @@ const integrationLogos = [
             <div class="grid grid-cols-2 gap-3 w-full">
               {
                 mobileComplianceCards.map((c) => (
-                  <div class="bg-generic-00 rounded-[12px] p-3.5 flex flex-col justify-between border border-black/10">
-                    <div class="flex items-center min-h-[34px] mb-5">
+                  <div data-macc-card role="button" tabindex="0" class="bg-generic-00 rounded-[12px] p-3.5 flex flex-col justify-between border border-black/10 cursor-pointer">
+                    <div data-card-icon class="flex items-center min-h-[34px] mb-5">
                       <img
                         src={c.flag}
                         alt={c.name}
@@ -466,10 +466,10 @@ const integrationLogos = [
                       />
                     </div>
                     <div class="flex flex-col">
-                      <div class="text-[length:var(--fs-body)] font-semibold mb-1 leading-[length:var(--lh-body)] text-vault-navy">
+                      <div data-card-title class="text-[length:var(--fs-body)] font-semibold mb-1 leading-[length:var(--lh-body)] text-vault-navy">
                         {c.name}
                       </div>
-                      <p class="text-[length:var(--fs-body-sm)] text-neutral-500 leading-[length:var(--lh-body-sm)] font-normal m-0">
+                      <p data-card-desc class="hidden text-[length:var(--fs-body-sm)] text-neutral-500 leading-[length:var(--lh-body-sm)] font-normal m-0">
                         {c.desc}
                       </p>
                     </div>
@@ -620,17 +620,17 @@ const integrationLogos = [
             <div class="flex flex-col gap-3 w-full">
               {
                 supportCards.map((card) => (
-                  <div class="bg-generic-00 rounded-[12px] p-4 flex items-start gap-3.5 border border-black/10">
-                    <div class="w-8 h-8 shrink-0 flex items-center justify-center mt-0.5">
+                  <div data-macc-card role="button" tabindex="0" class="bg-generic-00 rounded-[12px] p-4 flex items-start gap-3.5 border border-black/10 cursor-pointer">
+                    <div data-card-icon class="w-8 h-8 shrink-0 flex items-center justify-center mt-0.5">
                       <svg class="w-6 h-6" aria-hidden="true">
                         <use href={`#${card.iconId}`} />
                       </svg>
                     </div>
                     <div class="flex flex-col flex-1 min-w-0">
-                      <div class="text-[length:var(--fs-body)] leading-[length:var(--lh-body)] font-semibold mb-1 text-vault-navy">
+                      <div data-card-title class="text-[length:var(--fs-body)] leading-[length:var(--lh-body)] font-semibold mb-1 text-vault-navy">
                         {card.title}
                       </div>
-                      <p class="text-[length:var(--fs-body-sm)] text-neutral-500 leading-[length:var(--lh-body-sm)] font-normal m-0">
+                      <p data-card-desc class="hidden text-[length:var(--fs-body-sm)] text-neutral-500 leading-[length:var(--lh-body-sm)] font-normal m-0">
                         {card.desc}
                       </p>
                     </div>
@@ -644,6 +644,48 @@ const integrationLogos = [
     </div>
   </div>
 </section>
+
+
+<!-- Mobile card pop-up (<lg): one shared dialog, filled from the tapped card. -->
+<div
+  id="macc-modal"
+  class="hidden lg:hidden fixed inset-0 z-[1100] items-center justify-center p-4"
+  style="background: rgba(5, 2, 42, 0.6)"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="macc-modal-title"
+  data-macc-modal
+>
+  <div class="relative flex w-full flex-col gap-4 rounded-2xl bg-generic-00 p-6 shadow-sm">
+    <button
+      type="button"
+      data-macc-modal-close
+      aria-label="Close"
+      class="absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-vault-navy hover:bg-slate-50"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </button>
+    <div data-macc-modal-icon class="flex h-12 w-12 items-center justify-center"></div>
+    <h3 id="macc-modal-title" data-macc-modal-title class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h5)] leading-[length:var(--lh-h5)]"></h3>
+    <p data-macc-modal-desc class="m-0 font-body text-neutral-500 text-[length:var(--fs-body)] leading-[length:var(--lh-body)]"></p>
+    <div class="mt-2 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        data-macc-modal-prev
+        class="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-[#CCCCCC] bg-generic-00 px-5 py-3 font-body text-[length:var(--fs-label-lg)] leading-[length:var(--lh-label-lg)] font-medium text-vault-navy transition-colors hover:bg-slate-50"
+      >
+        Back
+      </button>
+      <button
+        type="button"
+        data-macc-modal-next
+        class="inline-flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-nova-blue bg-nova-blue px-5 py-3 font-body text-[length:var(--fs-label-lg)] leading-[length:var(--lh-label-lg)] font-medium text-nova-50 transition-colors hover:bg-generic-00 hover:text-nova-blue"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- Desktop (lg+): original vertical accordion list + shared visual pane -->
 <section class="hidden lg:block bg-generic-00 py-20">
@@ -1504,6 +1546,107 @@ const integrationLogos = [
           openItem(item);
         }
       });
+    });
+  })();
+</script>
+
+<script is:inline>
+  /* Mobile card pop-up. Cards in the Security, Compliance and Service tabs hide
+     their body copy; tapping one opens the shared dialog with that card's icon,
+     title and copy. Back / Next step through the cards of the same tab. */
+  (function () {
+    var modal = document.querySelector("[data-macc-modal]");
+    var root = document.querySelector("[data-macc-root]");
+    if (!modal || !root) return;
+    var iconEl = modal.querySelector("[data-macc-modal-icon]");
+    var titleEl = modal.querySelector("[data-macc-modal-title]");
+    var descEl = modal.querySelector("[data-macc-modal-desc]");
+    var prevBtn = modal.querySelector("[data-macc-modal-prev]");
+    var nextBtn = modal.querySelector("[data-macc-modal-next]");
+    var group = [];
+    var index = 0;
+    var lastFocus = null;
+
+    function render() {
+      var card = group[index];
+      if (!card) return;
+      var icon = card.querySelector("[data-card-icon]");
+      iconEl.innerHTML = "";
+      if (icon) {
+        var clone = icon.cloneNode(true);
+        clone.removeAttribute("data-card-icon");
+        clone.className = "flex h-12 w-12 items-center justify-center";
+        clone.querySelectorAll("img").forEach(function (img) {
+          img.className = "h-12 w-12 object-contain";
+        });
+        clone.querySelectorAll("svg").forEach(function (svg) {
+          svg.setAttribute("class", "h-12 w-12");
+        });
+        iconEl.appendChild(clone);
+      }
+      var t = card.querySelector("[data-card-title]");
+      var d = card.querySelector("[data-card-desc]");
+      titleEl.textContent = t ? t.textContent.trim() : "";
+      descEl.textContent = d ? d.textContent.trim() : "";
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === group.length - 1;
+      prevBtn.style.opacity = prevBtn.disabled ? "0.4" : "";
+      nextBtn.style.opacity = nextBtn.disabled ? "0.4" : "";
+    }
+
+    function open(card) {
+      var item = card.closest("[data-macc]");
+      group = Array.prototype.slice.call(
+        (item || root).querySelectorAll("[data-macc-card]"),
+      );
+      index = group.indexOf(card);
+      lastFocus = card;
+      render();
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      modal.querySelector("[data-macc-modal-close]").focus();
+    }
+
+    function close() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+      if (lastFocus) lastFocus.focus();
+    }
+
+    root.addEventListener("click", function (e) {
+      var card = e.target.closest("[data-macc-card]");
+      if (card) open(card);
+    });
+    root.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var card = e.target.closest("[data-macc-card]");
+      if (card) {
+        e.preventDefault();
+        open(card);
+      }
+    });
+    prevBtn.addEventListener("click", function () {
+      if (index > 0) {
+        index--;
+        render();
+      }
+    });
+    nextBtn.addEventListener("click", function () {
+      if (index < group.length - 1) {
+        index++;
+        render();
+      }
+    });
+    modal
+      .querySelector("[data-macc-modal-close]")
+      .addEventListener("click", close);
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) close();
     });
   })();
 </script>

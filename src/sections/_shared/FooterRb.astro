@@ -43,6 +43,12 @@ export interface Props {
   complianceBadges?: BadgeItem[];
   legalHref?: string;
   privacyHref?: string;
+  /**
+   * Mobile refinements (opt-in; the footer is on ~70 pages): no divider rules
+   * between link groups, and the bottom bar centred with the Defmacro line
+   * under the privacy note.
+   */
+  mobileFlat?: boolean;
   /** Fixed UI strings; each defaults to the English label. */
   labels?: {
     company?: string;
@@ -68,7 +74,19 @@ const {
   labels = {},
   legalHref = "https://www.clear.in/s/legal",
   privacyHref = "https://www.clear.in/meta/privacy",
+  mobileFlat = false,
 } = Astro.props;
+const rowBorder = mobileFlat ? "" : "border-b border-neutral-200";
+const bar = mobileFlat
+  ? {
+      wrap: "max-sm:items-center max-sm:text-center",
+      left: "max-sm:contents",
+      legal: "max-sm:order-1 max-sm:justify-center",
+      address: "max-sm:order-2",
+      right: "max-sm:order-3",
+      defmacro: "max-sm:order-4",
+    }
+  : { wrap: "", left: "", legal: "", address: "", right: "", defmacro: "" };
 const {
   company: companyLabel = "Company",
   social: socialLabel = "Social",
@@ -92,7 +110,7 @@ const {
       <!-- Company + Social -->
       <div class="flex flex-col gap-0 md:gap-6 w-full md:w-40">
         <div
-          class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4"
+          class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4`}
         >
           <button
             type="button"
@@ -130,7 +148,7 @@ const {
         {
           socialLinks.length > 0 && (
         <div
-          class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4"
+          class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4`}
         >
           <button
             type="button"
@@ -174,7 +192,7 @@ const {
       {
         columns.map((col) => (
           <div
-            class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4 w-full"
+            class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4 w-full`}
             dir={col.rtl ? "rtl" : undefined}
           >
             <button
@@ -215,7 +233,7 @@ const {
           <>
       <!-- Product -->
       <div
-        class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-65"
+        class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-65`}
       >
         <button
           type="button"
@@ -253,7 +271,7 @@ const {
 
       <!-- Resources & Guides -->
       <div
-        class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-59"
+        class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-59`}
       >
         <button
           type="button"
@@ -292,7 +310,7 @@ const {
       {
         arabicLinks.length > 0 && (
       <div
-        class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4 w-full"
+        class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4 w-full`}
       >
         <button
           type="button"
@@ -334,7 +352,7 @@ const {
       {
         toolLinks.length > 0 && (
       <div
-        class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-48.75"
+        class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-48.75`}
       >
         <button
           type="button"
@@ -376,7 +394,7 @@ const {
       <div class="flex flex-col gap-0 md:gap-6">
         {
           regionGroups.map((group) => (
-            <div class="footer-acc group flex flex-col border-b border-neutral-200 py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-39.5">
+            <div class={`footer-acc group flex flex-col ${rowBorder} py-4 md:border-0 md:py-0 md:gap-4 w-full md:w-39.5`}>
               <button
                 type="button"
                 class="footer-acc-trigger font-[family-name:inherit] flex w-full items-center justify-between gap-3 border-0 bg-transparent p-0 py-2.5 md:py-0 min-h-[44px] md:min-h-0 text-left cursor-pointer md:cursor-default"
@@ -417,10 +435,10 @@ const {
 
     <!-- Bottom bar -->
     <div
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 border-t border-neutral-200 pt-6"
+      class={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 border-t border-neutral-200 pt-6 ${bar.wrap}`}
     >
-      <div class="flex flex-col gap-4 max-sm:items-center">
-        <div class="flex items-center gap-3">
+      <div class={`flex flex-col gap-4 max-sm:items-center ${bar.left}`}>
+        <div class={`flex items-center gap-3 ${bar.legal}`}>
           <a
             href={legalHref}
             class="text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-medium text-neutral-500 no-underline hover:text-vault-navy transition-colors py-1 inline-flex items-center"
@@ -434,18 +452,18 @@ const {
         </div>
         {
           address && (
-            <p class="m-0 text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] text-neutral-500">
+            <p class={`m-0 text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] text-neutral-500 ${bar.address}`}>
               {address}
             </p>
           )
         }
         <p
-          class="m-0 text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] text-neutral-500"
+          class={`m-0 text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] text-neutral-500 ${bar.defmacro}`}
         >
           ClearTax is a product by Defmacro Software Pvt. Ltd.
         </p>
       </div>
-      <div class="flex flex-col items-center sm:items-end gap-3">
+      <div class={`flex flex-col items-center sm:items-end gap-3 ${bar.right}`}>
         <div class="flex items-center gap-2.5">
           {
             complianceBadges.map((b) => (

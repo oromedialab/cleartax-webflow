@@ -68,6 +68,12 @@ export interface Props {
   comingSoonLabel?: string;
   /** Prefixes every generated id so two navbars on one page cannot collide. */
   idPrefix?: string;
+  /**
+   * Mobile refinements (opt-in; the shared bar is on ~30 pages): 16px side
+   * padding on the card, no divider rules between menu groups, and the country
+   * panel holds the menu panel's height so the card doesn't jump when switching.
+   */
+  mobileFlat?: boolean;
 }
 
 /**
@@ -180,7 +186,12 @@ const {
   countrySelectLabel = "Select country",
   comingSoonLabel = "coming soon",
   idPrefix = "ctnav",
+  mobileFlat = false,
 } = Astro.props;
+const rowDivider = mobileFlat ? "" : "border-b border-neutral-200";
+const cardPad = mobileFlat ? "p-2 max-lg:px-4" : "p-2";
+const panelPadX = mobileFlat ? "max-lg:px-0" : "";
+
 
 /* When clicked: if an in-page contact form section is present, smooth-scroll to it;
    otherwise allow standard navigation to `ctaHref` (defaults to contact-us). No modal popup. */
@@ -234,7 +245,8 @@ function toBlocks(items: NavChild[]): Block[] {
     >
       <div
         data-nav-card
-        class="w-full bg-generic-00 border-2 border-[#ECECF4] rounded-xl shadow-[0px_6px_15px_-2px_rgba(16,24,40,0.08)] p-2"
+        data-stable-height={mobileFlat ? "true" : undefined}
+        class={`w-full bg-generic-00 border-2 border-[#ECECF4] rounded-xl shadow-[0px_6px_15px_-2px_rgba(16,24,40,0.08)] ${cardPad}`}
       >
         <div class="flex items-center justify-between gap-2">
           <!-- Menu disclosure -->
@@ -385,9 +397,10 @@ function toBlocks(items: NavChild[]): Block[] {
           class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] [&.open]:grid-rows-[1fr]"
         >
           <div
+            data-menu-scroll
             class="overflow-y-auto max-h-[calc(100svh-5rem)] lg:overflow-hidden lg:max-h-none"
           >
-            <div class="pt-6 pb-4 px-2">
+            <div class={`pt-6 pb-4 px-2 ${panelPadX}`}>
               <!-- justify-between with content-width columns is what produces the
                    design's uneven column gaps; the columns are not a 4-up grid.
                    Below lg the columns stack full-width and gap-0 so the
@@ -399,7 +412,7 @@ function toBlocks(items: NavChild[]): Block[] {
                 {
                   groups.map((g) => (
                     <div
-                      class="group/top flex flex-col w-full lg:w-auto border-b border-neutral-200 lg:border-0 py-4 lg:p-4"
+                      class={`group/top flex flex-col w-full lg:w-auto ${rowDivider} lg:border-0 py-4 lg:p-4`}
                       data-nav-top
                     >
                       {/* Collapsed by default below lg — a page like this one
@@ -569,7 +582,7 @@ function toBlocks(items: NavChild[]): Block[] {
                 {
                   singles.length > 0 && (
                     <div
-                      class="group/top flex flex-col w-full lg:w-auto border-b border-neutral-200 lg:border-0 py-4 lg:p-4"
+                      class={`group/top flex flex-col w-full lg:w-auto ${rowDivider} lg:border-0 py-4 lg:p-4`}
                       data-nav-top
                     >
                       <button
@@ -684,9 +697,10 @@ function toBlocks(items: NavChild[]): Block[] {
           class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] [&.open]:grid-rows-[1fr]"
         >
           <div
+            data-country-scroll
             class="overflow-y-auto max-h-[calc(100svh-5rem)] lg:overflow-hidden lg:max-h-none"
           >
-            <div class="px-4 pt-6 pb-4 max-lg:px-2">
+            <div class={`px-4 pt-6 pb-4 max-lg:px-2 ${panelPadX}`}>
               <ul
                 class="list-none m-0 p-0 grid gap-2 grid-cols-1 lg:grid-cols-7"
               >
@@ -866,8 +880,29 @@ function toBlocks(items: NavChild[]): Block[] {
       syncToggleIcon();
     };
 
+    // mobileFlat: the country list takes the menu panel's last height, so
+    // switching between the two doesn't resize the card.
+    const menuScroll = navbar.querySelector("[data-menu-scroll]");
+    const countryScroll = navbar.querySelector("[data-country-scroll]");
+    const stable = card?.getAttribute("data-stable-height") === "true";
+    const mobileMQ = window.matchMedia("(max-width: 1023.98px)");
+    let menuHeight = 0;
+    const holdHeight = (open) => {
+      if (!stable || !countryScroll) return;
+      if (open && mobileMQ.matches) {
+        // The menu is still open at this point (the sibling closes after), so
+        // its rendered height is the one to hold.
+        var h = menuScroll ? menuScroll.offsetHeight : 0;
+        if (h) menuHeight = h;
+        countryScroll.style.height = menuHeight ? menuHeight + "px" : "";
+      } else {
+        countryScroll.style.height = "";
+      }
+    };
+
     const setCountryOpen = (open) => {
       if (!countryPanel || countryBtns.length === 0) return;
+      holdHeight(open);
       countryPanel.classList.toggle("open", open);
       countryBtns.forEach((btn) =>
         btn.setAttribute("aria-expanded", open ? "true" : "false"),
