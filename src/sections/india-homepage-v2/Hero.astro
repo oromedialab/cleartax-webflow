@@ -54,7 +54,7 @@ const badges = [
 
 <section
   id="gh-hero"
-  class="gh-hero relative overflow-hidden bg-generic-00"
+  class="gh-hero relative overflow-hidden bg-generic-00 max-md:h-[calc(100svh-var(--gh-sp-h,140px))] max-md:flex max-md:items-center"
   data-line-width={String(lineWidth)}
   data-gap={String(gap)}
   data-max-length={String(maxLength)}
@@ -79,13 +79,13 @@ const badges = [
   <!-- Bottom fade, blending the field into the section below -->
   <div class="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-generic-00 via-generic-00/50 to-transparent pointer-events-none z-0"></div>
 
-  <div class="container mx-auto relative z-10">
-    <div class="flex flex-col items-center gap-6 text-center max-lg:pt-32 max-lg:pb-16 lg:pt-[257px] lg:pb-[161px]">
+  <div class="container mx-auto relative z-10 max-md:w-full">
+    <div class="flex flex-col items-center gap-6 text-center max-lg:pt-32 max-lg:pb-16 max-md:py-0 lg:pt-[257px] lg:pb-[161px]">
       <div class="flex flex-col items-center gap-4 w-full">
         <h1 class="m-0 font-heading font-semibold text-[length:var(--fs-h1)] md:text-[length:var(--fs-display-sm)] xl:text-[length:var(--fs-display-lg)] leading-[length:var(--lh-h1)] md:leading-[length:var(--lh-display-sm)] xl:leading-[length:var(--lh-display-lg)] tracking-[-1px] max-w-[900px]">
           AI that finance can
           <span class="gh-hero-mark inline-block">trust</span> with
-          <span class="inline-flex items-baseline justify-center">
+          <span class="inline-flex max-md:flex max-md:w-full items-baseline justify-center">
             <span
               class="rot inline-grid justify-start text-center align-bottom text-[#5446FF] h-[1.15em]"
               style="overflow-x: visible; overflow-y: clip;"
@@ -107,11 +107,33 @@ const badges = [
           </span>
         </h1>
 
-        <div class="flex flex-col items-center gap-4">
-          <p class="m-0 font-body text-neutral-500 text-[length:var(--fs-body-lg)] leading-[length:var(--lh-body-lg)]">
-            <strong class="font-semibold text-vault-navy">Clarity AI</strong> by
-            ClearTax
-          </p>
+        <div class="flex items-end justify-center gap-[0.08em] text-[length:var(--fs-h1)] md:text-[length:var(--fs-display-sm)] xl:text-[length:var(--fs-display-lg)] leading-none">
+          <img
+            src="https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b1a91951afb29a5d31f77e1_1x.png"
+            data-full-src="https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b1a91420e1c781a34afe190_4x.png"
+            data-blur-up-clarity
+            alt="Clarity AI by ClearTax"
+            width="180"
+            class="block h-auto w-[4.1em] blur-sm"
+          />
+          <script is:inline>
+            /* Blur-up for the Clarity AI logo: the 68px placeholder paints at once, the
+               full-size logo loads in the background and replaces it. */
+            (function () {
+              var logos = document.querySelectorAll("[data-blur-up-clarity]");
+              for (var i = 0; i < logos.length; i++) {
+                (function (logo) {
+                  logo.removeAttribute("data-blur-up-clarity");
+                  var full = new Image();
+                  full.onload = function () {
+                    logo.src = logo.getAttribute("data-full-src");
+                    logo.classList.remove("blur-sm");
+                  };
+                  full.src = logo.getAttribute("data-full-src");
+                })(logos[i]);
+              }
+            })();
+          </script>
         </div>
       </div>
 
@@ -150,6 +172,22 @@ const badges = [
 </style>
 
 <script is:inline>
+  /* Mobile fold: the hero is sized to 100svh minus the social-proof strip, so
+     hero + strip fill the first screen together. The strip is a separate embed,
+     so its height is measured here and published as --gh-sp-h. */
+  (function () {
+    var hero = document.getElementById("gh-hero");
+    if (!hero) return;
+    function sync() {
+      var strip = document.querySelector(".sp-achievements");
+      var sec = strip && strip.closest("section");
+      if (sec) hero.style.setProperty("--gh-sp-h", sec.offsetHeight + "px");
+    }
+    sync();
+    window.addEventListener("load", sync);
+    window.addEventListener("resize", sync);
+  })();
+
   /* Interactive stroke field — the one from `sections/global-invoicing/Hero.astro`,
      which took it from `sections/blog-listing/Newsletter.astro`. That file carries
      the full explanation of the geometry; the numbers here come off the section's

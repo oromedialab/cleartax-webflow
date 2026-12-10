@@ -95,6 +95,8 @@ const cards: Card[] = [
 
 const LOGO_SRC =
     "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b1a53e430798f0520f66357_Clarity%20AI%204x.png";
+const LOGO_LAZY_SRC =
+  "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b1a751215c8bb84510ca56a_Clarity%20AI%20%20lazy%20load.png";
 const HEADING_REST = "runs your accounts payable and tax compliance end to end.";
 ---
 
@@ -118,13 +120,34 @@ const HEADING_REST = "runs your accounts payable and tax compliance end to end."
     <div class="gh-why-header-flow text-center w-full mx-auto mb-12">
         <h2 class="m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h2)] leading-[length:var(--lh-h2)] tracking-[-0.5px] max-w-[686px] w-full mx-auto px-4 md:px-0">
             <img
-                src={LOGO_SRC}
+                src={LOGO_LAZY_SRC}
+            data-full-src={LOGO_SRC}
+            data-blur-up-clarity
                 alt="Clarity AI"
                 width="138"
-                class="inline-block h-auto w-[3.83em] align-[-0.27em]"
+                class="inline-block h-auto w-[3.83em] align-[-0.27em] blur-sm"
             />
             {HEADING_REST}
         </h2>
+<script is:inline>
+  /* Blur-up for the Clarity AI logo: the 68px placeholder paints at once, the
+     full-size logo loads in the background and replaces it. */
+  (function () {
+    var logos = document.querySelectorAll("[data-blur-up-clarity]");
+    for (var i = 0; i < logos.length; i++) {
+      (function (logo) {
+        logo.removeAttribute("data-blur-up-clarity");
+        var full = new Image();
+        full.onload = function () {
+          logo.src = logo.getAttribute("data-full-src");
+          logo.classList.remove("blur-sm");
+        };
+        full.src = logo.getAttribute("data-full-src");
+      })(logos[i]);
+    }
+  })();
+</script>
+
     </div>
 
     {cards.map((card, i) => (
