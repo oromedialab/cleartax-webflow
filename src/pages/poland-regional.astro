@@ -52,28 +52,7 @@ import ContactForm from "../sections/poland-regional/ContactForm.astro";
             content="cleartax poland, e-invoicing Poland, ksef e-invoicing, ksef e-invoicing provider, poland e-invoicing software, e-invoicing solution poland"
         />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://www.cleartax.com/pl/en"/>
-        <link
-            rel="shortcut icon"
-            type="image/png"
-            href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd7162c46439_32by32.png"
-        />
-        <link
-            rel="icon"
-            type="image/png"
-            sizes="32x32"
-            href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd7162c46439_32by32.png"
-        />
-        <link
-            rel="icon"
-            type="image/png"
-            sizes="256x256"
-            href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd8997c46450_256by256.png"
-        />
-        <link
-            rel="apple-touch-icon"
-            href="https://cdn.prod.website-files.com/63ede4a3da6dbd6b05c4612f/63ede4a3da6dbd8997c46450_256by256.png"
-        />
+        <link rel="canonical" href="https://www.cleartax.com/pl/en" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
@@ -110,57 +89,64 @@ import ContactForm from "../sections/poland-regional/ContactForm.astro";
             })();
         </script>
 
-        <!-- 2. GTM — loads only after the visitor responds to the consent banner -->
+        <!-- 2. GTM — standard snippet, loaded unconditionally so Search Console and
+         crawlers can see it. Consent is enforced by Google Consent Mode v2:
+         every signal defaults to denied until Usercentrics reports a choice
+         (Usercentrics must have Google Consent Mode enabled / the GTM template
+         in use). The default block MUST run before the GTM snippet. -->
         <script is:inline>
-            (function () {
-                function loadGTM() {
-                    (function (w, d, s, l, i) {
-                        w[l] = w[l] || [];
-                        w[l].push({
-                            "gtm.start": new Date().getTime(),
-                            event: "gtm.js",
-                        });
-                        var f = d.getElementsByTagName(s)[0],
-                            j = d.createElement(s),
-                            dl = l != "dataLayer" ? "&l=" + l : "";
-                        j.async = true;
-                        j.src =
-                            "https://www.googletagmanager.com/gtm.js?id=" +
-                            i +
-                            dl;
-                        f.parentNode.insertBefore(j, f);
-                    })(window, document, "script", "dataLayer", "GTM-P5NDQXGH");
-                }
-
-                window.addEventListener("UC_UI_CMP_EVENT", function (event) {
-                    if (
-                        event.detail &&
-                        ["ACCEPT_ALL", "DENY_ALL", "SAVE"].indexOf(
-                            event.detail.type,
-                        ) !== -1
-                    ) {
-                        loadGTM();
-                    }
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+            gtag("consent", "default", {
+                ad_storage: "denied",
+                ad_user_data: "denied",
+                ad_personalization: "denied",
+                analytics_storage: "denied",
+                functionality_storage: "denied",
+                personalization_storage: "denied",
+                security_storage: "granted",
+                wait_for_update: 500,
+            });
+            gtag("set", "ads_data_redaction", true);
+            gtag("set", "url_passthrough", true);
+        </script>
+        <script is:inline>
+            (function (w, d, s, l, i) {
+                w[l] = w[l] || [];
+                w[l].push({
+                    "gtm.start": new Date().getTime(),
+                    event: "gtm.js",
                 });
-            })();
+                var f = d.getElementsByTagName(s)[0],
+                    j = d.createElement(s),
+                    dl = l != "dataLayer" ? "&l=" + l : "";
+                j.async = true;
+                j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+                f.parentNode.insertBefore(j, f);
+            })(window, document, "script", "dataLayer", "GTM-P5NDQXGH");
         </script>
 
         <link rel="preconnect" href="https://js-na2.hsforms.net" />
         <link rel="preconnect" href="https://forms.hsforms.com" />
         <link rel="preconnect" href="https://forms-na2.hsforms.com" />
-        <script is:inline src="https://js-na2.hsforms.net/forms/embed/v2.js"
+        <script
+            is:inline
+            src="https://js-na2.hsforms.net/forms/embed/v2.js"
         ></script>
     </head>
     <body class="bg-generic-00">
         <!-- Google Tag Manager (noscript). Does not ship in any embed — it belongs
          in Webflow's page custom code. -->
-        <noscript
-            ><iframe
+        <noscript>
+            <iframe
                 src="https://www.googletagmanager.com/ns.html?id=GTM-P5NDQXGH"
                 height="0"
                 width="0"
-                style="display:none;visibility:hidden"></iframe></noscript
-        >
+                style="display:none;visibility:hidden"
+            ></iframe>
+        </noscript>
         <Navbar />
         <Hero />
         <SocialProof />
