@@ -287,8 +287,24 @@ function collectStyles(sourcePath, seen = new Set(), depth = 0) {
 
 function readSectionStyles(sourcePath) {
   const blocks = collectStyles(sourcePath);
-  return blocks.length ? `<style>${blocks.join('')}</style>` : '';
+  if (!blocks.length) return '';
+  // One <style> is indivisible for splitHtml, so chunk the CSS at top-level
+  // rule boundaries into several <style> tags that each fit an Embed.
+  const css = blocks.join('');
+  const out = [];
+  let depth = 0, start = 0, last = 0;
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i];
+    if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) {
+      if (i + 1 - start > STYLE_CHUNK && last > start) { out.push(css.slice(start, last)); start = last; }
+      last = i + 1;
+    }
+  }
+  out.push(css.slice(start));
+  return out.map((c) => `<style>${c}</style>`).join('\n');
 }
+const STYLE_CHUNK = 40000;
 
 /**
  * Minifies inline classic <script> bodies. A <script> is an indivisible piece
