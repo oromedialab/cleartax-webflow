@@ -61,7 +61,7 @@ export const featuredResources: ResourceItem[] = [
   },
   {
     slug: 'lets-seperate-fact-from-fiction-12-myths-and-12-realities-of-e-invoicing',
-    title: 'Lets Seperate fact from fiction! 12 myths & 12 realities of e-invoicing',
+    title: 'Let\'s separate fact from fiction! 12 myths & 12 realities of e-invoicing',
     date: 'October 15 2026',
     datetime: '2026-10-15',
     readTime: '12 min',
@@ -94,7 +94,7 @@ export const featuredResources: ResourceItem[] = [
   },
   {
     slug: 'two-mandates-one-job-how-spain-is-quietly-building-europe-s-tighest-tax-and-payment-grid',
-    title: 'Two mandates, one Job. How Spain is quietly building Europe\'s tighest tax and payment grid',
+    title: 'Two mandates, one job. How Spain is quietly building Europe\'s tightest tax and payment grid',
     date: 'September 16 2026',
     datetime: '2026-09-16',
     readTime: '11 min',
@@ -152,7 +152,7 @@ export const resources: ResourceItem[] = [
   },
   {
     slug: 'five-hard-lessions-from-the-introduction-of-invoicing-in-belgium-and-why-they-will-hit-germany-even-harder',
-    title: 'Five hard lessions from the introduction of invoicing in Belgium and why they will hit Germany even harder',
+    title: 'Five hard lessons from the introduction of invoicing in Belgium and why they will hit Germany even harder',
     date: 'August 21 2026',
     datetime: '2026-08-21',
     readTime: '10 min',
