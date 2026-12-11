@@ -45,9 +45,8 @@ export interface Props {
   ctaLabel?: string;
   ctaHref?: string;
   /**
-   * Maintained for backward compatibility. Pop up modal display logic has been
-   * removed — CTAs now smoothly scroll to the in-page contact form if present,
-   * or navigate to `ctaHref` (defaults to contact-us).
+   * Maintained for backward compatibility. CTAs smoothly scroll to a visible
+   * in-page contact form if present, or open the DemoModal pop-up otherwise.
    */
   ctaOpensModal?: boolean;
   /**
@@ -192,9 +191,10 @@ const rowDivider = mobileFlat ? "" : "border-b border-neutral-200";
 const cardPad = mobileFlat ? "p-2 max-lg:px-4" : "p-2";
 const panelPadX = mobileFlat ? "max-lg:px-0" : "";
 
-/* When clicked: if an in-page contact form section is present, smooth-scroll to it;
-   otherwise allow standard navigation to `ctaHref` (defaults to contact-us). No modal popup. */
-const ctaClickAttr = `var target = ${ctaScrollTo ? `document.getElementById('${ctaScrollTo}') || ` : ""}document.getElementById('contactForm') || document.getElementById('contact-form') || document.getElementById('contact') || document.querySelector('#fp-hero-contact, #hero-card, #hero-contact, [data-lead-form], [data-contact-form]'); if (target) { event.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }`;
+/* When clicked: if a VISIBLE in-page contact form section is present, smooth-scroll to it
+   and stop propagation so the modal listener does not also fire; otherwise let the
+   [data-demo-open] delegated modal handler open the pop-up demo modal. */
+const ctaClickAttr = `var target = ${ctaScrollTo ? `document.getElementById('${ctaScrollTo}') || ` : ""}document.getElementById('contactForm') || document.getElementById('contact-form') || document.getElementById('contact') || document.querySelector('#fp-hero-contact, #hero-card, #hero-contact, [data-lead-form], [data-contact-form]'); if (target && (target.offsetWidth > 0 || target.offsetHeight > 0 || target.getClientRects().length > 0)) { event.preventDefault(); event.stopPropagation(); target.scrollIntoView({ behavior: 'smooth' }); }`;
 
 const panelId = `${idPrefix}-panel`;
 const countryId = `${idPrefix}-country`;
@@ -391,6 +391,7 @@ function toBlocks(items: NavChild[]): Block[] {
               href={ctaHref}
               onclick={ctaClickAttr}
               data-nav-cta
+              data-demo-open
               class="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-3.5 text-[length:var(--fs-label-lg)] leading-[length:var(--lh-label-lg)] font-medium text-nova-50 bg-nova-blue border border-nova-blue rounded-lg whitespace-nowrap no-underline transition-all duration-200 hover:bg-generic-00 hover:text-nova-blue"
             >
               {ctaLabel}
@@ -651,6 +652,7 @@ function toBlocks(items: NavChild[]): Block[] {
                   href={ctaHref}
                   onclick={ctaClickAttr}
                   data-nav-cta
+                  data-demo-open
                   class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 text-[length:var(--fs-label-lg)] leading-[length:var(--lh-label-lg)] font-medium text-nova-50 bg-nova-blue rounded-lg no-underline transition-all duration-200 hover:bg-generic-00 hover:text-nova-blue ease-in-out"
                 >
                   {ctaLabel}
@@ -1081,6 +1083,142 @@ function toBlocks(items: NavChild[]): Block[] {
       if (e.key !== "Escape") return;
       setPanelOpen(false);
       setCountryOpen(false);
+    });
+
+    // Fallback HubSpot Demo Modal for pages that do not render their own
+    // `[data-demo-modal]` section and have no visible in-page contact form.
+    // If `[data-demo-modal]` already exists on the page, its own `[data-demo-open]`
+    // listener handles opening and this fallback stays completely inert.
+    let fbModal = null;
+    let fbMounted = false;
+    let fbLastFocused = null;
+
+    const closeFallbackModal = () => {
+      if (!fbModal) return;
+      fbModal.style.display = "none";
+      fbModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (fbLastFocused && fbLastFocused.focus) fbLastFocused.focus();
+    };
+
+    const ensureFallbackModal = () => {
+      if (fbModal) return fbModal;
+      const style = document.createElement("style");
+      style.textContent = `
+        [data-ctnav-demo-modal]{background-color:rgba(0,0,0,0.4)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+        .ctnav-demo-hs form{display:flex!important;flex-direction:column!important;gap:16px!important}
+        .ctnav-demo-hs .hs-form-field{margin-bottom:0!important}
+        .ctnav-demo-hs .hs-form-field>label{display:block!important;font-family:var(--font-body)!important;font-size:var(--fs-label,14px)!important;font-weight:500!important;color:var(--color-vault-navy,#05022A)!important;margin-bottom:6px!important}
+        .ctnav-demo-hs .hs-form-field>label .hs-form-required{color:#ef4444!important;margin-left:2px!important}
+        .ctnav-demo-hs input[type="text"],.ctnav-demo-hs input[type="email"],.ctnav-demo-hs input[type="tel"],.ctnav-demo-hs input[type="number"],.ctnav-demo-hs select,.ctnav-demo-hs textarea{width:100%!important;box-sizing:border-box!important;height:40px!important;padding:8px 12px!important;border:1px solid #d0d5dd!important;border-radius:8px!important;background:#fff!important;font-family:var(--font-body)!important;font-size:14px!important;color:var(--color-vault-navy,#05022A)!important}
+        .ctnav-demo-hs input:focus,.ctnav-demo-hs select:focus,.ctnav-demo-hs textarea:focus{outline:none!important;border-color:var(--color-nova-blue,#5446FF)!important;box-shadow:0 0 0 3px rgba(84,70,255,0.12)!important}
+        .ctnav-demo-hs textarea{height:auto!important;min-height:80px!important}
+        .ctnav-demo-hs fieldset{max-width:none!important;border:none!important;padding:0!important;margin:0!important;display:flex!important;gap:16px!important}
+        @media(max-width:639px){.ctnav-demo-hs fieldset{flex-direction:column!important}}
+        .ctnav-demo-hs fieldset .hs-form-field{flex:1!important}
+        .ctnav-demo-hs .hs-fieldtype-intl-phone,.ctnav-demo-hs .hs-fieldtype-intl-phone.hs-input{display:flex!important;flex-direction:row!important;gap:8px!important;width:100%!important;max-width:100%!important;padding:0!important;border:none!important;background:transparent!important;height:auto!important;box-shadow:none!important}
+        .ctnav-demo-hs .hs-fieldtype-intl-phone select{width:130px!important;max-width:38%!important;flex-shrink:0!important}
+        .ctnav-demo-hs .hs-fieldtype-intl-phone input{flex:1 1 auto!important;min-width:0!important}
+        .ctnav-demo-hs .hs-form-booleancheckbox label,.ctnav-demo-hs .legal-consent-container label{display:flex!important;align-items:flex-start!important;gap:8px!important;font-size:12px!important;line-height:1.45!important;color:#667085!important;cursor:pointer!important}
+        .ctnav-demo-hs input[type="checkbox"]{width:18px!important;height:18px!important;margin-top:2px!important;flex-shrink:0!important;accent-color:var(--color-nova-blue,#5446FF)!important}
+        .ctnav-demo-hs .inputs-list,.ctnav-demo-hs .hs-error-msgs{list-style:none!important;padding:0!important;margin:4px 0 0!important}
+        .ctnav-demo-hs .hs-error-msgs,.ctnav-demo-hs .hs-error-msg{font-size:12px!important;color:#ef4444!important}
+        .ctnav-demo-hs input[type="submit"],.ctnav-demo-hs .hs-button{width:100%!important;padding:12px 24px!important;border:1px solid var(--color-nova-blue,#5446FF)!important;border-radius:8px!important;background:var(--color-nova-blue,#5446FF)!important;color:#fff!important;font-family:var(--font-body)!important;font-size:15px!important;font-weight:500!important;cursor:pointer!important}
+        .ctnav-demo-hs fieldset:has([class*="hs_utm_"]),.ctnav-demo-hs .hs-form-field[style*="display: none"]{display:none!important}
+      `;
+      document.head.appendChild(style);
+
+      fbModal = document.createElement("div");
+      fbModal.setAttribute("data-ctnav-demo-modal", "");
+      fbModal.setAttribute("role", "dialog");
+      fbModal.setAttribute("aria-modal", "true");
+      fbModal.setAttribute("aria-hidden", "true");
+      fbModal.style.cssText =
+        "position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;";
+      fbModal.innerHTML = `
+        <div style="position:relative;max-height:90vh;width:100%;max-width:560px;overflow-y:auto;border-radius:12px;background:#ffffff;padding:28px;box-shadow:0 24px 64px rgba(5,2,42,0.24);">
+          <button type="button" data-ctnav-demo-close aria-label="Close" style="position:absolute;right:16px;top:16px;display:inline-flex;height:36px;width:36px;cursor:pointer;align-items:center;justify-content:center;border-radius:8px;border:0;background:transparent;color:#667085;">
+            <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M13 1L1 13M1 1L13 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <h3 style="margin:0;padding-right:40px;font-family:var(--font-heading,inherit);font-weight:500;color:var(--color-vault-navy,#05022A);font-size:22px;line-height:1.3;">Book a demo</h3>
+          <p style="margin:8px 0 0;font-family:var(--font-body,inherit);color:#667085;font-size:14px;line-height:1.5;">Tell us a little about you and we will be in touch.</p>
+          <div id="ctnav-demo-hs-mount" class="ctnav-demo-hs" style="margin-top:24px;">
+            <div data-ctnav-loading style="padding:24px 0;text-align:center;font-family:var(--font-body,inherit);font-size:14px;color:#667085;">Loading form…</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(fbModal);
+
+      fbModal
+        .querySelector("[data-ctnav-demo-close]")
+        ?.addEventListener("click", closeFallbackModal);
+      fbModal.addEventListener("click", (ev) => {
+        if (ev.target === fbModal) closeFallbackModal();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && fbModal.style.display === "flex") {
+          closeFallbackModal();
+        }
+      });
+      return fbModal;
+    };
+
+    const mountFallbackHubspot = () => {
+      if (fbMounted) return;
+      const create = () => {
+        if (fbMounted || !(window.hbspt && window.hbspt.forms)) return;
+        fbMounted = true;
+        window.hbspt.forms.create({
+          region: "na2",
+          portalId: "245744706",
+          formId: "5c52d4ba-5345-413a-b3cd-0ccec450aa30",
+          target: "#ctnav-demo-hs-mount",
+          onFormReady: () => {
+            fbModal?.querySelector("[data-ctnav-loading]")?.remove();
+          },
+        });
+      };
+      if (window.hbspt && window.hbspt.forms) {
+        create();
+        return;
+      }
+      if (
+        !document.querySelector('script[src*="hsforms.net/forms/embed/v2.js"]')
+      ) {
+        const s = document.createElement("script");
+        s.src = "https://js-na2.hsforms.net/forms/embed/v2.js";
+        s.async = true;
+        s.onload = create;
+        document.head.appendChild(s);
+      }
+      let tries = 0;
+      const poll = setInterval(() => {
+        tries++;
+        if (window.hbspt && window.hbspt.forms) {
+          clearInterval(poll);
+          create();
+        } else if (tries > 100) {
+          clearInterval(poll);
+        }
+      }, 100);
+    };
+
+    document.addEventListener("click", (e) => {
+      if (!e.target || !e.target.closest) return;
+      const opener = e.target.closest("[data-nav-cta], [data-demo-open]");
+      if (!opener) return;
+      setPanelOpen(false);
+      // If the page already ships its own `[data-demo-modal]` section, let that
+      // section's delegated `[data-demo-open]` listener handle it.
+      if (document.querySelector("[data-demo-modal]")) return;
+      e.preventDefault();
+      fbLastFocused = opener;
+      const modal = ensureFallbackModal();
+      modal.style.display = "flex";
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      mountFallbackHubspot();
+      modal.querySelector("[data-ctnav-demo-close]")?.focus();
     });
   })();
 </script>
