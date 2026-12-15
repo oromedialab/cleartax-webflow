@@ -1,18 +1,17 @@
 ---
 /**
- * "Why Saudi leaders choose ClearTax" — Figma node 15121:30558 ("Container -
- * Testimonial"). The paste unit.
- *
- * Structure, styling and behaviour live in `_shared/TestimonialsRb.astro`; this
- * file owns the content. Props must be supplied here, inside a section file,
- * because the embed route renders sections with no props.
- *
- * Quotes and title are byte-identical to `france-regional/Testimonials.astro`
- * and `oman-regional/Testimonials.astro` — the Figma shows the same five-quote
- * set for this page.
+ * Standalone Testimonials carousel for KSA Product page.
+ * Self-contained (no `_shared/TestimonialsRb.astro` import) so the wide Malabar
+ * card can use `slidesPerView: "auto"` without touching any other page.
  */
-import TestimonialsRb from "../_shared/TestimonialsRb.astro";
-import type { Testimonial } from "../_shared/TestimonialsRb.astro";
+interface Testimonial {
+    img: string;
+    desc: string;
+    name: string;
+    role: string;
+    place: string;
+    wide?: boolean;
+}
 
 const Leaders: Testimonial[] = [
     {
@@ -50,7 +49,219 @@ const Leaders: Testimonial[] = [
         role: "Director of Enterprise Enablement, Salam Telco",
         place: "Saudi Arabia",
     },
+    {
+        img: "https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b21342c176a2acb396e2235_malabar.png",
+        desc: "As a leading jewellery brand with multiple entities, we needed an e-invoicing partner who could manage both scale and complexity. ClearTax has delivered on both. Their platform handles our operations seamlessly, and their team brings genuine regulatory depth, approaching even the most intricate scenarios with diligence and transparency. We're glad to have ClearTax as our partner.",
+        name: "Mr. Abdul Rasheed,",
+        role: "Head of Finance, Malabar Gold & Diamonds.",
+        place: "India",
+        wide: true,
+    },
 ];
 ---
 
-<TestimonialsRb title="What our customers say?" Leaders={Leaders} />
+<section class="bg-generic-00 py-12 lg:py-20">
+    <div class="w-full max-w-[var(--container-max)] mx-auto px-4 md:px-6">
+        <div class="text-center mb-12 max-w-195 mx-auto">
+            <h2
+                class="text-[length:var(--fs-h1)] font-medium leading-[length:var(--lh-h1)]"
+            >
+                What our customers say?
+            </h2>
+        </div>
+
+        <div class="relative">
+            <div
+                class="swiper ksap-trusted-swiper"
+                style="mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);"
+            >
+                <div class="swiper-wrapper !items-stretch" style="height:auto">
+                    {
+                        Leaders.map((items) => (
+                            <div
+                                class:list={[
+                                    "swiper-slide !h-auto !flex",
+                                    items.wide
+                                        ? "!w-[90vw] sm:!w-[480px] lg:!w-[560px]"
+                                        : "!w-[82vw] sm:!w-[340px] lg:!w-[390px]",
+                                ]}
+                            >
+                                <div class="flex flex-col p-4 md:p-6 bg-generic-00 w-full h-full border border-neutral-300 rounded-xl">
+                                    <img
+                                        src={items.img}
+                                        alt={items.name}
+                                        width="80"
+                                        height="80"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="h-[80px] w-[80px] rounded-[16px] mb-5"
+                                    />
+                                    <p
+                                        class:list={[
+                                            "text-vault-navy/70 font-normal text-[length:var(--fs-body)] leading-[length:var(--lh-body)]",
+                                            !items.wide && "max-w-100",
+                                        ]}
+                                    >
+                                        {items.desc}
+                                    </p>
+                                    <div class="mt-auto pt-3">
+                                        <h3 class="text-vault-navy font-semibold text-[length:var(--fs-body)] leading-[length:var(--lh-body)] mb-1">
+                                            {items.name}
+                                        </h3>
+                                        <p class="text-vault-navy/70 font-medium text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] mb-1">
+                                            {items.role}
+                                        </p>
+                                        <p class="text-vault-navy/70 font-medium text-[length:var(--fs-body-xs)] leading-[length:var(--lh-body-xs)]">
+                                            {items.place}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <button
+                type="button"
+                class="ksap-swiper-prev absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-generic-00 border border-neutral-300 shadow-sm flex items-center justify-center text-vault-navy cursor-pointer"
+                aria-label="Previous testimonial"
+            >
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+            </button>
+            <button
+                type="button"
+                class="ksap-swiper-next absolute right-2 sm:right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-generic-00 border border-neutral-300 shadow-sm flex items-center justify-center text-vault-navy cursor-pointer"
+                aria-label="Next testimonial"
+            >
+                <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M9 18l6-6-6-6"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+</section>
+
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+/>
+<script
+    is:inline
+    src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<style is:inline>
+    .ksap-trusted-swiper .swiper-slide {
+        transform: translateZ(0);
+        backface-visibility: hidden;
+    }
+    .ksap-swiper-prev.swiper-button-disabled,
+    .ksap-swiper-next.swiper-button-disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+</style>
+
+<script is:inline>
+    (function () {
+        let attempts = 0;
+        const maxAttempts = 100;
+
+        const initSwiper = () => {
+            const swiperEl = document.querySelector(".ksap-trusted-swiper");
+            if (!swiperEl) return;
+            if (swiperEl.dataset.swiperReady === "true") return;
+
+            if (typeof Swiper === "undefined") {
+                if (attempts++ < maxAttempts) {
+                    setTimeout(initSwiper, 50);
+                }
+                return;
+            }
+
+            swiperEl.dataset.swiperReady = "true";
+
+            const root =
+                swiperEl.closest(".relative") ||
+                swiperEl.closest("section") ||
+                document;
+            const prevEl =
+                root.querySelector(".ksap-swiper-prev") || ".ksap-swiper-prev";
+            const nextEl =
+                root.querySelector(".ksap-swiper-next") || ".ksap-swiper-next";
+
+            try {
+                new Swiper(swiperEl, {
+                    slidesPerView: "auto",
+                    spaceBetween: 16,
+                    loop: true,
+                    speed: 500,
+                    navigation: {
+                        prevEl: prevEl,
+                        nextEl: nextEl,
+                    },
+                    grabCursor: true,
+                    breakpoints: {
+                        640: { spaceBetween: 20 },
+                        1024: { spaceBetween: 24 },
+                    },
+                });
+            } catch (e) {
+                console.error("Swiper initialization error:", e);
+            }
+        };
+
+        if (!document.querySelector('link[href*="swiper-bundle"]')) {
+            const link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href =
+                "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css";
+            document.head.appendChild(link);
+        }
+
+        if (typeof Swiper === "undefined") {
+            const existingScript = document.querySelector(
+                'script[src*="swiper-bundle"]',
+            );
+            if (existingScript) {
+                existingScript.addEventListener("load", initSwiper);
+            } else {
+                const script = document.createElement("script");
+                script.src =
+                    "https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js";
+                script.onload = initSwiper;
+                document.head.appendChild(script);
+            }
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initSwiper);
+        } else {
+            initSwiper();
+        }
+
+        window.addEventListener("load", initSwiper);
+    })();
+</script>

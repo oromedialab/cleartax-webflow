@@ -62,7 +62,7 @@ const flows: Flow[] = [
                                 <div
                                     data-ksap-step={idx}
                                     class:list={[
-                                        "ksap-ong-step flex w-full lg:flex-1 items-center gap-3 rounded-xl border bg-generic-00 px-4 py-3.5 text-left transition-all duration-500 ease-in-out select-none",
+                                        "ksap-ong-step flex w-full lg:flex-1 items-center gap-3 rounded-xl border bg-generic-00 px-4 py-3.5 text-left select-none",
                                         idx === 0
                                             ? "is-active border-nova-blue"
                                             : "border-neutral-300",
@@ -70,7 +70,7 @@ const flows: Flow[] = [
                                 >
                                     <span
                                         class:list={[
-                                            "ksap-ong-num flex h-7 w-7 shrink-0 items-center bg-[#FBFBFC] justify-center rounded-md border font-body text-[length:var(--fs-label-sm)] leading-none font-medium transition-colors duration-500 ease-in-out",
+                                            "ksap-ong-num flex h-7 w-7 shrink-0 items-center bg-[#FBFBFC] justify-center rounded-md border font-body text-[length:var(--fs-label-sm)] leading-none font-medium",
                                             idx === 0
                                                 ? "border-[#666666] text-vault-navy"
                                                 : "border-[#C3C7CD] text-neutral-500",
@@ -80,7 +80,7 @@ const flows: Flow[] = [
                                     </span>
                                     <span
                                         class:list={[
-                                            "ksap-ong-label font-body text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-medium transition-colors duration-500 ease-in-out",
+                                            "ksap-ong-label font-body text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-medium",
                                             idx === 0
                                                 ? "text-vault-navy"
                                                 : "text-neutral-500",
@@ -94,7 +94,7 @@ const flows: Flow[] = [
                                     <span
                                         data-ksap-arrow={idx}
                                         class:list={[
-                                            "ksap-ong-arrow flex shrink-0 items-center justify-center transition-colors duration-500 ease-in-out max-lg:rotate-90",
+                                            "ksap-ong-arrow flex shrink-0 items-center justify-center max-lg:rotate-90",
                                             idx === 0
                                                 ? "text-nova-blue"
                                                 : "text-neutral-400",
@@ -210,11 +210,11 @@ const flows: Flow[] = [
             const progress = elapsed / CYCLE_MS;
 
             controllers.forEach((ctrl) => {
-                const exact = progress * ctrl.count;
-                const idx = Math.min(ctrl.count - 1, Math.floor(exact));
-                const slotPos = exact - idx;
-                // Fade out in the last 18% of each slot before highlighting the next step
-                ctrl.setActive(slotPos < 0.82 ? idx : -1);
+                const idx = Math.min(
+                    ctrl.count - 1,
+                    Math.floor(progress * ctrl.count),
+                );
+                ctrl.setActive(idx);
             });
 
             rafId = requestAnimationFrame(tick);
