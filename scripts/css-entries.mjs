@@ -121,6 +121,7 @@ export const PAGE_TARGETS = [
   { name: 'belgium-product', input: 'src/styles/belgium-product.css', page: 'src/pages/belgium-product.astro' },
   { name: 'compliance-agent', input: 'src/styles/compliance-agent.css', page: 'src/pages/compliance-agent.astro' },
   { name: 'malaysia-product', input: 'src/styles/malaysia-product.css', page: 'src/pages/malaysia-product.astro' },
+  { name: 'ksa-product', input: 'src/styles/ksa-product.css', page: 'src/pages/ksa-product.astro' },
 ];
 
 /**
