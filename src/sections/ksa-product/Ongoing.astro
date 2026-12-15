@@ -1,0 +1,239 @@
+---
+/**
+ * "Go-live was the milestone. Every invoice is the ongoing test." — KSA Product page.
+ * Two-row workflow diagram comparing Standard invoice (4 steps) and Simplified
+ * invoice (3 steps) inside a single bordered card.
+ *
+ * Classes and ids are `ksap-ong-` prefixed: embeds share one namespace per page.
+ */
+interface Flow {
+    id: string;
+    title: string;
+    steps: string[];
+}
+
+const flows: Flow[] = [
+    {
+        id: "standard",
+        title: "Standard invoice",
+        steps: ["Generate", "Submit", "Obtain clearance", "Share with buyer"],
+    },
+    {
+        id: "simplified",
+        title: "Simplified invoice",
+        steps: ["Generate", "Share with buyer", "Report within 24 hours"],
+    },
+];
+---
+
+<section id="ksap-ongoing" class="bg-generic-00 py-12 md:py-20">
+    <div class="max-w-[var(--container-max)] w-full mx-auto px-4 md:px-6 flex flex-col items-center gap-6 md:gap-12">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center">
+            <span class="font-body m-0 mb-2 font-semibold text-nova-blue tracking-[1px] text-[length:var(--fs-label-sm)] leading-[length:var(--lh-label-sm)]">
+                OPERATIONAL PRIORITY BANNER
+            </span>
+            <h2 class="m-0 mb-4 font-heading font-medium text-vault-navy max-w-142 text-[length:var(--fs-h3)] leading-[length:var(--lh-h3)] md:text-[length:var(--fs-h1)] md:leading-[length:var(--lh-h1)] tracking-[-0.5px]">
+                Go-live was the milestone.
+                <br /> Every invoice is the ongoing test.
+            </h2>
+            <p class="max-w-258 m-0 font-body font-normal text-neutral-500 text-[length:var(--fs-body)] lg:text-[length:var(--fs-body-lg)] leading-[length:var(--lh-body)] lg:leading-[length:var(--lh-body-lg)]">
+                In the Integration Phase, standard tax invoices need ZATCA
+                clearance before you can pass them to the buyer. Simplified tax
+                invoices need to be reported within 24 hours of generation. Your
+                daily workflow will need to keep both of those on track.
+            </p>
+        </div>
+
+        <!-- Flows Card -->
+        <div class="w-full rounded-xl border border-neutral-300 bg-generic-00 divide-y divide-neutral-200 overflow-hidden">
+            {flows.map((flow) => (
+                <div
+                    class="flex flex-col items-center gap-6 p-4 md:px-6 md:py-8"
+                    data-ksap-flow={flow.id}
+                >
+                    <h3 class="m-0 text-center font-heading font-medium text-vault-navy text-[length:var(--fs-h6)] leading-[length:var(--lh-h6)]">
+                        {flow.title}
+                    </h3>
+
+                    <div class="flex w-full flex-col items-center gap-3 lg:flex-row lg:items-stretch lg:gap-3">
+                        {flow.steps.map((label, idx) => (
+                            <>
+                                <div
+                                    data-ksap-step={idx}
+                                    class:list={[
+                                        "ksap-ong-step flex w-full lg:flex-1 items-center gap-3 rounded-xl border bg-generic-00 px-4 py-3.5 text-left transition-all duration-500 ease-in-out select-none",
+                                        idx === 0
+                                            ? "is-active border-nova-blue"
+                                            : "border-neutral-300",
+                                    ]}
+                                >
+                                    <span
+                                        class:list={[
+                                            "ksap-ong-num flex h-7 w-7 shrink-0 items-center bg-[#FBFBFC] justify-center rounded-md border font-body text-[length:var(--fs-label-sm)] leading-none font-medium transition-colors duration-500 ease-in-out",
+                                            idx === 0
+                                                ? "border-[#666666] text-vault-navy"
+                                                : "border-[#C3C7CD] text-neutral-500",
+                                        ]}
+                                    >
+                                        {idx + 1}
+                                    </span>
+                                    <span
+                                        class:list={[
+                                            "ksap-ong-label font-body text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-medium transition-colors duration-500 ease-in-out",
+                                            idx === 0
+                                                ? "text-vault-navy"
+                                                : "text-neutral-500",
+                                        ]}
+                                    >
+                                        {label}
+                                    </span>
+                                </div>
+
+                                {idx < flow.steps.length - 1 && (
+                                    <span
+                                        data-ksap-arrow={idx}
+                                        class:list={[
+                                            "ksap-ong-arrow flex shrink-0 items-center justify-center transition-colors duration-500 ease-in-out max-lg:rotate-90",
+                                            idx === 0
+                                                ? "text-nova-blue"
+                                                : "text-neutral-400",
+                                        ]}
+                                        aria-hidden="true"
+                                    >
+                                        <svg
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 18 18"
+                                            fill="none"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                            <path
+                                                d="M3.75 9H14.25M14.25 9L9.75 4.5M14.25 9L9.75 13.5"
+                                                stroke="currentColor"
+                                                stroke-width="1.5"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            />
+                                        </svg>
+                                    </span>
+                                )}
+                            </>
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+</section>
+
+<script is:inline>
+    (function () {
+        const root = document.getElementById("ksap-ongoing");
+        if (!root) return;
+
+        const reduceMotion =
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const CYCLE_MS = 8000;
+
+        const controllers = Array.from(
+            root.querySelectorAll("[data-ksap-flow]"),
+        )
+            .map((flowEl) => {
+                const steps = Array.from(
+                    flowEl.querySelectorAll("[data-ksap-step]"),
+                );
+                const arrows = Array.from(
+                    flowEl.querySelectorAll("[data-ksap-arrow]"),
+                );
+                if (!steps.length) return null;
+
+                let active = 0;
+
+                function setActive(index) {
+                    if (index === active) return;
+                    active = index;
+                    steps.forEach((step, i) => {
+                        const isCurrent = i === active;
+                        step.classList.toggle("is-active", isCurrent);
+                        step.classList.toggle("border-nova-blue", isCurrent);
+                        step.classList.toggle("border-neutral-300", !isCurrent);
+
+                        const num = step.querySelector(".ksap-ong-num");
+                        const label = step.querySelector(".ksap-ong-label");
+                        if (num) {
+                            num.classList.toggle("border-[#666666]", isCurrent);
+                            num.classList.toggle("text-vault-navy", isCurrent);
+                            num.classList.toggle(
+                                "border-[#C3C7CD]",
+                                !isCurrent,
+                            );
+                            num.classList.toggle(
+                                "text-neutral-500",
+                                !isCurrent,
+                            );
+                        }
+                        if (label) {
+                            label.classList.toggle(
+                                "text-vault-navy",
+                                isCurrent,
+                            );
+                            label.classList.toggle(
+                                "text-neutral-500",
+                                !isCurrent,
+                            );
+                        }
+                    });
+
+                    arrows.forEach((arrow, i) => {
+                        const isLit = i === active;
+                        arrow.classList.toggle("text-nova-blue", isLit);
+                        arrow.classList.toggle("text-neutral-400", !isLit);
+                    });
+                }
+
+                return { count: steps.length, setActive };
+            })
+            .filter(Boolean);
+
+        if (!controllers.length || reduceMotion) return;
+
+        let elapsed = 0;
+        let lastTick = 0;
+        let rafId = 0;
+
+        function tick(now) {
+            elapsed = (elapsed + (now - lastTick)) % CYCLE_MS;
+            lastTick = now;
+            const progress = elapsed / CYCLE_MS;
+
+            controllers.forEach((ctrl) => {
+                const exact = progress * ctrl.count;
+                const idx = Math.min(ctrl.count - 1, Math.floor(exact));
+                const slotPos = exact - idx;
+                // Fade out in the last 18% of each slot before highlighting the next step
+                ctrl.setActive(slotPos < 0.82 ? idx : -1);
+            });
+
+            rafId = requestAnimationFrame(tick);
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    if (!rafId) {
+                        lastTick = performance.now();
+                        rafId = requestAnimationFrame(tick);
+                    }
+                } else if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = 0;
+                }
+            },
+            { threshold: 0.2 },
+        );
+        observer.observe(root);
+    })();
+</script>
