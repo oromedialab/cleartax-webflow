@@ -93,6 +93,7 @@ export const PAGE_TARGETS = [
   { name: 'poland-regional', input: 'src/styles/poland-regional.css', page: 'src/pages/poland-regional.astro' },
   { name: 'qatar-regional', input: 'src/styles/qatar-regional.css', page: 'src/pages/qatar-regional.astro' },
   { name: 'thankyou', input: 'src/styles/thankyou.css', page: 'src/pages/thankyou.astro' },
+  { name: '404', input: 'src/styles/404.css', page: 'src/pages/404.astro' },
   { name: 'malaysia-regional', input: 'src/styles/malaysia-regional.css', page: 'src/pages/malaysia-regional.astro' },
   { name: 'real-estate', input: 'src/styles/real-estate.css', page: 'src/pages/real-estate.astro' },
   { name: 'manufacturing', input: 'src/styles/manufacturing.css', page: 'src/pages/manufacturing.astro' },
@@ -120,6 +121,7 @@ export const PAGE_TARGETS = [
   { name: 'belgium-product', input: 'src/styles/belgium-product.css', page: 'src/pages/belgium-product.astro' },
   { name: 'compliance-agent', input: 'src/styles/compliance-agent.css', page: 'src/pages/compliance-agent.astro' },
   { name: 'malaysia-product', input: 'src/styles/malaysia-product.css', page: 'src/pages/malaysia-product.astro' },
+  { name: 'ksa-product', input: 'src/styles/ksa-product.css', page: 'src/pages/ksa-product.astro' },
 ];
 
 /**
