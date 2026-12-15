@@ -1,0 +1,103 @@
+---
+/**
+ * 404 hero — centred "ERROR 404" over the shared lime dot field. The dots are
+ * this screen's single Flux Lime use. No footer, matching the design.
+ */
+import Dotgrid from "../_shared/Dotgrid.astro";
+
+const homeHref = "https://www.cleartax.com";
+
+// Each digit is a reel that spins through `digits` and lands on the last one.
+// Different lengths + delays make the three wheels settle one after another.
+const reels = [
+    { digits: [0, 7, 8, 9, 1, 2, 3, 4], duration: 1.6, delay: 0.2 },
+    { digits: [0, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0], duration: 2.0, delay: 0.3 },
+    { digits: [0, 9, 0, 1, 2, 3, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4], duration: 2.4, delay: 0.4 },
+];
+---
+
+<section
+    id="error404-hero"
+    class="relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-50 px-4 pt-32 pb-16 md:px-6"
+>
+    <Dotgrid containerId="error404-hero" />
+    <!-- Fade the field out at the top and bottom -->
+    <div
+        class="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(180deg,_#FFF_0%,_rgba(255,255,255,0)_25%,_rgba(250,250,250,0)_75%,_#FAFAFA_100%)]"
+    >
+    </div>
+
+    <div class="relative z-10 flex flex-col items-center gap-6 text-center">
+        <div class="flex flex-col items-center gap-2">
+            <h1
+                class="m-0 font-heading font-semibold uppercase text-vault-navy text-[length:var(--fs-display-lg)] leading-[length:var(--lh-display-lg)] tracking-[-1px]"
+            >
+                Error{" "}
+                <span class="e404-wheel text-nova-blue" role="img" aria-label="404">
+                    {reels.map((r) => (
+                        <span class="e404-reel" aria-hidden="true">
+                            <span
+                                class="e404-strip"
+                                style={`--n:${r.digits.length};--dur:${r.duration}s;--delay:${r.delay}s`}
+                            >
+                                {r.digits.map((d) => (
+                                    <span class="e404-digit">{d}</span>
+                                ))}
+                            </span>
+                        </span>
+                    ))}
+                </span>
+            </h1>
+            <p
+                class="m-0 font-body font-medium text-vault-navy text-[length:var(--fs-body-lg)] leading-[length:var(--lh-body-lg)]"
+            >
+                There isn’t much to see here
+            </p>
+        </div>
+
+        <a
+            href={homeHref}
+            class="inline-flex w-[187px] items-center justify-center rounded-lg border border-nova-blue bg-nova-blue px-5 py-3.5 shadow-[0_2px_3px_0_rgba(16,24,40,0.06)] font-body text-[length:var(--fs-body)] leading-[length:var(--lh-body)] font-medium text-generic-00 no-underline transition-colors duration-200 hover:bg-generic-00 hover:text-nova-blue"
+        >
+            Back to homepage
+        </a>
+    </div>
+</section>
+
+<style is:global>
+    /* Picker wheel: each reel is one line tall and clips a tall strip of digits
+       that scrolls up and decelerates onto the final one. */
+    .e404-wheel {
+        display: inline-flex;
+    }
+    .e404-reel {
+        display: block;
+        height: 1lh;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0, #000 14%, #000 86%, transparent 100%);
+    }
+    .e404-strip {
+        display: flex;
+        flex-direction: column;
+        animation: e404-spin var(--dur) cubic-bezier(0.17, 0.84, 0.3, 1) var(--delay) both;
+    }
+    .e404-digit {
+        display: block;
+        height: 1lh;
+    }
+    @keyframes e404-spin {
+        from {
+            transform: translateY(0);
+        }
+        to {
+            transform: translateY(calc(-100% * (var(--n) - 1) / var(--n)));
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .e404-strip {
+            animation: none;
+            transform: translateY(calc(-100% * (var(--n) - 1) / var(--n)));
+        }
+    }
+</style>
