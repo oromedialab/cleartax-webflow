@@ -187,10 +187,28 @@ const {
       }
     };
 
+    const observeAndInit = () => {
+      const container = document.getElementById("giwip-contact");
+      if (!container || !("IntersectionObserver" in window)) {
+        checkAndInit();
+        return;
+      }
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0].isIntersecting) {
+            observer.disconnect();
+            checkAndInit();
+          }
+        },
+        { rootMargin: "300px 0px" },
+      );
+      observer.observe(container);
+    };
+
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", checkAndInit);
+      document.addEventListener("DOMContentLoaded", observeAndInit);
     } else {
-      checkAndInit();
+      observeAndInit();
     }
   })();
 </script>

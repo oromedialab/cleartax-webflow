@@ -661,43 +661,74 @@ const stats: { label: string; value: string; width: string }[] = [
         paint();
         isFirstFrame = false;
       }
-      requestAnimationFrame(draw);
+
+      if (hover || moving || presence > 0 || engagement > 0) {
+        rafId = requestAnimationFrame(draw);
+      } else {
+        rafId = 0;
+      }
     }
 
-    window.addEventListener("resize", initGrid);
-    initGrid();
-    requestAnimationFrame(draw);
-
-    section.addEventListener("mousemove", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const sx = rect.width ? width / rect.width : 1;
-      const sy = rect.height ? height / rect.height : 1;
-      const nx = (e.clientX - rect.left) * sx;
-      const ny = (e.clientY - rect.top) * sy;
-      if (!hover) {
-        // Re-entering: seed prev with the entry point, or the jump from the last
-        // position would register as a colossal cursor speed.
-        mouse.prevX = nx;
-        mouse.prevY = ny;
+    let rafId = 0;
+    function startLoop() {
+      if (!rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(draw);
       }
-      hover = true;
-      mouse.x = nx;
-      mouse.y = ny;
-    });
+    }
 
-    section.addEventListener("mouseleave", () => {
-      // Dropping `hover` is what matters: the focus starts its swing back to the
-      // centre, the strokes reel in and the pull lets go. Nothing reads the
-      // parked coordinates while `hover` is false, and re-entry reseeds them.
-      hover = false;
-      speed = 0;
+    window.addEventListener("resize", () => {
+      initGrid();
+      paint();
     });
+    initGrid();
+    paint();
+    isFirstFrame = false;
+
+    const supportsHover =
+      !window.matchMedia || window.matchMedia("(hover: hover)").matches;
+
+    if (supportsHover) {
+      section.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = rect.width ? width / rect.width : 1;
+        const sy = rect.height ? height / rect.height : 1;
+        const nx = (e.clientX - rect.left) * sx;
+        const ny = (e.clientY - rect.top) * sy;
+        if (!hover) {
+          // Re-entering: seed prev with the entry point, or the jump from the last
+          // position would register as a colossal cursor speed.
+          mouse.prevX = nx;
+          mouse.prevY = ny;
+        }
+        hover = true;
+        mouse.x = nx;
+        mouse.y = ny;
+        startLoop();
+      });
+
+      section.addEventListener("mouseleave", () => {
+        // Dropping `hover` is what matters: the focus starts its swing back to the
+        // centre, the strokes reel in and the pull lets go. Nothing reads the
+        // parked coordinates while `hover` is false, and re-entry reseeds them.
+        hover = false;
+        speed = 0;
+      });
+    }
+  }
+
+  function scheduleFrHeroGrid() {
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(initFrHeroGrid, { timeout: 500 });
+    } else {
+      setTimeout(initFrHeroGrid, 150);
+    }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initFrHeroGrid);
+    document.addEventListener("DOMContentLoaded", scheduleFrHeroGrid);
   } else {
-    initFrHeroGrid();
+    scheduleFrHeroGrid();
   }
 </script>
 
