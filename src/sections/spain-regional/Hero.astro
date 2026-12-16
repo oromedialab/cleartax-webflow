@@ -101,7 +101,7 @@ const {
 
       <!-- Right Column: Inline Video -->
       <div class="lg:col-span-6 w-full">
-        <div class="relative w-full aspect-video overflow-hidden rounded-xl shadow-sm">
+        <div data-video-poster class="relative w-full aspect-video overflow-hidden rounded-xl shadow-sm">
           <iframe
             class="absolute inset-0 w-full h-full border-0"
             src="https://drive.google.com/file/d/1yyrDiQNyp53TWN9Fn-cFqD44LQvghoCH/preview"
@@ -110,6 +110,18 @@ const {
             allowfullscreen
             loading="lazy"
           ></iframe>
+          <div data-video-poster-cover aria-hidden="true" class="pointer-events-none absolute inset-0">
+            <img
+              src="https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b22557b968a59cd4fbaf015_Lipton%E2%80%99s%20E-Invoicing%20Customer%20Story.png"
+              alt=""
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+            <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-16 h-16 md:w-20 md:h-20 rounded-xl bg-white/70 transition-transform duration-200">
+              <svg class="w-9 h-9 md:w-10 md:h-10 ml-1" viewBox="0 0 24 24" fill="none" stroke="#05022A" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                <path d="M7 4.5v15l12-7.5z"></path>
+              </svg>
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -503,4 +515,23 @@ const {
   } else {
     scheduleHeroGrid();
   }
+</script>
+
+<script is:inline>
+    /* Poster over a Drive player. The poster ignores pointer events, so the click
+     lands on Drive's own play button and starts the video; the window loses
+     focus to the iframe at that moment, which is the cue to remove the poster. */
+    (function () {
+        if (window.__videoPosterInit) return;
+        window.__videoPosterInit = true;
+        window.addEventListener("blur", function () {
+            setTimeout(function () {
+                document.querySelectorAll("[data-video-poster]").forEach(function (wrap) {
+                    var frame = wrap.querySelector("iframe");
+                    var cover = wrap.querySelector("[data-video-poster-cover]");
+                    if (cover && frame && document.activeElement === frame) cover.remove();
+                });
+            }, 0);
+        });
+    })();
 </script>
