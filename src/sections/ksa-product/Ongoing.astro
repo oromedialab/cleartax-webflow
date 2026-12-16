@@ -62,7 +62,7 @@ const flows: Flow[] = [
                                 <div
                                     data-ksap-step={idx}
                                     class:list={[
-                                        "ksap-ong-step flex w-full lg:flex-1 items-center gap-3 rounded-xl border bg-generic-00 px-4 py-3.5 text-left select-none",
+                                        "ksap-ong-step flex w-full lg:flex-1 items-center gap-3 rounded-xl border bg-generic-00 px-4 py-3.5 text-left transition-all duration-500 ease-in-out select-none",
                                         idx === 0
                                             ? "is-active border-nova-blue"
                                             : "border-neutral-300",
@@ -70,7 +70,7 @@ const flows: Flow[] = [
                                 >
                                     <span
                                         class:list={[
-                                            "ksap-ong-num flex h-7 w-7 shrink-0 items-center bg-[#FBFBFC] justify-center rounded-md border font-body text-[length:var(--fs-label-sm)] leading-none font-medium",
+                                            "ksap-ong-num flex h-7 w-7 shrink-0 items-center bg-[#FBFBFC] justify-center rounded-md border font-body text-[length:var(--fs-label-sm)] leading-none font-medium transition-colors duration-500 ease-in-out",
                                             idx === 0
                                                 ? "border-[#666666] text-vault-navy"
                                                 : "border-[#C3C7CD] text-neutral-500",
@@ -80,7 +80,7 @@ const flows: Flow[] = [
                                     </span>
                                     <span
                                         class:list={[
-                                            "ksap-ong-label font-body text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-medium",
+                                            "ksap-ong-label font-body text-[length:var(--fs-body-sm)] leading-[length:var(--lh-body-sm)] font-medium transition-colors duration-500 ease-in-out",
                                             idx === 0
                                                 ? "text-vault-navy"
                                                 : "text-neutral-500",
@@ -94,7 +94,7 @@ const flows: Flow[] = [
                                     <span
                                         data-ksap-arrow={idx}
                                         class:list={[
-                                            "ksap-ong-arrow flex shrink-0 items-center justify-center max-lg:rotate-90",
+                                            "ksap-ong-arrow flex shrink-0 items-center justify-center transition-colors duration-500 ease-in-out max-lg:rotate-90",
                                             idx === 0
                                                 ? "text-nova-blue"
                                                 : "text-neutral-400",
@@ -156,39 +156,27 @@ const flows: Flow[] = [
                     if (index === active) return;
                     active = index;
                     steps.forEach((step, i) => {
-                        const isCurrent = i === active;
-                        step.classList.toggle("is-active", isCurrent);
-                        step.classList.toggle("border-nova-blue", isCurrent);
-                        step.classList.toggle("border-neutral-300", !isCurrent);
+                        const isLit = i <= active;
+                        step.classList.toggle("is-active", isLit);
+                        step.classList.toggle("border-nova-blue", isLit);
+                        step.classList.toggle("border-neutral-300", !isLit);
 
                         const num = step.querySelector(".ksap-ong-num");
                         const label = step.querySelector(".ksap-ong-label");
                         if (num) {
-                            num.classList.toggle("border-[#666666]", isCurrent);
-                            num.classList.toggle("text-vault-navy", isCurrent);
-                            num.classList.toggle(
-                                "border-[#C3C7CD]",
-                                !isCurrent,
-                            );
-                            num.classList.toggle(
-                                "text-neutral-500",
-                                !isCurrent,
-                            );
+                            num.classList.toggle("border-[#666666]", isLit);
+                            num.classList.toggle("text-vault-navy", isLit);
+                            num.classList.toggle("border-[#C3C7CD]", !isLit);
+                            num.classList.toggle("text-neutral-500", !isLit);
                         }
                         if (label) {
-                            label.classList.toggle(
-                                "text-vault-navy",
-                                isCurrent,
-                            );
-                            label.classList.toggle(
-                                "text-neutral-500",
-                                !isCurrent,
-                            );
+                            label.classList.toggle("text-vault-navy", isLit);
+                            label.classList.toggle("text-neutral-500", !isLit);
                         }
                     });
 
                     arrows.forEach((arrow, i) => {
-                        const isLit = i === active;
+                        const isLit = i <= active;
                         arrow.classList.toggle("text-nova-blue", isLit);
                         arrow.classList.toggle("text-neutral-400", !isLit);
                     });
