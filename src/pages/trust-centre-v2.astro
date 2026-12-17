@@ -1,0 +1,146 @@
+---
+/**
+ * Trust Centre V2 — brand v2. Figma node 15026:9972 ("Trust Centre V2").
+ *
+ * Head plumbing (favicons, font links, deferred GTM/Usercentrics loader) is
+ * the same block every v2 page carries, copied from
+ * src/pages/scale-and-security-page.astro — minus the HubSpot forms embed
+ * script, which that page needs for its Contact section and this one doesn't
+ * have (no HubSpot form anywhere on Trust Centre; the script was pure
+ * render-blocking dead weight — 198 KB / ~3.2s on the live page). Navbar and
+ * Footer are thin wrappers over the `_shared` *Rb primitives; the six
+ * page-local sections own their own content.
+ *
+ * No fonts.css import — that bundle self-hosts the v1 faces. Brand v2 loads
+ * Inter Tight + Google Sans from Google Fonts via the <link> in the head.
+ */
+import "../styles/shared.css";
+import "../styles/.build/trust-centre-v2.css";
+
+import Navbar from "../sections/trust-centre-v2/Navbar.astro";
+import Hero from "../sections/trust-centre-v2/Hero.astro";
+import Stats from "../sections/trust-centre-v2/Stats.astro";
+import DataResidency from "../sections/trust-centre-v2/DataResidency.astro";
+import Certifications from "../sections/trust-centre-v2/Certifications.astro";
+import Built from "../sections/trust-centre-v2/Built.astro";
+import Encrypted from "../sections/trust-centre-v2/Encrypted.astro";
+import Coverage from "../sections/trust-centre-v2/Coverage.astro";
+import TechStack from "../sections/trust-centre-v2/TechStack.astro";
+import Management from "../sections/trust-centre-v2/Management.astro";
+import Response from "../sections/trust-centre-v2/Response.astro";
+import Data from "../sections/trust-centre-v2/Data.astro";
+import EcoSystem from "../sections/trust-centre-v2/EcoSystem.astro";
+import Footer from "../sections/trust-centre-v2/Footer.astro";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClearTax — New Global Trust Centre</title>
+    <meta
+      name="description"
+      content="ClearTax's commitment to your security, privacy, and compliance. Independently audited certifications, sovereign data residency in every region we operate, and compliance coverage across 50+ countries."
+    />
+    <meta
+      name="keywords"
+      content="cleartax trust centre, cleartax security, data residency, sovereign cloud, ISO 27001, SOC 2 Type II, ISO 22301, GDPR, FTA compliance, SAMA compliance, RMiT compliance, e-invoicing security, tax compliance security"
+    />
+    <meta content="index, follow" name="robots" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Preload critical above-the-fold assets -->
+    <link
+      rel="preload"
+      href="https://cdn.prod.website-files.com/6093bce33d9b4bae841b04e3/69dfcff6071b983201f5f097_logo-cleartax.svg"
+      as="image"
+      type="image/svg+xml"
+      fetchpriority="high"
+    />
+
+    <!-- 1. Usercentrics CMP — loads immediately, before anything else -->
+    <script is:inline>
+      (function () {
+        var blockScript = document.createElement("script");
+        blockScript.src =
+          "https://web.cmp.usercentrics.eu/modules/autoblocker.js";
+        document.head.appendChild(blockScript);
+
+        var cmpScript = document.createElement("script");
+        cmpScript.id = "usercentrics-cmp";
+        cmpScript.src = "https://web.cmp.usercentrics.eu/ui/loader.js";
+        cmpScript.setAttribute("data-settings-id", "utqqyaEbvbzrTk");
+        cmpScript.async = true;
+        document.head.appendChild(cmpScript);
+      })();
+    </script>
+
+    <!-- 2. GTM — standard snippet, loaded unconditionally so Search Console and
+         crawlers can see it. Consent is enforced by Google Consent Mode v2:
+         every signal defaults to denied until Usercentrics reports a choice
+         (Usercentrics must have Google Consent Mode enabled / the GTM template
+         in use). The default block MUST run before the GTM snippet. -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+        functionality_storage: "denied",
+        personalization_storage: "denied",
+        security_storage: "granted",
+        wait_for_update: 500,
+      });
+      gtag("set", "ads_data_redaction", true);
+      gtag("set", "url_passthrough", true);
+    </script>
+    <script is:inline>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != "dataLayer" ? "&l=" + l : "";
+        j.async = true;
+        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, "script", "dataLayer", "GTM-P5NDQXGH");
+    </script>
+  </head>
+  <body class="bg-generic-00">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-P5NDQXGH"
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <Navbar />
+    <Hero />
+    <Stats />
+    <DataResidency />
+    <Certifications />
+    <Built />
+    <Encrypted />
+    <Coverage />
+    <TechStack />
+    <Management />
+    <Response />
+    <Data />
+    <EcoSystem />
+    <Footer />
+  </body>
+</html>
