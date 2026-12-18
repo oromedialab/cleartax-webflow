@@ -53,7 +53,7 @@ const loggingPills: string[] = [
 ];
 ---
 
-<section class="bg-generic-00 py-12 lg:py-20">
+<section id="tcv2-response" class="bg-generic-00 py-12 lg:py-20">
     <div class="box-border mx-auto w-full max-w-[var(--container-max)] px-4 md:px-6 flex flex-col items-center gap-6 lg:gap-12">
         <!-- Header -->
         <div class="flex flex-col items-center text-center">
@@ -73,7 +73,10 @@ const loggingPills: string[] = [
         <div class="flex w-full flex-col gap-5">
             <div class="grid w-full grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 <!-- Left Tall Card: Response SLA -->
-                <div class="lg:col-span-4 box-border flex flex-col justify-between gap-10 rounded-xl border border-nova-blue bg-generic-00 p-6 sm:p-8">
+                <div
+                    data-tcv2-resp-card
+                    class="lg:col-span-4 box-border flex flex-col justify-between gap-10 rounded-xl border border-neutral-300 bg-generic-00 p-6 sm:p-8 transition-colors duration-700 ease-out"
+                >
                     <div class="flex flex-col gap-3">
                         <span class="font-body text-[length:var(--fs-label)] leading-[length:var(--lh-label)] font-semibold uppercase tracking-[1px] text-neutral-500">
                             RESPONSE SLA
@@ -94,10 +97,9 @@ const loggingPills: string[] = [
                             aria-hidden="true"
                             class="h-px w-full bg-neutral-200"
                         />
-                        <p class="m-0 font-body text-[length:var(--fs-body)] leading-[length:var(--lh-body)] font-normal text-vault-navy">
-                            First Resolution Time SLA
-                            <br />
-                            for all security incidents.
+                        <p class="m-0 font-body max-w-49 text-[length:var(--fs-body)] leading-[length:var(--lh-body)] font-normal text-vault-navy">
+                            First Resolution Time SLA for all security
+                            incidents.
                         </p>
                     </div>
                 </div>
@@ -141,3 +143,33 @@ const loggingPills: string[] = [
         </div>
     </div>
 </section>
+
+<script is:inline>
+    (function () {
+        const root = document.getElementById("tcv2-response");
+        if (!root) return;
+        const card = root.querySelector("[data-tcv2-resp-card]");
+        if (!card) return;
+
+        function highlight() {
+            card.classList.remove("border-neutral-300");
+            card.classList.add("border-nova-blue");
+        }
+
+        if (!("IntersectionObserver" in window)) {
+            highlight();
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    observer.disconnect();
+                    highlight();
+                }
+            },
+            { threshold: 0.85 },
+        );
+        observer.observe(card);
+    })();
+</script>
