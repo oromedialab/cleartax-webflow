@@ -123,6 +123,7 @@ export const PAGE_TARGETS = [
   { name: 'compliance-agent', input: 'src/styles/compliance-agent.css', page: 'src/pages/compliance-agent.astro' },
   { name: 'malaysia-product', input: 'src/styles/malaysia-product.css', page: 'src/pages/malaysia-product.astro' },
   { name: 'ksa-product', input: 'src/styles/ksa-product.css', page: 'src/pages/ksa-product.astro' },
+  { name: 'singapore-product', input: 'src/styles/singapore-product.css', page: 'src/pages/singapore-product.astro' },
 ];
 
 /**
