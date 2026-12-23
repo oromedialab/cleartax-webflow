@@ -1,0 +1,298 @@
+---
+/**
+ * Customer-reviews popup for the Germany Product page — port of the one on the
+ * live cleartax.com/de/en/e-invoicing-software page.
+ *
+ * Opened by the rating in `Hero.astro` (any element with `data-reviews-open`).
+ * Closes on the X, the backdrop or Esc; the chips filter by star rating.
+ *
+ * It is its own section, not part of the hero, because the 100 reviews are
+ * ~20 KB of data and the hero already carries the stroke-field script — together
+ * they would crowd the ~50 KB Embed cap. Paste this embed anywhere on the page:
+ * the overlay is `position: fixed`, so where it sits in the flow does not matter.
+ *
+ * Cards are built by the script from the data array rather than rendered here:
+ * 100 cards of markup would be ~70 KB. Ids are `sp-rv-` prefixed — embeds share
+ * one namespace per page. Review rows: [rating, name, text, 1 = German].
+ */
+const filters = [
+    { value: "all", label: "All" },
+    { value: "5", label: "5 stars" },
+    { value: "4", label: "4 stars" },
+    { value: "3", label: "3 stars" },
+];
+---
+
+<div
+    id="sp-rv-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="sp-rv-title"
+    class="fixed inset-0 z-[1300] hidden items-center justify-center bg-vault-navy/55 md:p-4"
+>
+    <div
+        class="relative flex h-full w-full max-w-[860px] flex-col overflow-hidden bg-generic-00 shadow-[0_24px_56px_-12px_rgba(5,2,42,0.22)] md:h-auto md:max-h-[90vh] md:rounded-2xl"
+    >
+        <button
+            type="button"
+            data-reviews-close
+            aria-label="Close reviews"
+            class="absolute end-3 top-3 inline-flex size-[38px] cursor-pointer items-center justify-center rounded-full border border-neutral-300 bg-generic-00 p-0 text-vault-navy"
+        >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+
+        <div class="border-b border-neutral-300 p-5 md:px-8 md:pb-5 md:pt-6">
+            <h2
+                id="sp-rv-title"
+                class="m-0 mb-3 pe-12 font-heading text-[22px] font-semibold leading-[1.3] text-vault-navy"
+            >
+                Customer reviews
+            </h2>
+            <div class="flex flex-wrap items-center gap-3">
+                <b class="font-heading text-[32px] font-semibold leading-none tracking-[-0.02em] text-vault-navy">4.6</b>
+                <span
+                    role="img"
+                    aria-label="4.6 out of 5 stars"
+                    class="relative inline-block whitespace-nowrap text-xl leading-none tracking-[2px] text-[#D6D6D6]"
+                >
+                    ★★★★★<span aria-hidden="true" class="absolute left-0 top-0 overflow-hidden text-[#F5B400]" style="width: 92%">★★★★★</span>
+                </span>
+                <span class="text-sm text-neutral-500">Based on 176 reviews</span>
+            </div>
+            <div role="group" aria-label="Filter reviews by rating" class="mt-4 flex flex-wrap gap-2">
+                {
+                    filters.map((f, i) => (
+                        <button
+                            type="button"
+                            data-rv-filter={f.value}
+                            aria-pressed={i === 0 ? "true" : "false"}
+                            class="cursor-pointer rounded-full border-[1.5px] border-neutral-300 bg-generic-00 px-3.5 py-[7px] text-[13.5px] font-medium text-neutral-500 transition-all duration-150 hover:border-nova-blue hover:text-nova-blue aria-pressed:border-nova-blue aria-pressed:bg-nova-blue aria-pressed:text-generic-00"
+                        >
+                            {f.label}
+                        </button>
+                    ))
+                }
+            </div>
+        </div>
+
+        <div
+            id="sp-rv-list"
+            tabindex="0"
+            aria-label="Reviews"
+            class="grid grid-cols-1 content-start gap-4 overflow-y-auto overscroll-contain bg-neutral-100 p-5 md:grid-cols-2 md:px-8 md:pb-8 md:pt-6"
+        >
+        </div>
+    </div>
+</div>
+
+<script is:inline>
+    (function () {
+        var RV = [
+[5, "Markus Weber", "ClearTax made our transition to German e-invoicing much easier than expected. The combination of compliance support and ERP integration was particularly valuable for our finance team."],
+[4, "Claudia Becker", "The German compliance capabilities are strong, and the overall platform has been useful for our invoicing operations."],
+[5, "Sabine Hartmann", "We operate across several markets, so choosing a solution that could handle different e-invoicing requirements was important for us. ClearTax gave us a much more consistent approach across countries while still addressing the specific German requirements. The integration with our existing systems also meant that our teams did not have to completely change their established processes."],
+[5, "Katrin Neumann", "Peppol connectivity has been a major advantage for us."],
+[5, "Andreas Schäfer", "Die Unterstützung für XRechnung und ZUGFeRD war für uns ein wichtiger Punkt. Besonders hilfreich ist, dass wir unterschiedliche Rechnungsformate über eine zentrale Lösung abwickeln können. Dadurch ist unser Rechnungsprozess deutlich übersichtlicher geworden.", 1],
+[4, "Nicole Herrmann", "Die Lösung hat uns bei der Umstellung auf die neuen Anforderungen unterstützt. Besonders die zentrale Verarbeitung und die verschiedenen Rechnungsformate sind für unser Team hilfreich.", 1],
+[3, "Tobias Krüger", "The platform covers the requirements well, although we needed some additional support during implementation."],
+[5, "Julia Brandt", "ClearTax has given our finance and IT teams a reliable way to manage high volumes of e-invoices without creating another disconnected process."],
+[5, "Stefan Lorenz", "For a business operating across multiple countries, interoperability is critical. ClearTax helped us bring different e-invoicing requirements into one workflow instead of maintaining separate processes for every market."],
+[4, "Jens Wendt", "Peppol was one of our key requirements, and ClearTax provided a practical way to incorporate it into our existing invoicing setup."],
+[5, "Florian Wagner", "We were looking for more than a basic invoice generator. ClearTax provided the connectivity, validation and format support we needed for a larger-scale implementation."],
+[5, "Anna Lindner", "Für uns war entscheidend, dass die Lösung nicht nur den deutschen Standard abdeckt, sondern auch für internationale Prozesse geeignet ist. ClearTax unterstützt diesen Ansatz gut und reduziert die Anzahl der unterschiedlichen Systeme, die unsere Finanzabteilung betreuen muss.", 1],
+[5, "Christian Seidel", "XRechnung and ZUGFeRD support made the German rollout much simpler for our team."],
+[4, "Sebastian Kraus", "The solution has been useful for our German e-invoicing requirements and provides good coverage for our current needs."],
+[5, "Melanie Vogt", "We appreciated having a single platform for validation, transmission and compliance rather than managing separate tools. It has helped our IT team simplify the overall architecture."],
+[5, "Kerstin Fuchs", "Our invoice volumes are significant, so scalability was a deciding factor. ClearTax gave us confidence that we could move beyond manual processing and handle larger volumes through an automated workflow."],
+[4, "Dirk Albrecht", "ClearTax helped us connect our existing ERP environment with the requirements of electronic invoicing without forcing us to replace our core systems."],
+[5, "Matthias Köhler", "Die Einführung war für uns vor allem deshalb interessant, weil wir verschiedene Länder und unterschiedliche Anforderungen berücksichtigen müssen. Mit ClearTax können wir unsere E-Rechnungsprozesse stärker zentralisieren und gleichzeitig die deutschen Vorgaben berücksichtigen. Das erleichtert die Zusammenarbeit zwischen Finance und IT erheblich.", 1],
+[3, "Susanne Pohl", "Die Lösung erfüllt viele unserer Anforderungen, allerdings war die Abstimmung während der Einführung aufwendiger als ursprünglich erwartet.", 1],
+[5, "Franziska Baumann", "We needed a solution that could grow with our transaction volumes. ClearTax has been a good fit because it combines compliance capabilities with the infrastructure needed for enterprise-level processing."],
+[5, "Oliver Schubert", "Die Peppol-Anbindung war für uns ein entscheidender Faktor. Dadurch können wir elektronische Rechnungen strukturierter mit unseren Geschäftspartnern austauschen.", 1],
+[4, "Philipp Reuter", "We have been able to reduce the number of manual steps involved in our e-invoicing process."],
+[5, "Stefanie Engel", "What stood out for us was the ability to support both German requirements and international e-invoicing scenarios. Our finance function deals with multiple markets, and having a common technology layer makes the overall process considerably easier to manage."],
+[5, "Miriam Dietrich", "Die Unterstützung für mehrere Formate war für unseren deutschen Rechnungseingang und -ausgang sehr wichtig. Wir wollten nicht für jeden Anwendungsfall eine separate Lösung einsetzen. ClearTax bietet uns hier einen deutlich zentraleren Ansatz.", 1],
+[5, "Torsten Brinkmann", "Compliance was our biggest concern when preparing for the German mandate. ClearTax gave our team a structured way to address the technical requirements while keeping the existing business processes largely intact."],
+[4, "Björn Petersen", "Für ein international tätiges Unternehmen ist die Interoperabilität entscheidend. ClearTax hilft uns dabei, unterschiedliche E-Rechnungsanforderungen über eine gemeinsame Plattform abzubilden.", 1],
+[5, "Verena Hahn", "The platform has been particularly helpful for managing different invoice formats across our operations."],
+[5, "Andrea Kessler", "We process invoices at a scale where manual intervention quickly becomes a bottleneck. ClearTax has helped us move toward a more automated process with validation and structured e-invoice handling built into the workflow."],
+[4, "Anja Winkler", "The solution provides solid support for the German e-invoicing framework and has helped us prepare our processes for the new requirements."],
+[5, "Holger Schreiber", "Our implementation team valued the ability to integrate e-invoicing with the systems we already use. That avoided creating another standalone finance process."],
+[5, "Daniel Ebert", "Für uns ist besonders wichtig, dass Compliance nicht isoliert betrachtet wird. Die Lösung verbindet die deutschen Anforderungen mit Themen wie Peppol, unterschiedlichen Formaten und internationalen Prozessen. Genau diese Kombination haben wir gesucht.", 1],
+[3, "Lena Busch", "We found the compliance functionality useful, but our implementation required more internal coordination than we initially anticipated."],
+[5, "Johanna Schuster", "ClearTax has helped our organization move from fragmented country-specific processes toward a more standardized e-invoicing setup."],
+[4, "Birgit Sommer", "Die Lösung ist für unsere aktuellen Anforderungen gut geeignet, insbesondere bei XRechnung und der strukturierten Verarbeitung elektronischer Rechnungen.", 1],
+[5, "Thomas Hoffmann", "We selected ClearTax because German compliance was only one part of our requirement. We also needed international interoperability and a scalable approach for future markets. So far, the platform has addressed these requirements well."],
+[5, "Michael Hübner", "Peppol support was essential for our use case, and having it within the same e-invoicing environment has made our setup much cleaner."],
+[4, "Sven Hansen", "ClearTax gives us a useful central layer between our ERP systems and external e-invoicing networks."],
+[5, "Frank Ziegler", "The ability to handle multiple formats was one of the strongest reasons for selecting ClearTax. Our customers and suppliers do not all work with the same format, so flexibility is important to us."],
+[5, "Silke Bergmann", "Die Möglichkeit, große Mengen elektronischer Rechnungen automatisiert zu verarbeiten, war für unsere Entscheidung ausschlaggebend. Dadurch können wir unsere Finanzprozesse besser skalieren, ohne entsprechend viele manuelle Arbeitsschritte aufzubauen.", 1],
+[5, "Katharina Groß", "We were particularly interested in how the platform could support future regulatory developments. Having an architecture that can accommodate e-reporting and evolving European requirements is important for our long-term planning."],
+[4, "Jan Heinrich", "The platform is well suited to companies that need both German compliance and broader international e-invoicing capabilities."],
+[5, "Lars Möller", "Die Lösung hat uns geholfen, unsere deutschen E-Rechnungsprozesse zu standardisieren. Für unser Finance-Team ist vor allem die zentrale Verarbeitung verschiedener Formate ein großer Vorteil.", 1],
+[5, "Nadine Krause", "ClearTax has reduced the complexity of dealing with different e-invoicing requirements across markets."],
+[3, "Christina Voigt", "The product meets the core requirements, but we would have preferred a simpler implementation process."],
+[4, "Sarah Wolf", "XRechnung und ZUGFeRD abzudecken, war für uns eine Grundvoraussetzung. ClearTax bietet dafür eine praktische Lösung.", 1],
+[5, "Petra Schulte", "We needed reliable invoice validation before documents entered our downstream processes. ClearTax has helped us introduce a more structured validation layer and reduce the risk of processing incorrectly structured invoices."],
+[5, "Kai Richter", "Bei unserem Rechnungsvolumen war eine manuelle Bearbeitung keine langfristige Option. ClearTax unterstützt uns dabei, die Verarbeitung stärker zu automatisieren und gleichzeitig die deutschen Anforderungen einzuhalten.", 1],
+[5, "Martin Schwarz", "One of the biggest benefits for us is having German and international e-invoicing capabilities within the same technology environment."],
+[4, "Nils Arnold", "Die Peppol-Funktionalität und die Unterstützung strukturierter Rechnungsformate passen gut zu unseren Anforderungen.", 1],
+[5, "Alexander Zimmermann", "ClearTax has been valuable for our IT architecture because we can connect our existing business systems to a dedicated e-invoicing layer instead of developing country-specific solutions ourselves."],
+[5, "Tanja Roth", "Our finance organization operates across multiple jurisdictions, so we wanted to avoid building separate integrations for every market. ClearTax provides a common foundation while allowing us to address local requirements. That was a strong differentiator for us."],
+[4, "Ute Schröder", "Die Lösung unterstützt unsere aktuellen Anforderungen gut und bietet gleichzeitig Perspektiven für weitere internationale E-Rechnungsprozesse.", 1],
+[5, "Bettina Kuhn", "We have a high volume of invoices moving through our systems, and automation was therefore more important to us than simply generating compliant documents. ClearTax supports the broader workflow and has helped reduce manual handling."],
+[5, "Jörg Lehmann", "The German mandate required us to rethink parts of our invoicing process. ClearTax gave us a practical technology layer to support that transition without disrupting our core ERP environment."],
+[5, "Carsten Beck", "For us, the real value is not just compliance. It is the combination of compliance, connectivity, format flexibility and automation in one platform."],
+[4, "Volker Seifert", "We found the platform useful for managing the German requirements alongside our wider European invoicing processes."],
+[3, "Daniela Winter", "Die Plattform bietet eine gute funktionale Basis, aber bei komplexeren Anforderungen mussten wir zusätzliche Abstimmungen einplanen.", 1],
+[5, "Heike Meier", "ClearTax has helped make our e-invoicing setup more consistent across business units."],
+[5, "Simone Jäger", "Die Möglichkeit, unterschiedliche Formate und Übertragungswege abzubilden, war für unsere IT-Abteilung besonders wichtig. Wir wollten vermeiden, für jeden Geschäftspartner oder jedes Land eine eigene technische Lösung aufzubauen. Mit ClearTax haben wir dafür einen zentraleren Ansatz.", 1],
+[4, "Martina Graf", "ClearTax provides the format support we needed for our German operations and has reduced some of the complexity around electronic invoice processing."],
+[5, "Bernd Haas", "Our focus was on building a scalable e-invoicing process rather than solving only the immediate German mandate. ClearTax fits well with that approach because we can consider Peppol, international interoperability and future reporting requirements as part of the same roadmap."],
+[5, "Jochen Pfeiffer", "Peppol connectivity has made electronic invoice exchange much more straightforward for our team."],
+[5, "Rainer Horn", "Die Einhaltung der deutschen E-Rechnungsanforderungen war für uns nicht verhandelbar. Gleichzeitig wollten wir eine Lösung, die auch international eingesetzt werden kann. ClearTax verbindet beide Anforderungen in einer Plattform.", 1],
+[4, "Annika Schmitz", "Für uns war die Kombination aus Compliance und internationaler Interoperabilität besonders relevant.", 1],
+[5, "Ines Kirchner", "We appreciate the flexibility around XRechnung and ZUGFeRD. Different customers have different technical expectations, so supporting multiple formats is essential for us."],
+[5, "Hendrik Sauer", "The platform has helped our finance team move away from manual invoice handling and toward a more structured digital workflow."],
+[4, "Felix Hofmann", "The solution has helped us create a more centralized approach to electronic invoicing across our German operations."],
+[5, "Moritz Keller", "ClearTax has been a strong fit for our enterprise requirements. We needed to consider transaction volumes, ERP integration, German compliance and external networks at the same time. Having these capabilities within one solution simplified our evaluation considerably."],
+[3, "Svenja Maier", "The platform covers the important German requirements, although some of our more complex scenarios required additional configuration."],
+[5, "Carina Lang", "We were looking for an e-invoicing provider that could support us beyond Germany. ClearTax's broader approach to international e-invoicing was therefore important in our decision."],
+[5, "Theresa Huber", "Die Unterstützung für zukünftige E-Reporting-Anforderungen ist für unsere langfristige Planung interessant. Wir wollten nicht nur eine Lösung für die aktuelle Regulierung, sondern eine Plattform, die mit den europäischen Entwicklungen mitwachsen kann.", 1],
+[4, "Kristina Franke", "ClearTax has given us a practical way to connect our ERP environment with Peppol and other e-invoicing requirements."],
+[5, "Lukas Böhm", "For our business, scalability is critical. ClearTax gives us the infrastructure to process larger volumes without relying on the same level of manual intervention."],
+[5, "Maximilian Kaiser", "Wir schätzen vor allem die Möglichkeit, unterschiedliche Rechnungsformate zentral zu verarbeiten. Das reduziert die Komplexität für unser Finance-Team.", 1],
+[5, "Johannes Stein", "We operate with several ERP and business systems, so integration was a major consideration. ClearTax helped us introduce e-invoicing without turning it into a completely separate process for each system."],
+[4, "Christoph Schmitt", "The platform provides good coverage for our current German e-invoicing needs and gives us a foundation for broader requirements."],
+[5, "Ulrike Walter", "Die Lösung unterstützt unsere Anforderungen an XRechnung, ZUGFeRD und die strukturierte elektronische Rechnungsverarbeitung. Für unser Unternehmen ist vor allem die zentrale Steuerung dieser Prozesse hilfreich.", 1],
+[5, "Friederike Braun", "What we liked most was the enterprise-oriented approach. Our requirements go beyond creating an invoice; we need reliable integration, validation, connectivity and scalability. ClearTax addresses these areas together."],
+[4, "Maren Fischer", "Die Möglichkeit, internationale Anforderungen und die deutschen Vorgaben gemeinsam abzubilden, war für uns ein wesentlicher Vorteil.", 1],
+[5, "Dominik Krämer", "Peppol was an important requirement for our European operations, and ClearTax made it easier to incorporate that connectivity into our existing processes."],
+[5, "Fabian Schulze", "ClearTax has helped us standardize our approach to e-invoicing while still allowing for country-specific requirements."],
+[3, "Antje Peters", "Die Lösung funktioniert für unsere grundlegenden Anforderungen gut, aber bei komplexeren Prozessen war zusätzlicher Abstimmungsaufwand notwendig.", 1],
+[5, "Marcel Günther", "Our invoice volumes made automation a priority. ClearTax helped us introduce more structured processing and reduce the dependency on manual checks."],
+[4, "Heiko Friedrich", "XRechnung und ZUGFeRD werden für unsere Prozesse gut abgedeckt.", 1],
+[5, "Judith Scholz", "We wanted to prepare for the German mandate without creating a solution that would become obsolete as European digital reporting requirements evolve. ClearTax's support for broader compliance and reporting scenarios was therefore important to us."],
+[5, "Corinna Weiß", "Die zentrale Verarbeitung elektronischer Rechnungen hat unsere internen Abläufe deutlich übersichtlicher gemacht. Besonders bei unterschiedlichen Formaten und Geschäftspartnern hilft uns dieser Ansatz.", 1],
+[4, "Nina Schneider", "We have found the solution useful for meeting German compliance requirements while keeping our international e-invoicing roadmap in mind."],
+[5, "Arne Vogel", "ClearTax gives us a single technology layer for several e-invoicing requirements, which is much easier for our IT team to manage than multiple point solutions."],
+[5, "Benedikt Berger", "Die Skalierbarkeit war für uns ein wichtiger Entscheidungsfaktor. Bei unserem Rechnungsvolumen benötigen wir eine Lösung, die nicht nur heute funktioniert, sondern auch bei steigenden Transaktionszahlen stabil eingesetzt werden kann.", 1],
+[5, "Elke Meyer", "The combination of Peppol connectivity and multiple invoice formats makes ClearTax particularly relevant for our European operations."],
+[4, "Charlotte König", "The solution provides useful support for our German e-invoicing processes and the different formats required by our business partners."],
+[5, "Isabel Müller", "Für unser Unternehmen war es wichtig, nicht nur die deutschen E-Rechnungsanforderungen zu erfüllen, sondern auch internationale Geschäftsbeziehungen abzubilden. ClearTax bietet dafür eine gemeinsame technische Grundlage.", 1],
+[5, "Uwe Klein", "ClearTax has helped us bring compliance into the existing invoice workflow instead of treating e-invoicing as a separate project."],
+[3, "Konstantin Bauer", "We like the overall functionality, although some implementation aspects took longer to align internally than expected."],
+[4, "Simon Lange", "ClearTax has made it easier for us to manage German e-invoicing requirements alongside our wider European processes."],
+[5, "Patrick Jung", "Our priority was a scalable solution that could handle enterprise-level invoice volumes while remaining flexible enough for different markets. ClearTax has performed well against those requirements."],
+[5, "Lea Schmidt", "Die Vorbereitung auf neue europäische Anforderungen war für uns ein wichtiger Aspekt. Eine Lösung mit Blick auf E-Reporting und zukünftige Entwicklungen gibt uns mehr Sicherheit bei der langfristigen Planung.", 1],
+[5, "Jana Ludwig", "We were particularly focused on interoperability. Our business partners use different networks and formats, so having a solution that can accommodate these requirements has been valuable for our operations."],
+[4, "Sandra Ostermann", "ClearTax gives us a solid foundation for German e-invoicing today, while also supporting the direction of our broader digital invoicing strategy."],
+[5, "Ralf Werner", "Die Lösung unterstützt uns dabei, Compliance, Automatisierung und internationale E-Rechnungsprozesse stärker miteinander zu verbinden. Für unsere Finanz- und IT-Teams ist dieser zentrale Ansatz deutlich einfacher zu verwalten.", 1]
+];
+
+        var modal = document.getElementById("sp-rv-modal");
+        var list = document.getElementById("sp-rv-list");
+        if (!modal || !list) return;
+
+        function esc(t) {
+            var d = document.createElement("div");
+            d.textContent = t;
+            return d.innerHTML;
+        }
+
+        list.innerHTML = RV.map(function (v) {
+            var r = v[0];
+            var parts = v[1].split(" ");
+            var ini = (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+            return (
+                '<article class="flex flex-col gap-3 rounded-xl border border-neutral-300 bg-generic-00 p-5 [&[hidden]]:hidden" data-r="' + r + '">' +
+                '<p class="m-0 text-[14.5px] leading-[1.7] text-neutral-500"' + (v[3] ? ' lang="de"' : "") + ">" + esc(v[2]) + "</p>" +
+                '<footer class="mt-auto flex items-center gap-3 border-t border-neutral-300 pt-3">' +
+                '<i aria-hidden="true" class="grid size-[34px] flex-none place-items-center rounded-full bg-nova-50 font-heading text-[13px] font-semibold not-italic text-nova-blue">' + ini + "</i>" +
+                '<div class="flex flex-col gap-1">' +
+                '<b class="text-[14.5px] font-medium leading-none text-vault-navy">' + esc(v[1]) + "</b>" +
+                '<span class="inline-block whitespace-nowrap text-[15px] leading-none tracking-[2px]" role="img" aria-label="' + r + ' out of 5 stars">' +
+                '<span aria-hidden="true" class="text-[#F5B400]">' + "★★★★★".slice(0, r) + "</span>" +
+                (r < 5 ? '<span aria-hidden="true" class="text-[#D6D6D6]">' + "★★★★★".slice(0, 5 - r) + "</span>" : "") +
+                "</span></div>" +
+                "</footer></article>"
+            );
+        }).join("");
+
+        var cards = Array.prototype.slice.call(list.querySelectorAll("article"));
+        var filters = Array.prototype.slice.call(modal.querySelectorAll("[data-rv-filter]"));
+        var lastFocus = null;
+
+        function open() {
+            lastFocus = document.activeElement;
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            var x = modal.querySelector("[data-reviews-close]");
+            if (x) x.focus();
+        }
+
+        function close() {
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            if (lastFocus && lastFocus.focus) lastFocus.focus();
+        }
+
+        function isOpen() {
+            return !modal.classList.contains("hidden");
+        }
+
+        document.addEventListener("click", function (e) {
+            if (e.target.closest && e.target.closest("[data-reviews-open]")) {
+                e.preventDefault();
+                open();
+                return;
+            }
+            if (!isOpen()) return;
+            if (e.target === modal || (e.target.closest && e.target.closest("[data-reviews-close]"))) close();
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (!isOpen()) return;
+            if (e.key === "Escape") {
+                close();
+                return;
+            }
+            if (e.key === "Tab") {
+                // Keep focus inside the dialog.
+                var f = Array.prototype.filter.call(
+                    modal.querySelectorAll('button,[tabindex="0"]'),
+                    function (el) { return el.offsetParent !== null; }
+                );
+                if (!f.length) return;
+                var first = f[0];
+                var last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        filters.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                var v = btn.getAttribute("data-rv-filter");
+                filters.forEach(function (b) {
+                    b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+                });
+                cards.forEach(function (c) {
+                    c.hidden = !(v === "all" || c.getAttribute("data-r") === v);
+                });
+                list.scrollTop = 0;
+            });
+        });
+    })();
+</script>
