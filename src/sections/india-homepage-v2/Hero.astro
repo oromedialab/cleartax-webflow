@@ -803,25 +803,31 @@ const badges = [
           rafId = null;
         }
         paint();
-      } else if (!rafId) {
+      } else if (!rafId && hover) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(draw);
+      } else {
+        paint();
       }
     }
 
     window.addEventListener("resize", handleResize);
     initGrid();
-    if (isMobileScreen()) {
-      paint();
-    } else {
-      rafId = requestAnimationFrame(draw);
-    }
+    paint();
 
     section.addEventListener("mouseenter", () => {
       canvasRect = canvas.getBoundingClientRect();
+      if (!rafId && !isMobileScreen()) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(draw);
+      }
     });
 
     section.addEventListener("mousemove", (e) => {
+      if (!rafId && !isMobileScreen()) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(draw);
+      }
       const rect = canvasRect || (canvasRect = canvas.getBoundingClientRect());
       const sx = rect.width ? width / rect.width : 1;
       const sy = rect.height ? height / rect.height : 1;
