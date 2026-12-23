@@ -100,20 +100,37 @@ const badges = [
               class="hidden md:block h-auto w-[160px] blur-sm"
             />
             <script is:inline>
-              /* Blur-up for the Clarity AI logo: the 68px placeholder paints at once, the
-                 full-size logo loads in the background and replaces it. */
+              /* Blur-up for the Clarity AI logo: only runs on md+ viewports where
+                 this image is visible, avoiding an unnecessary 4x PNG fetch on mobile. */
               (function () {
-                var logos = document.querySelectorAll("[data-blur-up-clarity]");
-                for (var i = 0; i < logos.length; i++) {
-                  (function (logo) {
-                    logo.removeAttribute("data-blur-up-clarity");
-                    var full = new Image();
-                    full.onload = function () {
-                      logo.src = logo.getAttribute("data-full-src");
-                      logo.classList.remove("blur-sm");
-                    };
-                    full.src = logo.getAttribute("data-full-src");
-                  })(logos[i]);
+                var mq = window.matchMedia("(min-width: 768px)");
+                function loadDesktopLogos() {
+                  var logos = document.querySelectorAll(
+                    "[data-blur-up-clarity]",
+                  );
+                  for (var i = 0; i < logos.length; i++) {
+                    (function (logo) {
+                      logo.removeAttribute("data-blur-up-clarity");
+                      var fullSrc = logo.getAttribute("data-full-src");
+                      if (!fullSrc) return;
+                      var full = new Image();
+                      full.onload = function () {
+                        logo.src = fullSrc;
+                        logo.classList.remove("blur-sm");
+                      };
+                      full.src = fullSrc;
+                    })(logos[i]);
+                  }
+                }
+                if (mq.matches) {
+                  loadDesktopLogos();
+                } else {
+                  mq.addEventListener("change", function onChange(e) {
+                    if (e.matches) {
+                      mq.removeEventListener("change", onChange);
+                      loadDesktopLogos();
+                    }
+                  });
                 }
               })();
             </script>
@@ -174,8 +191,12 @@ const badges = [
           <!-- poster: hides YouTube's own red play button until playback starts -->
           <img
             data-gh-vi-poster
-            src="https://img.youtube.com/vi/9qZl0cMlTLk/maxresdefault.jpg"
-            alt=""
+            src="https://cdn.prod.website-files.com/69fda2cd307dcc6cf810e935/6b2b758a85c58480511342b9_yt-poster.webp"
+            alt="Clarity AI by ClearTax"
+            width="1280"
+            height="720"
+            fetchpriority="high"
+            decoding="sync"
             class="absolute inset-0 w-full h-full object-cover pointer-events-none"
             onerror="this.onerror=null;this.src='https://img.youtube.com/vi/9qZl0cMlTLk/hqdefault.jpg'"
           />
@@ -427,10 +448,15 @@ const badges = [
   (function () {
     var hero = document.getElementById("gh-hero");
     if (!hero) return;
+    var rafSync = 0;
     function sync() {
-      var strip = document.querySelector(".sp-achievements");
-      var sec = strip && strip.closest("section");
-      if (sec) hero.style.setProperty("--gh-sp-h", sec.offsetHeight + "px");
+      if (rafSync) return;
+      rafSync = requestAnimationFrame(function () {
+        rafSync = 0;
+        var strip = document.querySelector(".sp-achievements");
+        var sec = strip && strip.closest("section");
+        if (sec) hero.style.setProperty("--gh-sp-h", sec.offsetHeight + "px");
+      });
     }
     sync();
     window.addEventListener("load", sync);
@@ -473,6 +499,7 @@ const badges = [
 
     let width = 0;
     let height = 0;
+    let canvasRect = null;
     let dots = [];
     const mouse = { x: -9999, y: -9999, prevX: -9999, prevY: -9999 };
     let hover = false;
@@ -487,6 +514,7 @@ const badges = [
       width = parent.offsetWidth;
       height = parent.offsetHeight;
       if (!width || !height) return;
+      canvasRect = canvas.getBoundingClientRect();
 
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(width * dpr);
@@ -772,8 +800,12 @@ const badges = [
       rafId = requestAnimationFrame(draw);
     }
 
+    section.addEventListener("mouseenter", () => {
+      canvasRect = canvas.getBoundingClientRect();
+    });
+
     section.addEventListener("mousemove", (e) => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvasRect || (canvasRect = canvas.getBoundingClientRect());
       const sx = rect.width ? width / rect.width : 1;
       const sy = rect.height ? height / rect.height : 1;
       const nx = (e.clientX - rect.left) * sx;
