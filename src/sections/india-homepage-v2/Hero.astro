@@ -181,7 +181,7 @@ const badges = [
           <iframe
             data-gh-vi-frame
             class="absolute left-0 -top-[18%] w-full h-[136%] block pointer-events-none"
-            src="https://www.youtube-nocookie.com/embed/9qZl0cMlTLk?controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1"
+            data-src="https://www.youtube-nocookie.com/embed/9qZl0cMlTLk?controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1"
             title="Clarity AI by ClearTax"
             allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture"
             referrerpolicy="strict-origin-when-cross-origin"
@@ -371,13 +371,30 @@ const badges = [
       });
 
       frame.addEventListener("load", function () {
+        if (!frame.getAttribute("src")) return;
         listen();
         setTimeout(listen, 500);
         setTimeout(listen, 1500);
       });
-      listen();
 
       function playPause() {
+        if (!frame.getAttribute("src")) {
+          var dataSrc = frame.getAttribute("data-src");
+          if (dataSrc) {
+            frame.setAttribute(
+              "src",
+              dataSrc +
+                (dataSrc.indexOf("?") === -1 ? "?" : "&") +
+                "autoplay=1&mute=1",
+            );
+          }
+          playing = true;
+          muted = true;
+          poster.classList.add("hidden");
+          renderPlaying();
+          renderMuted();
+          return;
+        }
         if (playing) send("pauseVideo");
         else send("playVideo");
         playing = !playing;
