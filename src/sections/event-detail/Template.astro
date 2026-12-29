@@ -415,9 +415,9 @@
       if (!speakerRow.querySelector(':scope > span')) speakerRow.hidden = true;
 
       // Speaker-card thumbnail, the same one the events listing draws: speaker
-      // tiles with the company underneath, then flag + Online / In person. Only
-      // when at least one speaker has a photo; otherwise the Thumbnail field
-      // below is used as before (that is where the "To be decided" art lives).
+      // tiles with the company underneath, then flag + Online / In person. Used
+      // only when the event has no Thumbnail image and at least one speaker has
+      // a photo.
       var FLAGS = { Bahrain: 'bh', France: 'fr', Germany: 'de', India: 'in', Malaysia: 'my', Oman: 'om', Philippines: 'ph', Qatar: 'qa', 'Saudi Arabia': 'sa', Singapore: 'sg', Spain: 'es', UAE: 'ae' };
       function escHtml(t) {
         return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -471,7 +471,10 @@
       var figure = aside.querySelector('figure');
       var thumb = figure.querySelector(':scope > img');
       if (thumb && !thumb.getAttribute('src')) thumb.remove();
-      var composed = evData ? speakerThumb(evData) : '';
+      // The Thumbnail field is the finished banner and wins; the speaker tiles are
+      // only the fallback for an event with photos but no thumbnail.
+      var hasThumb = !!(thumb && thumb.getAttribute('src'));
+      var composed = evData && !hasThumb ? speakerThumb(evData) : '';
       if (composed) {
         if (thumb) thumb.remove();
         figure.insertAdjacentHTML('afterbegin', composed);
@@ -479,16 +482,25 @@
       // Past sessions link the play control to the Demio recording; with no
       // recording yet there is nothing to play, so it goes too.
       var play = figure.querySelector(':scope > a');
-      if (play && (upcoming || !play.getAttribute('href'))) play.remove();
+      var recordingHref = play ? (play.getAttribute('href') || '').trim() : '';
+      if (play && (upcoming || !recordingHref)) play.remove();
 
-      // CTA: one label always; a past session gets a disabled <button>.
+      // CTA: an upcoming session says "Register now". A past one says
+      // "Watch on demand" and opens the recording; only with no recording yet is
+      // it a disabled button, since there is nothing to open.
       if (!upcoming) {
         var cta = aside.querySelector(':scope > p');
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.disabled = true;
-        button.textContent = 'Register now';
-        cta.replaceChildren(button);
+        var link = cta.querySelector('a');
+        if (recordingHref && link) {
+          link.href = recordingHref;
+          link.textContent = 'Watch on demand';
+        } else {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.disabled = true;
+          button.textContent = 'Watch on demand';
+          cta.replaceChildren(button);
+        }
       }
 
       // Share links point at the live URL of this item.
