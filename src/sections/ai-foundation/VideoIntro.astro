@@ -159,16 +159,29 @@ const title = "See Clarity AI in action";
       var playing = false;
       var muted = false;
       var volume = 100;
+      var ready = false;
+      var pendingPlay = false;
+
+      function isCrossOriginFrame() {
+        if (!frame.contentWindow) return false;
+        try {
+          // Same-origin (about:blank before load or CMP-blocked) succeeds;
+          // once navigated to youtube-nocookie.com, reading origin throws SecurityError.
+          return frame.contentWindow.location.origin !== window.location.origin;
+        } catch (err) {
+          return true;
+        }
+      }
 
       function send(func, args) {
-        if (!frame.contentWindow) return;
+        if (!isCrossOriginFrame()) return;
         frame.contentWindow.postMessage(
           JSON.stringify({ event: "command", func: func, args: args || [] }),
           ORIGIN,
         );
       }
       function listen() {
-        if (!frame.contentWindow) return;
+        if (!isCrossOriginFrame()) return;
         frame.contentWindow.postMessage(
           JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
           ORIGIN,
@@ -195,7 +208,15 @@ const title = "See Clarity AI in action";
         } catch (err) {
           return;
         }
-        if (!d || !d.info) return;
+        if (!d) return;
+        if (!ready && (d.event === "onReady" || d.info)) {
+          ready = true;
+          if (pendingPlay) {
+            pendingPlay = false;
+            send("playVideo");
+          }
+        }
+        if (!d.info) return;
         var i = d.info;
         if (typeof i.playerState === "number") {
           if (i.playerState === 0) {
@@ -204,7 +225,10 @@ const title = "See Clarity AI in action";
             send("pauseVideo");
             poster.classList.remove("hidden");
           }
-          if (i.playerState === 1) poster.classList.add("hidden");
+          if (i.playerState === 1) {
+            pendingPlay = false;
+            poster.classList.add("hidden");
+          }
           playing = i.playerState === 1 || i.playerState === 3;
           renderPlaying();
         }
@@ -222,12 +246,23 @@ const title = "See Clarity AI in action";
         listen();
         setTimeout(listen, 500);
         setTimeout(listen, 1500);
+        if (pendingPlay) {
+          send("playVideo");
+          setTimeout(function () {
+            if (pendingPlay) send("playVideo");
+          }, 600);
+        }
       });
-      listen();
+      if (isCrossOriginFrame()) listen();
 
       function playPause() {
-        if (playing) send("pauseVideo");
-        else send("playVideo");
+        if (playing) {
+          pendingPlay = false;
+          send("pauseVideo");
+        } else {
+          if (!ready) pendingPlay = true;
+          send("playVideo");
+        }
         playing = !playing;
         if (playing) poster.classList.add("hidden");
         renderPlaying();
