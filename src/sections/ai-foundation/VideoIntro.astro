@@ -165,9 +165,11 @@ const title = "See Clarity AI in action";
       function isCrossOriginFrame() {
         if (!frame.contentWindow) return false;
         try {
-          // Same-origin (about:blank before load or CMP-blocked) succeeds;
-          // once navigated to youtube-nocookie.com, reading origin throws SecurityError.
-          return frame.contentWindow.location.origin !== window.location.origin;
+          // Reading .location.href succeeds only while the iframe is still same-origin
+          // (about:blank before load or CMP-blocked). Once navigated to
+          // youtube-nocookie.com, it throws a cross-origin SecurityError.
+          void frame.contentWindow.location.href;
+          return false;
         } catch (err) {
           return true;
         }
