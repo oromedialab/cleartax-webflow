@@ -212,6 +212,7 @@ const EVENT_DETAILS = {
 // Recording links (Demio/HubSpot replays) by slug, used when the sheet's
 // "Recording link (Hubspot)" cell is empty. A link typed in the sheet wins.
 const RECORDINGS = {
+  "idc-ai-x-finance-digital-transformation": "https://go.cleartax.com/hubfs/Spain/videos/Webinar%20cut_.mp4",
   "spain-s-crea-y-crece-e-invoicing-what-applies-to-you-what-doesn-t-what-to-do-first": "https://go.cleartax.com/hubfs/Spain/Webinars/Nov%203%2cSpain%20Crea%20y%20Crece%20E-Invoicing.mp4",
   "the-bigger-picture-e-invoicing-peppol-vida-and-ai": "https://go.cleartax.com/hubfs/Germany/Webinars/OND%202026/The%20bigger%20picture%20E-Invoicing%2cPeppol%2cVIDA%20and%20AI-webinar.mp4",
   "uae-e-invoicing-your-asp-is-not-your-go-live-plan": "https://go.cleartax.com/hubfs/UAE/Webinars/OND%202026/Oct%2021st%20Webinar-%20UAE.mp4",

@@ -231,7 +231,10 @@
     }
 
     function thumb(e, eager) {
-      if (!hasPhotos(e)) {
+      // The Thumbnail image is the finished banner: whenever there is one it is
+      // shown as is. The speaker tiles are only the fallback for an event that
+      // has speaker photos but no thumbnail.
+      if (e.image || !hasPhotos(e)) {
         return e.image
           ? '<img src="' + esc(e.image) + '" alt="' + esc(e.name) + '" width="1280" height="720" loading="' + (eager ? "eager" : "lazy") + '" decoding="async" class="h-full w-full object-cover" />'
           : "";
@@ -279,11 +282,11 @@
         '<a href="' + esc(e.href) + '" data-ev-card data-type="' + esc(e.canonicalType) + '" data-country="' + esc(e.country) + '" data-datetime="' + esc(e.iso) + '" data-search="' + esc(search) + '" class="group flex flex-col gap-6 self-start rounded-xl no-underline">' +
           '<div class="relative aspect-video w-full overflow-hidden rounded-xl border border-ledger-300 bg-visual-placeholder">' +
             thumb(e, index < 3) +
-            (hasPhotos(e) || /tbd-\d/.test(e.image) ? "" : '<span class="absolute left-4 top-4 flex flex-wrap items-center gap-2">' +
+            (e.image || hasPhotos(e) ? "" : '<span class="absolute left-4 top-4 flex flex-wrap items-center gap-2">' +
               (e.type ? '<span class="' + CHIP + ' border border-ledger-300">' + svg(e.online ? "ct-ev-card-globe" : "ct-ev-card-user") + esc(e.canonicalType) + "</span>" : "") +
             "</span>") +
             '<span class="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-lg bg-ledger-white text-vault-navy transition-colors duration-200 group-hover:bg-nova-blue group-hover:text-ledger-white">' + svg("ct-ev-card-arrow") + "</span>" +
-            (hasPhotos(e) || /tbd-\d/.test(e.image) || !e.speakers[0] ? "" : '<span class="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2"><span class="' + CHIP + '">' + esc(e.speakers[0].name) + "</span></span>") +
+            (e.image || hasPhotos(e) || !e.speakers[0] ? "" : '<span class="absolute bottom-4 left-4 right-4 flex flex-wrap gap-2"><span class="' + CHIP + '">' + esc(e.speakers[0].name) + "</span></span>") +
           "</div>" +
           '<div class="flex flex-col gap-3">' +
             '<h3 class="line-clamp-2 font-body font-medium text-vault-navy text-[length:var(--fs-label-lg)] leading-[var(--lh-label-lg)] tracking-[var(--tracking-body)] m-0 transition-colors duration-200 group-hover:text-nova-blue">' + esc(e.name) + "</h3>" +

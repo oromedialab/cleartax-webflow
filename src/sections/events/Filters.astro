@@ -3,10 +3,9 @@
  * "Watch our past Webinars & Events here" head + the Search / Type / Country /
  * Sort by bar — Figma node 14777:27059.
  *
- * THE HEAD AND THE BAR PIN TOGETHER, as one block, parked directly under the
- * navbar while the grid scrolls beneath them. The head is the title for that
- * grid, so it stays on screen for exactly as long as the grid it names — which
- * is also why both live in one section and inside one `[data-ev-filter-bar]`.
+ * ONLY THE FILTER BAR PINS. The title and description scroll away with the
+ * page; the bar (`[data-ev-filter-bar]`) is parked directly under the navbar
+ * while the grid scrolls beneath it.
  *
  * The navbar is NOT hidden while this is pinned. It keeps `z-[1000]` and the
  * top of the screen; the block measures the navbar's bottom edge and parks
@@ -138,7 +137,7 @@ const selects: Array<{
   pt-8/md:pt-20 + bar py-4) so the bar's height stayed constant while the head
   stayed behind.
 
-  Now the head travels too, so the rule gets simpler and stricter: the
+  The rule is strict: the
   block's box must be IDENTICAL pinned and unpinned, which means no
   `data-[pinned]:` padding, margin or border-width on it, ever. The section
   takes an explicit height the moment the block goes fixed, so the document
@@ -151,7 +150,26 @@ const selects: Array<{
   outside the box and costs no layout.
 -->
 <section data-ev-filter-root class="bg-generic-00">
-  <!-- The travelling block: head + controls, pinned as one unit.
+  <!-- Title + description: ordinary page content. They scroll away with the page;
+       only the filter bar below is pinned. -->
+  <div class="max-w-[var(--container-max)] mx-auto w-full px-4 md:px-6 pt-12 pb-6 md:pt-20 md:pb-8">
+    <div
+      class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8"
+    >
+      <h2
+        class="font-heading font-medium text-vault-navy text-[length:var(--fs-h1)] leading-[var(--lh-h1)] tracking-[var(--tracking-heading)] m-0 lg:max-w-[672px]"
+      >
+        {heading}
+      </h2>
+      <p
+        class="font-body font-normal text-neutral-500 text-[length:var(--fs-body-lg)] leading-[var(--lh-body-lg)] m-0 lg:max-w-[427px]"
+      >
+        {subheading}
+      </p>
+    </div>
+  </div>
+
+  <!-- The travelling block: the filter controls only, pinned under the navbar.
 
        NOTHING MAY SIT ON THIS ELEMENT'S OUTSIDE — no `mt`, no `mb`. A fixed
        element is positioned by its MARGIN box, so a margin-top would park it
@@ -159,30 +177,8 @@ const selects: Array<{
        gap. Spacing goes in the padding above, or on a child. -->
   <div
     data-ev-filter-bar
-    class="bg-generic-00 border-b border-ledger-200 pt-12 pb-8 md:pt-20 md:pb-12 transition-shadow duration-200 data-[pinned]:shadow-[0px_2px_6px_0px_rgba(16,24,40,0.06)]"
+    class="bg-generic-00 border-b border-ledger-200 py-4 md:py-6 transition-shadow duration-200 data-[pinned]:shadow-[0px_2px_6px_0px_rgba(16,24,40,0.06)]"
   >
-    <!-- The gap down to the controls is this element's `mb` — it is a child of
-         the fixed block, not the block itself, so the margin-box rule above
-         does not apply to it. -->
-    <div
-      class="max-w-[var(--container-max)] mx-auto w-full px-4 md:px-6 mb-6 md:mb-8"
-    >
-      <div
-        class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8"
-      >
-        <h2
-          class="font-heading font-medium text-vault-navy text-[length:var(--fs-h1)] leading-[var(--lh-h1)] tracking-[var(--tracking-heading)] m-0 lg:max-w-[672px]"
-        >
-          {heading}
-        </h2>
-        <p
-          class="font-body font-normal text-neutral-500 text-[length:var(--fs-body-lg)] leading-[var(--lh-body-lg)] m-0 lg:max-w-[427px]"
-        >
-          {subheading}
-        </p>
-      </div>
-    </div>
-
     <div class="max-w-[var(--container-max)] mx-auto w-full px-4 md:px-6">
       <form
         data-ev-filter
