@@ -128,28 +128,7 @@ import DemoModal from "../sections/global-homepage-v2/DemoModal.astro";
     }
     </script>
 
-    <!-- 1. Usercentrics CMP — loads immediately, before anything else -->
-    <script is:inline>
-      (function () {
-        var blockScript = document.createElement("script");
-        blockScript.src =
-          "https://web.cmp.usercentrics.eu/modules/autoblocker.js";
-        document.head.appendChild(blockScript);
-
-        var cmpScript = document.createElement("script");
-        cmpScript.id = "usercentrics-cmp";
-        cmpScript.src = "https://web.cmp.usercentrics.eu/ui/loader.js";
-        cmpScript.setAttribute("data-settings-id", "utqqyaEbvbzrTk");
-        cmpScript.async = true;
-        document.head.appendChild(cmpScript);
-      })();
-    </script>
-
-    <!-- 2. GTM — standard snippet, loaded unconditionally so Search Console and
-         crawlers can see it. Consent is enforced by Google Consent Mode v2:
-         every signal defaults to denied until Usercentrics reports a choice
-         (Usercentrics must have Google Consent Mode enabled / the GTM template
-         in use). The default block MUST run before the GTM snippet. -->
+    <!-- 1. Google Consent Mode v2 defaults (must run before GTM / CMP) -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -168,7 +147,7 @@ import DemoModal from "../sections/global-homepage-v2/DemoModal.astro";
       gtag("set", "ads_data_redaction", true);
       gtag("set", "url_passthrough", true);
     </script>
-    <!-- Google Tag Manager (deferred until first interaction or load + 3.5s) -->
+    <!-- 2. Usercentrics CMP + Google Tag Manager (deferred until first interaction or load + 3.5s) -->
     <script is:inline>
       (function (w, d, s, l, i) {
         w[l] = w[l] || [];
@@ -179,6 +158,19 @@ import DemoModal from "../sections/global-homepage-v2/DemoModal.astro";
           ["scroll", "mousemove", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
             w.removeEventListener(ev, loadGtm);
           });
+          var blockScript = d.createElement("script");
+          blockScript.src =
+            "https://web.cmp.usercentrics.eu/modules/autoblocker.js";
+          blockScript.async = true;
+          d.head.appendChild(blockScript);
+
+          var cmpScript = d.createElement("script");
+          cmpScript.id = "usercentrics-cmp";
+          cmpScript.src = "https://web.cmp.usercentrics.eu/ui/loader.js";
+          cmpScript.setAttribute("data-settings-id", "utqqyaEbvbzrTk");
+          cmpScript.async = true;
+          d.head.appendChild(cmpScript);
+
           w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
           var f = d.getElementsByTagName(s)[0],
             j = d.createElement(s),
