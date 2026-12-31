@@ -72,21 +72,25 @@ const items: CaseStudy[] = [
                 {item.title}
               </h3>
 
-              <div
-                class="mandate-desc overflow-hidden max-w-105 transition-all duration-500 ease-in-out"
-                style={
-                  i === 0
-                    ? "max-height: 160px; opacity: 1;"
-                    : "max-height: 0px; opacity: 0;"
-                }
-              >
-                <div class="flex flex-col gap-2 pt-2 pb-3.5">
-                  <p class="mandate-stat m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h6)] leading-[length:var(--lh-h6)] tracking-[-0.5px]">
-                    {item.stat}
-                  </p>
-                  <p class="mandate-text m-0 font-body text-neutral-500 text-[length:var(--fs-body-lg)] leading-[length:var(--lh-body-lg)] max-lg:max-w-full">
-                    {item.text}
-                  </p>
+              <div class="ge-collapse lg:max-w-105">
+                <div class="min-h-0 overflow-hidden">
+                  <div class="flex flex-col gap-2 pt-2 pb-3.5">
+                    <p class="mandate-stat m-0 font-heading font-medium text-vault-navy text-[length:var(--fs-h6)] leading-[length:var(--lh-h6)] tracking-[-0.5px]">
+                      {item.stat}
+                    </p>
+                    <p class="mandate-text m-0 font-body text-neutral-500 text-[length:var(--fs-body-lg)] leading-[length:var(--lh-body-lg)] max-lg:max-w-full">
+                      {item.text}
+                    </p>
+                    <div class="lg:hidden mt-3 w-full overflow-hidden">
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        class="w-full h-auto object-contain"
+                        loading={i === 0 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -104,13 +108,13 @@ const items: CaseStudy[] = [
       </div>
 
       <div
-        class="relative aspect-square lg:aspect-[624/500] w-full"
+        class="hidden lg:block relative aspect-[624/500] w-full"
         data-mandate-thumbs
       >
         {items.map((item, i) => (
           <div
             class:list={[
-              "absolute inset-0 rounded-lg overflow-hidden transition-opacity duration-300 flex items-center justify-center",
+              "absolute inset-0 overflow-hidden transition-opacity duration-300 flex items-center justify-center",
               i === 0 ? "opacity-100" : "opacity-0",
             ]}
             data-mandate-panel
@@ -119,7 +123,7 @@ const items: CaseStudy[] = [
             <img
               src={item.image}
               alt={item.title}
-              class="w-full h-full object-contain rounded-lg"
+              class="w-full h-full object-contain"
               loading={i === 0 ? "eager" : "lazy"}
               decoding="async"
             />
@@ -129,6 +133,21 @@ const items: CaseStudy[] = [
     </div>
   </div>
 </section>
+
+<style is:global>
+  .ge-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.4s ease-in-out,
+      opacity 0.4s ease-in-out;
+  }
+  .mandate-item.active .ge-collapse {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+</style>
 
 <script is:inline>
   (() => {
@@ -149,15 +168,10 @@ const items: CaseStudy[] = [
           currentIndex = index;
 
           items.forEach((item, i) => {
-            const desc = item.querySelector(".mandate-desc");
             const progress = item.querySelector(".mandate-progress");
 
             if (i === index) {
               item.classList.add("active");
-              if (desc) {
-                desc.style.maxHeight = desc.scrollHeight + "px";
-                desc.style.opacity = "1";
-              }
 
               if (progress) {
                 progress.style.transition = "none";
@@ -171,10 +185,6 @@ const items: CaseStudy[] = [
               }
             } else {
               item.classList.remove("active");
-              if (desc) {
-                desc.style.maxHeight = "0px";
-                desc.style.opacity = "0";
-              }
 
               if (progress) {
                 progress.style.transition = "width 0.2s ease";
@@ -208,14 +218,6 @@ const items: CaseStudy[] = [
             activateTab(i);
             timer = setInterval(nextTab, duration);
           });
-        });
-
-        window.addEventListener("resize", () => {
-          const activeDesc =
-            items[currentIndex]?.querySelector(".mandate-desc");
-          if (activeDesc) {
-            activeDesc.style.maxHeight = activeDesc.scrollHeight + "px";
-          }
         });
 
         startTimer();
