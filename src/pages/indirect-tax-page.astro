@@ -145,26 +145,36 @@ import Contact from "../sections/indirect-tax-page/Contact.astro";
         href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Inter+Tight:wght@400;500;600;700&display=swap"
       />
     </noscript>
-    <!-- Preload critical above-the-fold assets -->
-    <link
-      rel="preload"
-      href="https://cdn.prod.website-files.com/6093bce33d9b4bae841b04e3/69dfcff6071b983201f5f097_logo-cleartax.svg"
-      as="image"
-      type="image/svg+xml"
-      fetchpriority="high"
-    />
 
-    <!-- Google Tag Manager -->
+    <!-- Google Tag Manager (deferred until first interaction or load + 3.5s) -->
     <script is:inline>
       (function (w, d, s, l, i) {
         w[l] = w[l] || [];
-        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-        var f = d.getElementsByTagName(s)[0],
-          j = d.createElement(s),
-          dl = l != "dataLayer" ? "&l=" + l : "";
-        j.async = true;
-        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-        f.parentNode.insertBefore(j, f);
+        var loaded = false;
+        function loadGtm() {
+          if (loaded) return;
+          loaded = true;
+          ["scroll", "mousemove", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
+            w.removeEventListener(ev, loadGtm);
+          });
+          w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+          var f = d.getElementsByTagName(s)[0],
+            j = d.createElement(s),
+            dl = l != "dataLayer" ? "&l=" + l : "";
+          j.async = true;
+          j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+          f.parentNode.insertBefore(j, f);
+        }
+        ["scroll", "mousemove", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
+          w.addEventListener(ev, loadGtm, { once: true, passive: true });
+        });
+        if (d.readyState === "complete") {
+          setTimeout(loadGtm, 3500);
+        } else {
+          w.addEventListener("load", function () {
+            setTimeout(loadGtm, 3500);
+          }, { once: true });
+        }
       })(window, document, "script", "dataLayer", "GTM-P5NDQXGH");
     </script>
     <!-- Preconnect to HubSpot CDNs -->

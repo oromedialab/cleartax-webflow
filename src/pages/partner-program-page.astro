@@ -78,14 +78,6 @@ import PartnerTier from "../sections/partner-program-page/partner-tier.astro";
                 href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap"
             />
         </noscript>
-        <!-- Preload critical above-the-fold assets -->
-        <link
-            rel="preload"
-            href="https://cdn.prod.website-files.com/6093bce33d9b4bae841b04e3/69dfcff6071b983201f5f097_logo-cleartax.svg"
-            as="image"
-            type="image/svg+xml"
-            fetchpriority="high"
-        />
         <script type="application/ld+json" is:inline>
         {
           "@context": "https://schema.org",
@@ -133,28 +125,7 @@ import PartnerTier from "../sections/partner-program-page/partner-tier.astro";
           ]
         }
         </script>
-        <!-- 1. Usercentrics CMP — loads immediately, before anything else -->
-        <script is:inline>
-            (function () {
-                var blockScript = document.createElement("script");
-                blockScript.src =
-                    "https://web.cmp.usercentrics.eu/modules/autoblocker.js";
-                document.head.appendChild(blockScript);
-
-                var cmpScript = document.createElement("script");
-                cmpScript.id = "usercentrics-cmp";
-                cmpScript.src = "https://web.cmp.usercentrics.eu/ui/loader.js";
-                cmpScript.setAttribute("data-settings-id", "utqqyaEbvbzrTk");
-                cmpScript.async = true;
-                document.head.appendChild(cmpScript);
-            })();
-        </script>
-
-        <!-- 2. GTM — standard snippet, loaded unconditionally so Search Console and
-         crawlers can see it. Consent is enforced by Google Consent Mode v2:
-         every signal defaults to denied until Usercentrics reports a choice
-         (Usercentrics must have Google Consent Mode enabled / the GTM template
-         in use). The default block MUST run before the GTM snippet. -->
+        <!-- 1. Google Consent Mode v2 defaults (must run before GTM / CMP) -->
         <script is:inline>
             window.dataLayer = window.dataLayer || [];
             function gtag() {
@@ -173,19 +144,51 @@ import PartnerTier from "../sections/partner-program-page/partner-tier.astro";
             gtag("set", "ads_data_redaction", true);
             gtag("set", "url_passthrough", true);
         </script>
+        <!-- 2. Usercentrics CMP + Google Tag Manager (deferred until first interaction or load + 3.5s) -->
         <script is:inline>
             (function (w, d, s, l, i) {
                 w[l] = w[l] || [];
-                w[l].push({
-                    "gtm.start": new Date().getTime(),
-                    event: "gtm.js",
+                var loaded = false;
+                function loadGtm() {
+                    if (loaded) return;
+                    loaded = true;
+                    ["scroll", "mousemove", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
+                        w.removeEventListener(ev, loadGtm);
+                    });
+                    var blockScript = d.createElement("script");
+                    blockScript.src =
+                        "https://web.cmp.usercentrics.eu/modules/autoblocker.js";
+                    blockScript.async = true;
+                    d.head.appendChild(blockScript);
+
+                    var cmpScript = d.createElement("script");
+                    cmpScript.id = "usercentrics-cmp";
+                    cmpScript.src = "https://web.cmp.usercentrics.eu/ui/loader.js";
+                    cmpScript.setAttribute("data-settings-id", "utqqyaEbvbzrTk");
+                    cmpScript.async = true;
+                    d.head.appendChild(cmpScript);
+
+                    w[l].push({
+                        "gtm.start": new Date().getTime(),
+                        event: "gtm.js",
+                    });
+                    var f = d.getElementsByTagName(s)[0],
+                        j = d.createElement(s),
+                        dl = l != "dataLayer" ? "&l=" + l : "";
+                    j.async = true;
+                    j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+                    f.parentNode.insertBefore(j, f);
+                }
+                ["scroll", "mousemove", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
+                    w.addEventListener(ev, loadGtm, { once: true, passive: true });
                 });
-                var f = d.getElementsByTagName(s)[0],
-                    j = d.createElement(s),
-                    dl = l != "dataLayer" ? "&l=" + l : "";
-                j.async = true;
-                j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
-                f.parentNode.insertBefore(j, f);
+                if (d.readyState === "complete") {
+                    setTimeout(loadGtm, 3500);
+                } else {
+                    w.addEventListener("load", function () {
+                        setTimeout(loadGtm, 3500);
+                    }, { once: true });
+                }
             })(window, document, "script", "dataLayer", "GTM-P5NDQXGH");
         </script>
         <!-- Preconnect to HubSpot CDNs -->
